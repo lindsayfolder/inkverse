@@ -33,7 +33,7 @@ function buildFixedManifest(base: string): Task[] {
       // One task per part for the ~15 largest books (see bookSplits.ts),
       // one task (same as always) for everything else.
       for (const stem of splitFileStems(book.id)) {
-        tasks.push({ url: `${base}bible/${v}/${stem}.json`, cacheName: "bible-text-v11" });
+        tasks.push({ url: `${base}bible/${v}/${stem}.json`, cacheName: "bible-text-v12" });
       }
     }
     for (const l of INSIGHT_LANGS) {
@@ -270,7 +270,7 @@ function waitForVisible(): Promise<void> {
 async function countCachedEntries(): Promise<number> {
   let total = 0;
   for (const name of [
-    "bible-text-v11",
+    "bible-text-v12",
     "bible-insights-v7",
     "bible-explain-v5",
     "bible-devotional-v2",

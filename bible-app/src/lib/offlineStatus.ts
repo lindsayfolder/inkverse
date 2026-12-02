@@ -13,7 +13,7 @@
 // there instead, since it also includes however many character bios exist.
 
 const CONTENT_CACHE_NAMES = [
-  "bible-text-v11",
+  "bible-text-v12",
   "bible-insights-v7",
   "bible-explain-v5",
   "bible-devotional-v2",
@@ -58,6 +58,7 @@ const RETIRED_CACHE_NAMES = [
   "bible-text-v8",
   "bible-text-v9",
   "bible-text-v10",
+  "bible-text-v11",
   "bible-search-index",
   "bible-search-index-v2",
   "bible-search-index-v3",
