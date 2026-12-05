@@ -285,6 +285,43 @@ button { font-family: inherit; }
 }
 .return-to-chip:active { background: var(--azure); color: var(--paper-panel); }
 
+/* Strong's word-study prototype (App.tsx's renderStrongsVerse + lib/strongs.ts).
+   A dotted underline, not a solid pill, so a chapter full of tagged words
+   doesn't read as "chunky and blocking" the way the first cross-reference
+   design did -- same lesson, applied up front this time. */
+.sw {
+  cursor: pointer; text-decoration: underline; text-decoration-style: dotted;
+  text-decoration-color: var(--gold-strong); text-underline-offset: 3px; text-decoration-thickness: 2px;
+  border-radius: 4px;
+}
+.sw:active { background: color-mix(in srgb, var(--gold) 25%, transparent); }
+
+.strongs-sheet-wrap {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 40;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.strongs-sheet-wrap.show { opacity: 1; pointer-events: auto; }
+.strongs-sheet {
+  position: relative; width: 100%; max-width: 480px; background: var(--paper-panel);
+  border-top: 3px solid var(--gold); border-radius: 20px 20px 0 0; padding: 20px 22px 28px;
+  box-shadow: 0 -8px 24px var(--shadow);
+}
+.strongs-sheet-close {
+  position: absolute; top: 14px; right: 18px; width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font-weight: 800;
+}
+.strongs-sheet-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; padding-right: 36px; }
+.strongs-sheet-word { font-size: 26px; font-weight: 800; color: var(--ink); }
+.strongs-sheet-num {
+  font-size: 13px; font-weight: 800; color: var(--gold-strong);
+  background: color-mix(in srgb, var(--gold) 16%, var(--paper-panel)); border: 1.5px solid var(--gold);
+  border-radius: 8px; padding: 2px 8px;
+}
+.strongs-sheet-translit { font-size: 14px; color: var(--ink-faint); font-style: italic; margin-bottom: 10px; }
+.strongs-sheet-gloss { font-size: calc(14.5px * var(--font-scale, 1)); line-height: 1.6; color: var(--ink-soft); }
+.strongs-sheet-gloss b { color: var(--ink); }
+
 .panels { position: relative; flex: 1; min-height: 0; }
 .view { position: absolute; inset: 0; overflow: hidden; transition: transform 0.38s cubic-bezier(.2,.8,.2,1), opacity 0.3s ease; }
 /* Bottom padding must clear .chapter-toolbar's own real height (58px

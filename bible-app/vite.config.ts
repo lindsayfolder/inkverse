@@ -331,6 +331,21 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+          {
+            // Strong's word-study prototype (lib/strongs.ts) — KJV only,
+            // one small shared lexicon file plus per-chapter tag files.
+            // Not yet wired into bulkOfflineDownload.ts/offlineStatus.ts:
+            // this is a scoped, one-chapter feel-it build, not the full
+            // feature, so it only caches opportunistically on visit rather
+            // than claiming a slot in the proactive bulk download.
+            urlPattern: /\/strongs\/.*\.json$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "bible-strongs-v1",
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
         ],
       },
     }),

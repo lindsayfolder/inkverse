@@ -13,6 +13,8 @@ import { loadChapterExplain } from "./lib/explain";
 import { loadChapterDevotional } from "./lib/devotional";
 import { loadChapterCharacters, type CharacterBio } from "./lib/characters";
 import { loadChapterCrossRefs, type CrossRef } from "./lib/crossrefs";
+import { loadChapterStrongsTags, loadStrongsLexicon, type StrongsEntry, type StrongsTag } from "./lib/strongs";
+import { StrongsSheet } from "./components/StrongsSheet";
 import { renderBioHtml, stripBioMarkdown } from "./lib/bioMarkdown";
 import { bookHasMap } from "./lib/maps";
 import { stripHtml, tts } from "./lib/tts";
@@ -92,6 +94,15 @@ export default function App() {
   const [devotional, setDevotional] = useState<ChapterDevotional | null>(null);
   const [chapterCharacters, setChapterCharacters] = useState<CharacterBio[]>([]);
   const [chapterCrossRefs, setChapterCrossRefs] = useState<Record<string, CrossRef[]>>({});
+  // Prototype scope: Strong's word-study data only exists for KJV (lang
+  // "en") and, so far, only John chapter 1 -- a reader asked to "feel" the
+  // real interaction before committing to sourcing/tagging the whole Bible.
+  // loadChapterStrongsTags resolves to {} for every other book/chapter (a
+  // plain 404), so this is silently inert everywhere else, same as how
+  // crossrefs/characters behave for content that doesn't exist yet.
+  const [chapterStrongsTags, setChapterStrongsTags] = useState<Record<string, StrongsTag[]>>({});
+  const [strongsLexicon, setStrongsLexicon] = useState<Record<string, StrongsEntry>>({});
+  const [openStrongsKey, setOpenStrongsKey] = useState<string | null>(null);
   // A real history stack, not just one slot -- following a second
   // cross-reference from inside the first one used to overwrite the first
   // jump's return point, so the chip could only ever take you back one
@@ -505,6 +516,25 @@ export default function App() {
     };
   }, [bookId, chapter, verses, settings.crossRefsEnabled]);
 
+  // The lexicon is one small shared file (like crossrefs' per-book files),
+  // loaded once regardless of reading language or chapter.
+  useEffect(() => {
+    loadStrongsLexicon().then(setStrongsLexicon);
+  }, []);
+
+  // KJV only -- see the state declaration above for why.
+  useEffect(() => {
+    setChapterStrongsTags({});
+    if (!verses || lang !== "en") return;
+    let cancelled = false;
+    loadChapterStrongsTags(bookId, chapter).then((map) => {
+      if (!cancelled) setChapterStrongsTags(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bookId, chapter, verses, lang]);
+
   function openDetail(i: number) {
     tts.stop();
     resetPlayers();
@@ -755,6 +785,37 @@ export default function App() {
       ? fmt(t.xrefRefRangeTpl, { book: refBook, c: ref.c, v: ref.v, e: ref.e })
       : fmt(t.xrefRefTpl, { book: refBook, c: ref.c, v: ref.v });
   }
+  // Splits verse text into word/non-word chunks (matching lib/strongs.ts's
+  // word-index convention exactly) and wraps only the chunks a tag points
+  // at in a tappable span -- every other chunk (plain words, and all
+  // whitespace/punctuation) renders as plain text, untouched. Tags are
+  // empty for every chapter except the John 1 prototype, so this is a
+  // no-op pass-through everywhere else.
+  function renderStrongsVerse(text: string, tags: StrongsTag[]) {
+    const byIndex = new Map(tags.map((tg) => [tg.w, tg.k]));
+    const chunks = text.match(/[A-Za-z']+|[^A-Za-z']+/g) ?? [text];
+    let wordIndex = 0;
+    return chunks.map((chunk, i) => {
+      const isWord = /^[A-Za-z']+$/.test(chunk);
+      if (!isWord) return chunk;
+      const idx = wordIndex++;
+      const key = byIndex.get(idx);
+      if (!key) return chunk;
+      return (
+        <span
+          key={i}
+          className="sw"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpenStrongsKey(key);
+          }}
+        >
+          {chunk}
+        </span>
+      );
+    });
+  }
+
   const returnTo = returnStack.length > 0 ? returnStack[returnStack.length - 1] : null;
   const returnToLabel = returnTo
     ? fmt(t.backToTpl, {
@@ -966,6 +1027,7 @@ export default function App() {
                   {verses.map((v) => {
                     const note = getVerseNote(v.n);
                     const compareText = compareLang ? compareVerses?.find((cv) => cv.n === v.n)?.t : undefined;
+                    const strongsTags = chapterStrongsTags[String(v.n)];
                     return (
                     <div key={v.n}>
                     <div
@@ -980,17 +1042,42 @@ export default function App() {
                       >
                         {v.n}
                       </button>
-                      <button
-                        type="button"
-                        className="verse-text"
-                        data-mark={note?.color}
-                        data-redletter={settings.redLetterEnabled && isJesusWords(bookId, chapter, v.n) ? "true" : undefined}
-                        aria-label={t.verseNoteLabel}
-                        onClick={() => setNoteEditorVerse(v.n)}
-                      >
-                        {v.t}
-                        {note?.text && <span className="note-indicator" aria-hidden="true" />}
-                      </button>
+                      {strongsTags && strongsTags.length ? (
+                        // A plain div, not a button: individual tagged words
+                        // inside are each their own clickable span (via
+                        // renderStrongsVerse), and a <button> can't contain
+                        // nested interactive elements. Tapping anywhere else
+                        // in the verse still opens the note editor, same as
+                        // the plain-button path below, since word taps call
+                        // stopPropagation and everything else just bubbles.
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          className="verse-text"
+                          data-mark={note?.color}
+                          data-redletter={settings.redLetterEnabled && isJesusWords(bookId, chapter, v.n) ? "true" : undefined}
+                          aria-label={t.verseNoteLabel}
+                          onClick={() => setNoteEditorVerse(v.n)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") setNoteEditorVerse(v.n);
+                          }}
+                        >
+                          {renderStrongsVerse(v.t, strongsTags)}
+                          {note?.text && <span className="note-indicator" aria-hidden="true" />}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="verse-text"
+                          data-mark={note?.color}
+                          data-redletter={settings.redLetterEnabled && isJesusWords(bookId, chapter, v.n) ? "true" : undefined}
+                          aria-label={t.verseNoteLabel}
+                          onClick={() => setNoteEditorVerse(v.n)}
+                        >
+                          {v.t}
+                          {note?.text && <span className="note-indicator" aria-hidden="true" />}
+                        </button>
+                      )}
                       {selectMode ? (
                         <button
                           type="button"
@@ -1316,6 +1403,8 @@ export default function App() {
         )}
 
         {everOpened.has("credits") && <CreditsModal open={creditsOpen} onClose={() => setCreditsOpen(false)} />}
+
+        <StrongsSheet entry={openStrongsKey ? (strongsLexicon[openStrongsKey] ?? null) : null} onClose={() => setOpenStrongsKey(null)} />
 
         {everOpened.has("map") && (
           <MapModal open={mapOpen} bookId={bookId} bookLabel={book.label[lang]} onClose={() => setMapOpen(false)} />
