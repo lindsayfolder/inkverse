@@ -339,7 +339,7 @@ export default defineConfig({
             urlPattern: /\/strongs\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-strongs-v1",
+              cacheName: "bible-strongs-v2",
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },

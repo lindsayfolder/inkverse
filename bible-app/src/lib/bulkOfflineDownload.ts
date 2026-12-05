@@ -57,7 +57,7 @@ function buildFixedManifest(base: string): Task[] {
     // other per-book track above this isn't multiplied across BIBLE_VERSIONS
     // -- one file per book regardless of which of the 4 reading languages is
     // active, since it's simply inert outside KJV.
-    tasks.push({ url: `${base}strongs/kjv/${book.id}.json`, cacheName: "bible-strongs-v1" });
+    tasks.push({ url: `${base}strongs/kjv/${book.id}.json`, cacheName: "bible-strongs-v2" });
     if (BOOKS_WITH_MAPS.has(book.id)) {
       tasks.push({ url: `${base}maps/${book.id}.svg`, cacheName: "bible-maps-v5" });
       tasks.push({ url: `${base}maps/${book.id}-zh.svg`, cacheName: "bible-maps-v5" });
@@ -83,7 +83,7 @@ function buildFixedManifest(base: string): Task[] {
   // The Strong's lexicon (lib/strongs.ts) is one small shared dictionary,
   // not per-book or per-language -- a single extra task, like bookintro's
   // per-language files above but without the per-language multiplication.
-  tasks.push({ url: `${base}strongs/lexicon.json`, cacheName: "bible-strongs-v1" });
+  tasks.push({ url: `${base}strongs/lexicon.json`, cacheName: "bible-strongs-v2" });
   return tasks;
 }
 
@@ -287,7 +287,7 @@ async function countCachedEntries(): Promise<number> {
     "bible-devotional-v2",
     "bible-characters-v8",
     "bible-crossrefs-v1",
-    "bible-strongs-v1",
+    "bible-strongs-v2",
     "bible-book-intro-v2",
     "bible-maps-v5",
     "bible-search-index-v9",

@@ -19,7 +19,7 @@ const CONTENT_CACHE_NAMES = [
   "bible-devotional-v2",
   "bible-characters-v8",
   "bible-crossrefs-v1",
-  "bible-strongs-v1",
+  "bible-strongs-v2",
   "bible-book-intro-v2",
   "bible-maps-v5",
   "bible-search-index-v9",
@@ -91,6 +91,7 @@ const RETIRED_CACHE_NAMES = [
   "bible-maps-v3",
   "bible-maps-v4",
   "bible-book-intro",
+  "bible-strongs-v1",
 ];
 
 export async function cleanupLegacyCaches(): Promise<void> {
