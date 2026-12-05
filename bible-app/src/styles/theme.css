@@ -290,6 +290,11 @@ button { font-family: inherit; }
    doesn't read as "chunky and blocking" the way the first cross-reference
    design did -- same lesson, applied up front this time. */
 .sw {
+  /* Reset to read as plain inline text, not a button -- display:inline
+     (not inline-block/inline-flex) so it wraps mid-sentence exactly like
+     the surrounding text around it. */
+  display: inline; border: none; background: none; padding: 0; margin: 0;
+  font: inherit; color: inherit; text-align: inherit;
   cursor: pointer; text-decoration: underline; text-decoration-style: dotted;
   text-decoration-color: var(--gold-strong); text-underline-offset: 3px; text-decoration-thickness: 2px;
   border-radius: 4px;

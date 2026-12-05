@@ -802,8 +802,18 @@ export default function App() {
       const key = byIndex.get(idx);
       if (!key) return chunk;
       return (
-        <span
+        // A real <button>, not a <span onClick>: every other tappable
+        // element in this app (verse-num, lang-pill, xref-tag, ...) is a
+        // button -- a bare span with a click handler is the one exception,
+        // and is a known-unreliable pattern on iOS Safari (tap-to-click
+        // synthesis on non-interactive, non-form elements, especially
+        // nested inside another element's own click handler, doesn't
+        // always fire). A <button> can't nest inside another <button>, but
+        // the wrapping .verse-text is a plain div in this branch (see
+        // below), so this is valid.
+        <button
           key={i}
+          type="button"
           className="sw"
           onClick={(e) => {
             e.stopPropagation();
@@ -811,7 +821,7 @@ export default function App() {
           }}
         >
           {chunk}
-        </span>
+        </button>
       );
     });
   }
