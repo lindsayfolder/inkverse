@@ -94,12 +94,12 @@ export default function App() {
   const [devotional, setDevotional] = useState<ChapterDevotional | null>(null);
   const [chapterCharacters, setChapterCharacters] = useState<CharacterBio[]>([]);
   const [chapterCrossRefs, setChapterCrossRefs] = useState<Record<string, CrossRef[]>>({});
-  // Prototype scope: Strong's word-study data only exists for KJV (lang
-  // "en") and, so far, only John chapter 1 -- a reader asked to "feel" the
-  // real interaction before committing to sourcing/tagging the whole Bible.
-  // loadChapterStrongsTags resolves to {} for every other book/chapter (a
-  // plain 404), so this is silently inert everywhere else, same as how
-  // crossrefs/characters behave for content that doesn't exist yet.
+  // Strong's word-study data only exists for KJV (lang "en") -- no good
+  // public-domain word-level tagging exists for WEB or the two Chinese
+  // translations, so this is silently inert outside KJV. A book/chapter
+  // with no tags (a handful of individual verses the alignment had to skip
+  // rather than guess at -- see scripts/build-strongs.py) quietly resolves
+  // to {} the same way crossrefs/characters behave for missing content.
   const [chapterStrongsTags, setChapterStrongsTags] = useState<Record<string, StrongsTag[]>>({});
   const [strongsLexicon, setStrongsLexicon] = useState<Record<string, StrongsEntry>>({});
   const [openStrongsKey, setOpenStrongsKey] = useState<string | null>(null);

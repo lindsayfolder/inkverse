@@ -19,6 +19,7 @@ const CONTENT_CACHE_NAMES = [
   "bible-devotional-v2",
   "bible-characters-v8",
   "bible-crossrefs-v1",
+  "bible-strongs-v1",
   "bible-book-intro-v2",
   "bible-maps-v5",
   "bible-search-index-v9",

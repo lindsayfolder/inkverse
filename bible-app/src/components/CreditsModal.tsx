@@ -40,6 +40,11 @@ export function CreditsModal({ open, onClose }: { open: boolean; onClose: () => 
           <div className="settings-label">{t.creditsXrefHeading}</div>
           <p className="credits-box">{t.creditsXrefBody}</p>
         </div>
+
+        <div className="settings-section">
+          <div className="settings-label">{t.creditsStrongsHeading}</div>
+          <p className="credits-box">{t.creditsStrongsBody}</p>
+        </div>
       </div>
     </div>
   );

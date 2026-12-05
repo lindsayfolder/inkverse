@@ -131,6 +131,19 @@ cross-references are verse addresses, not translated prose, so unlike
 every other content track above this one is never multiplied per
 language.
 
+Strong's word-study (tap a word in KJV to see its Hebrew/Greek root,
+`public/strongs/lexicon.json` + `public/strongs/kjv/<book>.json`) combines
+two sources, converted by `scripts/build-strongs.py`: the
+[CrossWire KJV module](https://gitlab.com/crosswire-bible-society/kjv)'s
+Strong's-tagged OSIS text (CrossWire Bible Society grants a general public
+license to use it for any purpose) for which English word maps to which
+Strong's number, and [STEPBible's brief Hebrew/Greek
+lexicons](https://github.com/STEPBible/STEPBible-Data) (CC BY 4.0, Tyndale
+House Cambridge) for each number's word, transliteration, and gloss. KJV
+only — no comparably reliable word-level tagging exists for WEB or the two
+Chinese translations — and only content words (nouns, verbs, adjectives,
+proper names) are tagged, not articles/conjunctions/pronouns.
+
 ## Adding text-to-speech voices
 
 Listen uses the device/browser's built-in `speechSynthesis` — free, works

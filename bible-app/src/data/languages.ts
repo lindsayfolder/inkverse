@@ -118,6 +118,8 @@ export interface UiStrings {
   creditsInsightsBody: string;
   creditsXrefHeading: string;
   creditsXrefBody: string;
+  creditsStrongsHeading: string;
+  creditsStrongsBody: string;
   listenLabel: string;
   stopLabel: string;
   listenPauseLabel: string;
@@ -272,6 +274,8 @@ export const UI: Record<LangKey, UiStrings> = {
     creditsInsightsBody: "Original commentary written for this app -- not sourced from any translation or outside work.",
     creditsXrefHeading: "Cross-References",
     creditsXrefBody: "\"See also\" suggestions are drawn from OpenBible.info's community cross-reference dataset (CC BY 2016), trimmed to the most strongly supported references.",
+    creditsStrongsHeading: "Strong's Word Study",
+    creditsStrongsBody: "Tapping a word while reading KJV shows its original Hebrew or Greek root. Word-by-word tagging comes from the CrossWire KJV module (CrossWire Bible Society, KJV2003 Project); each root's word, transliteration, and gloss come from STEPBible's brief Hebrew/Greek lexicons (CC BY 4.0, Tyndale House Cambridge).",
     listenLabel: "Listen",
     stopLabel: "Stop",
     listenPauseLabel: "Pause",
@@ -424,6 +428,8 @@ export const UI: Record<LangKey, UiStrings> = {
     creditsInsightsBody: "Original commentary written for this app -- not sourced from any translation or outside work.",
     creditsXrefHeading: "Cross-References",
     creditsXrefBody: "\"See also\" suggestions are drawn from OpenBible.info's community cross-reference dataset (CC BY 2016), trimmed to the most strongly supported references.",
+    creditsStrongsHeading: "Strong's Word Study",
+    creditsStrongsBody: "Tapping a word while reading KJV shows its original Hebrew or Greek root. Word-by-word tagging comes from the CrossWire KJV module (CrossWire Bible Society, KJV2003 Project); each root's word, transliteration, and gloss come from STEPBible's brief Hebrew/Greek lexicons (CC BY 4.0, Tyndale House Cambridge).",
     listenLabel: "Listen",
     stopLabel: "Stop",
     listenPauseLabel: "Pause",
@@ -576,6 +582,8 @@ export const UI: Record<LangKey, UiStrings> = {
     creditsInsightsBody: "本應用程式原創撰寫的註釋內容，並非取自任何譯本或其他著作。",
     creditsXrefHeading: "交叉引用",
     creditsXrefBody: "「參見」交叉引用建議取自 OpenBible.info 的社群交叉引用資料集（CC BY 2016 授權），並篩選至獲得最多認同的部分。",
+    creditsStrongsHeading: "原文字義",
+    creditsStrongsBody: "在欽定本（KJV）中點選字詞，可查看其希伯來文或希臘文原文字根。逐字標記取自 CrossWire 的 KJV 模組（CrossWire Bible Society，KJV2003 Project），每個字根的原文、音譯與釋義則取自 STEPBible 的希伯來文／希臘文簡明辭典（CC BY 4.0，劍橋丁道爾學院）。",
     listenLabel: "朗讀",
     stopLabel: "停止",
     listenPauseLabel: "暫停",
@@ -728,6 +736,8 @@ export const UI: Record<LangKey, UiStrings> = {
     creditsInsightsBody: "本应用程序原创撰写的注释内容，并非取自任何译本或其他著作。",
     creditsXrefHeading: "交叉引用",
     creditsXrefBody: "“参见”交叉引用建议取自 OpenBible.info 的社区交叉引用数据集（CC BY 2016 授权），并筛选至获得最多认同的部分。",
+    creditsStrongsHeading: "原文字义",
+    creditsStrongsBody: "在钦定本（KJV）中点选字词，可查看其希伯来文或希腊文原文字根。逐字标记取自 CrossWire 的 KJV 模块（CrossWire Bible Society，KJV2003 Project），每个字根的原文、音译与释义则取自 STEPBible 的希伯来文／希腊文简明辞典（CC BY 4.0，剑桥丁道尔学院）。",
     listenLabel: "朗读",
     stopLabel: "停止",
     listenPauseLabel: "暂停",

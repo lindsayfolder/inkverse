@@ -332,17 +332,15 @@ export default defineConfig({
             },
           },
           {
-            // Strong's word-study prototype (lib/strongs.ts) — KJV only,
-            // one small shared lexicon file plus per-chapter tag files.
-            // Not yet wired into bulkOfflineDownload.ts/offlineStatus.ts:
-            // this is a scoped, one-chapter feel-it build, not the full
-            // feature, so it only caches opportunistically on visit rather
-            // than claiming a slot in the proactive bulk download.
+            // Strong's word-study (lib/strongs.ts) — KJV only, one small
+            // shared lexicon file plus one per-book tag file (66 books),
+            // same per-book convention as crossrefs above. maxEntries 100
+            // covers all 67 files with headroom, matching crossrefs' own.
             urlPattern: /\/strongs\/.*\.json$/,
             handler: "CacheFirst",
             options: {
               cacheName: "bible-strongs-v1",
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

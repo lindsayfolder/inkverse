@@ -53,6 +53,11 @@ function buildFixedManifest(base: string): Task[] {
     // references in a future regeneration would simply 404 here, same as
     // any other missing-but-listed URL this loop produces.
     tasks.push({ url: `${base}crossrefs/${book.id}.json`, cacheName: "bible-crossrefs-v1" });
+    // Strong's word-study (lib/strongs.ts) is KJV-only, so unlike every
+    // other per-book track above this isn't multiplied across BIBLE_VERSIONS
+    // -- one file per book regardless of which of the 4 reading languages is
+    // active, since it's simply inert outside KJV.
+    tasks.push({ url: `${base}strongs/kjv/${book.id}.json`, cacheName: "bible-strongs-v1" });
     if (BOOKS_WITH_MAPS.has(book.id)) {
       tasks.push({ url: `${base}maps/${book.id}.svg`, cacheName: "bible-maps-v5" });
       tasks.push({ url: `${base}maps/${book.id}-zh.svg`, cacheName: "bible-maps-v5" });
@@ -75,6 +80,10 @@ function buildFixedManifest(base: string): Task[] {
   for (const v of BIBLE_VERSIONS) {
     tasks.push({ url: `${base}search-index/${v}.json`, cacheName: "bible-search-index-v9" });
   }
+  // The Strong's lexicon (lib/strongs.ts) is one small shared dictionary,
+  // not per-book or per-language -- a single extra task, like bookintro's
+  // per-language files above but without the per-language multiplication.
+  tasks.push({ url: `${base}strongs/lexicon.json`, cacheName: "bible-strongs-v1" });
   return tasks;
 }
 
@@ -91,7 +100,9 @@ export const TOTAL_CONTENT_FILES =
   BOOKS_WITH_MAPS.size * 2 +
   BOOKS_WITH_TEMPLE_DIAGRAM.size * 2 +
   INTRO_LANGS.length +
-  BIBLE_VERSIONS.length;
+  BIBLE_VERSIONS.length +
+  BOOKS.length + // strongs per-book tag files (KJV only, not multiplied by version)
+  1; // strongs/lexicon.json (one shared file)
 
 const CONCURRENCY = 6;
 const MAX_ATTEMPTS_PER_URL = 4;
@@ -276,6 +287,7 @@ async function countCachedEntries(): Promise<number> {
     "bible-devotional-v2",
     "bible-characters-v8",
     "bible-crossrefs-v1",
+    "bible-strongs-v1",
     "bible-book-intro-v2",
     "bible-maps-v5",
     "bible-search-index-v9",
