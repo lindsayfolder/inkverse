@@ -118,7 +118,7 @@ export default defineConfig({
               // translators' vocalization choice vs. the one most readers
               // of this app already know from the Chinese 耶和華
               // tradition). Public-domain text, by request.
-              cacheName: "bible-text-v12",
+              cacheName: "bible-text-v13",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
