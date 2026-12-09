@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { UI, LANGUAGES, fmt } from "../data/languages";
 import { GENESIS_1 } from "../data/genesis1";
-import { tts } from "../lib/tts";
+import { tts, type VoiceInfo } from "../lib/tts";
 import type { RetentionUnit } from "../lib/db";
 
 export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean; onClose: () => void; onOpenCredits: () => void }) {
@@ -25,7 +25,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
   // that event rather than assuming it's ready immediately.
   const speechLang = LANGUAGES.find((l) => l.key === lang)?.speechLang ?? "en-US";
   const langPrefix = speechLang.split("-")[0];
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => tts.listVoices(langPrefix));
+  const [voices, setVoices] = useState<VoiceInfo[]>(() => tts.listVoices(langPrefix));
   useEffect(() => {
     setVoices(tts.listVoices(langPrefix));
     return tts.subscribeVoicesChanged(() => setVoices(tts.listVoices(langPrefix)));

@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+import { TextToSpeech, QueueStrategy, type SpeechSynthesisVoice as NativeVoice } from "@capacitor-community/text-to-speech";
 import type { LangKey } from "../data/languages";
 import { LANGUAGES } from "../data/languages";
 
@@ -8,7 +10,9 @@ type Listener = (speaking: boolean) => void;
 // Voices > English > Novelty) meant for Messages effects, not reading. They
 // show up in speechSynthesis.getVoices() indistinguishably from real
 // voices, so they're filtered out here rather than left for a reader to
-// stumble into while picking a voice for scripture.
+// stumble into while picking a voice for scripture. The native plugin
+// reports voices through the same OS catalog, so the same filter applies
+// there too.
 const NOVELTY_VOICE_NAMES = new Set([
   "albert",
   "bad news",
@@ -30,8 +34,12 @@ const NOVELTY_VOICE_NAMES = new Set([
   "zarvox",
 ]);
 
+function isNoveltyVoiceName(name: string): boolean {
+  return NOVELTY_VOICE_NAMES.has(name.trim().toLowerCase());
+}
+
 function isNoveltyVoice(voice: SpeechSynthesisVoice): boolean {
-  return NOVELTY_VOICE_NAMES.has(voice.name.trim().toLowerCase());
+  return isNoveltyVoiceName(voice.name);
 }
 
 // Chrome (most reliably on Android) silently stops speechSynthesis after
@@ -40,10 +48,13 @@ function isNoveltyVoice(voice: SpeechSynthesisVoice): boolean {
 // whole chapter easily runs several minutes as one utterance, so text is
 // split into short chunks here and queued as separate utterances instead;
 // each finishes well under the cutoff and the next is started from onend.
+// Only the web engine needs this — the native plugin talks to the OS's own
+// speech engine directly, which doesn't have this WebView-specific bug, so
+// the native path speaks one full item (verse) per call with no sub-split.
 const MAX_CHUNK_LEN = 180;
 
 function chunkText(text: string): string[] {
-  const sentences = text.match(/[^.!?。！？]+[.!?。！？]*/g) ?? [text];
+  const sentences = text.match(/[^.!?。!?]+[.!?。!?]*/g) ?? [text];
   const chunks: string[] = [];
   let current = "";
   for (const sentence of sentences) {
@@ -68,9 +79,21 @@ function chunkText(text: string): string[] {
 
 type EndReason = "natural" | "error" | "stopped";
 
+// A minimal voice shape shared by both engines (the web SpeechSynthesisVoice
+// and the plugin's own, structurally identical, NativeVoice) so the rest of
+// this file (novelty filtering, pickVoice, the Settings voice picker) never
+// has to care which engine produced it.
+export interface VoiceInfo {
+  name: string;
+  lang: string;
+  voiceURI: string;
+}
+
+const isNative = Capacitor.isNativePlatform();
+
 class TtsController {
   private synth: SpeechSynthesis | null =
-    typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
+    !isNative && typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
   private activeId: string | null = null;
   private listeners = new Map<string, Set<Listener>>();
   private wakeLock: WakeLockSentinel | null = null;
@@ -81,19 +104,67 @@ class TtsController {
   // (interrupted — don't advance).
   private activeOnEnd: ((reason: EndReason) => void) | null = null;
 
+  // Native-only state. The plugin has no pause/resume of its own (iOS's
+  // AVSpeechSynthesizer and Android's TextToSpeech both can pause mid-
+  // utterance, but this plugin doesn't expose it) — "pause" here means
+  // "stop, but remember which item we were on," and "resume" restarts that
+  // same item from its beginning rather than mid-word. Not a perfect match
+  // for the web engine's real pause/resume, but far better than losing your
+  // place in the chapter entirely, and the only option without a deeper
+  // native plugin of our own.
+  private nativeItems: string[] | null = null;
+  private nativeIndex = 0;
+  private nativeLangCode = "en-US";
+  private nativeVoice: NativeVoice | null = null;
+  private nativeOnItemStart: ((itemIndex: number) => void) | undefined;
+  private nativePaused = false;
+  // Bumped on every stop()/speak() so an in-flight native speak() promise
+  // (which can take seconds to resolve, or resolve late after a stop())
+  // knows not to advance the queue once it's no longer the current session —
+  // the same role this.activeId !== id plays for the web engine's onend.
+  private nativeGeneration = 0;
+
+  private nativeVoicesCache: NativeVoice[] | null = null;
+  private nativeVoicesPromise: Promise<NativeVoice[]> | null = null;
+  private nativeVoicesListeners = new Set<() => void>();
+
   constructor() {
-    if (typeof document !== "undefined") {
+    if (!isNative && typeof document !== "undefined") {
       // The Wake Lock API auto-releases when the tab is hidden, so a
       // re-lock is needed on return — this is what actually stops "screen
       // went dark, reading stopped": without holding the screen awake, the
       // OS auto-dims/locks after inactivity and the phone suspends page JS,
-      // which silently kills mid-chapter speech synthesis.
+      // which silently kills mid-chapter speech synthesis. The native
+      // engine doesn't need this at all: TTSOptions' iOS "playback" audio
+      // category (set in nativeSpeakOne below) keeps audio going through
+      // screen lock on its own, the way any other playback app does.
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && this.activeId && this.synth?.speaking) {
           this.acquireWakeLock();
         }
       });
     }
+    if (isNative) {
+      // Kicks off in the background; listVoices() returns whatever's cached
+      // so far (possibly still empty) and the Settings voice picker is
+      // already set up to redraw itself once subscribeVoicesChanged fires,
+      // the same "voices arrive late" handling it already had for browsers
+      // that load their voice list asynchronously.
+      this.loadNativeVoices();
+    }
+  }
+
+  private async loadNativeVoices(): Promise<NativeVoice[]> {
+    if (this.nativeVoicesCache) return this.nativeVoicesCache;
+    if (!this.nativeVoicesPromise) {
+      this.nativeVoicesPromise = TextToSpeech.getSupportedVoices()
+        .then((res) => res.voices)
+        .catch(() => []);
+    }
+    const voices = await this.nativeVoicesPromise;
+    this.nativeVoicesCache = voices;
+    this.nativeVoicesListeners.forEach((cb) => cb());
+    return voices;
   }
 
   private async acquireWakeLock() {
@@ -114,10 +185,11 @@ class TtsController {
   }
 
   get isSupported(): boolean {
-    return this.synth !== null;
+    return isNative || this.synth !== null;
   }
 
   isSpeaking(id: string): boolean {
+    if (isNative) return this.activeId === id && !this.nativePaused;
     return this.activeId === id && this.synth !== null && this.synth.speaking;
   }
 
@@ -131,28 +203,35 @@ class TtsController {
     this.listeners.get(id)?.forEach((cb) => cb(speaking));
   }
 
-  private pickVoice(langCode: string, preferredURI?: string): SpeechSynthesisVoice | null {
-    if (!this.synth) return null;
-    const voices = this.synth.getVoices().filter((v) => !isNoveltyVoice(v));
+  private pickVoice(voices: VoiceInfo[], langCode: string, preferredURI?: string): VoiceInfo | null {
+    const usable = voices.filter((v) => !isNoveltyVoiceName(v.name));
     if (preferredURI) {
-      const chosen = voices.find((v) => v.voiceURI === preferredURI);
+      const chosen = usable.find((v) => v.voiceURI === preferredURI);
       if (chosen) return chosen;
     }
-    const exact = voices.find((v) => v.lang === langCode);
+    const exact = usable.find((v) => v.lang === langCode);
     if (exact) return exact;
     const prefix = langCode.split("-")[0];
-    return voices.find((v) => v.lang?.startsWith(prefix)) ?? null;
+    return usable.find((v) => v.lang?.startsWith(prefix)) ?? null;
   }
 
   // All installed voices matching a language (e.g. "en" or "zh"), for the
   // voice picker in Settings. Voice lists load asynchronously on some
-  // browsers — see subscribeVoicesChanged.
-  listVoices(langPrefix: string): SpeechSynthesisVoice[] {
+  // browsers, and on native always load asynchronously (see
+  // loadNativeVoices) — see subscribeVoicesChanged.
+  listVoices(langPrefix: string): VoiceInfo[] {
+    if (isNative) {
+      return (this.nativeVoicesCache ?? []).filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoiceName(v.name));
+    }
     if (!this.synth) return [];
     return this.synth.getVoices().filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoice(v));
   }
 
   subscribeVoicesChanged(cb: () => void): () => void {
+    if (isNative) {
+      this.nativeVoicesListeners.add(cb);
+      return () => this.nativeVoicesListeners.delete(cb);
+    }
     if (!this.synth) return () => {};
     this.synth.addEventListener("voiceschanged", cb);
     return () => this.synth?.removeEventListener("voiceschanged", cb);
@@ -164,20 +243,26 @@ class TtsController {
   // blocks that spurious continuation if activeId has already been nulled
   // out by the time it runs.
   stop() {
-    if (!this.synth) return;
     const prev = this.activeId;
     const onEnd = this.activeOnEnd;
     this.activeId = null;
     this.activeOnEnd = null;
-    this.synth.cancel();
+    if (isNative) {
+      this.nativeGeneration++;
+      this.nativeItems = null;
+      this.nativePaused = false;
+      TextToSpeech.stop().catch(() => {});
+    } else {
+      if (!this.synth) return;
+      this.synth.cancel();
+    }
     this.releaseWakeLock();
     if (prev) this.notify(prev, false);
     onEnd?.("stopped");
   }
 
   toggle(id: string, text: string | string[], lang: LangKey, preferredVoiceURI?: string) {
-    if (!this.synth) return;
-    if (this.activeId === id && this.synth.speaking) {
+    if (this.activeId === id && this.isSpeaking(id)) {
       this.stop();
       return;
     }
@@ -189,11 +274,12 @@ class TtsController {
   // onEnd fires exactly once per call, with "natural" only when the whole
   // queue finished on its own — the signal a caller like the chapter
   // player uses to decide whether to advance. onItemStart, if given, fires
-  // once per *input* array element (not per post-chunking chunk) the
-  // moment its first chunk starts speaking — a single long verse can still
-  // split into several chunks internally (see chunkText), but that should
-  // never move a verse-by-verse "now reading" highlight mid-verse, only
-  // when playback actually crosses into the next one.
+  // once per *input* array element the moment it starts speaking — on the
+  // web engine a single long verse can still split into several chunks
+  // internally (see chunkText), but that should never move a verse-by-verse
+  // "now reading" highlight mid-verse, only when playback actually crosses
+  // into the next one; the native engine never sub-splits an item at all,
+  // so there onItemStart always lines up with one full item.
   speak(
     id: string,
     text: string | string[],
@@ -202,9 +288,29 @@ class TtsController {
     onEnd?: (reason: EndReason) => void,
     onItemStart?: (itemIndex: number) => void,
   ) {
-    if (!this.synth) return;
+    if (!this.isSupported) return;
     this.stop();
-    const items = Array.isArray(text) ? text : [text];
+    const items = (Array.isArray(text) ? text : [text]).map((s) => s.trim()).filter(Boolean);
+    if (items.length === 0) return;
+    const langCode = LANGUAGES.find((l) => l.key === lang)?.speechLang ?? "en-US";
+    this.activeId = id;
+    this.activeOnEnd = onEnd ?? null;
+    this.notify(id, true);
+
+    if (isNative) {
+      const voice = this.pickVoice((this.nativeVoicesCache ?? []) as VoiceInfo[], langCode, preferredVoiceURI) as NativeVoice | null;
+      this.nativeItems = items;
+      this.nativeIndex = 0;
+      this.nativeLangCode = langCode;
+      this.nativeVoice = voice;
+      this.nativeOnItemStart = onItemStart;
+      this.nativePaused = false;
+      const generation = ++this.nativeGeneration;
+      this.nativeSpeakFrom(id, generation, 0);
+      return;
+    }
+
+    this.acquireWakeLock();
     const chunks: string[] = [];
     const chunkItemIndex: number[] = [];
     items.forEach((item, itemIndex) => {
@@ -213,27 +319,76 @@ class TtsController {
         chunkItemIndex.push(itemIndex);
       }
     });
-    if (chunks.length === 0) return;
-    const langCode = LANGUAGES.find((l) => l.key === lang)?.speechLang ?? "en-US";
-    const voice = this.pickVoice(langCode, preferredVoiceURI);
-    this.activeId = id;
-    this.activeOnEnd = onEnd ?? null;
-    this.notify(id, true);
-    this.acquireWakeLock();
-    this.speakQueue(id, chunks, chunkItemIndex, 0, langCode, voice, onItemStart);
+    if (chunks.length === 0) {
+      this.finish(id, "natural");
+      return;
+    }
+    const voice = this.pickVoice(this.synth!.getVoices(), langCode, preferredVoiceURI);
+    this.speakQueue(id, chunks, chunkItemIndex, 0, langCode, voice as SpeechSynthesisVoice | null, onItemStart);
+  }
+
+  // Runs items[index..] in order via sequential plugin calls, each awaited
+  // before the next starts (the plugin's speak() promise resolves once that
+  // utterance finishes). `generation` guards against a stop()+speak() called
+  // while an earlier item's promise is still pending — if nativeGeneration
+  // has moved on by the time it resolves, this stops silently rather than
+  // continuing a queue nothing is listening to anymore.
+  private async nativeSpeakFrom(id: string, generation: number, index: number) {
+    const items = this.nativeItems;
+    if (!items || generation !== this.nativeGeneration) return;
+    if (index >= items.length) {
+      this.finish(id, "natural");
+      return;
+    }
+    this.nativeIndex = index;
+    this.nativeOnItemStart?.(index);
+    try {
+      await TextToSpeech.speak({
+        text: items[index],
+        lang: this.nativeLangCode,
+        rate: 0.95,
+        voice: this.nativeVoice ? (this.nativeVoicesCache ?? []).indexOf(this.nativeVoice) : undefined,
+        category: "playback",
+        queueStrategy: QueueStrategy.Flush,
+      });
+    } catch {
+      if (generation === this.nativeGeneration) this.finish(id, "error");
+      return;
+    }
+    if (generation !== this.nativeGeneration) return;
+    this.nativeSpeakFrom(id, generation, index + 1);
   }
 
   pause(id: string) {
-    if (!this.synth || this.activeId !== id || this.synth.paused) return;
+    if (this.activeId !== id) return;
+    if (isNative) {
+      if (this.nativePaused || !this.nativeItems) return;
+      this.nativePaused = true;
+      this.nativeGeneration++; // stop the in-flight item without ending the session
+      TextToSpeech.stop().catch(() => {});
+      this.notify(id, false);
+      return;
+    }
+    if (!this.synth || this.synth.paused) return;
     this.synth.pause();
   }
 
   resume(id: string) {
-    if (!this.synth || this.activeId !== id || !this.synth.paused) return;
+    if (this.activeId !== id) return;
+    if (isNative) {
+      if (!this.nativePaused || !this.nativeItems) return;
+      this.nativePaused = false;
+      this.notify(id, true);
+      const generation = ++this.nativeGeneration;
+      this.nativeSpeakFrom(id, generation, this.nativeIndex);
+      return;
+    }
+    if (!this.synth || !this.synth.paused) return;
     this.synth.resume();
   }
 
   isPaused(id: string): boolean {
+    if (isNative) return this.activeId === id && this.nativePaused;
     return this.activeId === id && !!this.synth?.paused;
   }
 
@@ -241,6 +396,7 @@ class TtsController {
     const onEnd = this.activeOnEnd;
     this.activeId = null;
     this.activeOnEnd = null;
+    this.nativeItems = null;
     this.releaseWakeLock();
     this.notify(id, false);
     onEnd?.(reason);
