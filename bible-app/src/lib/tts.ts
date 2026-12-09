@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { TextToSpeech, QueueStrategy } from "@capacitor-community/text-to-speech";
+import { TextToSpeech, QueueStrategy, type SpeechSynthesisVoice as NativeVoice } from "@capacitor-community/text-to-speech";
 import type { LangKey } from "../data/languages";
 import { LANGUAGES } from "../data/languages";
 
@@ -40,6 +40,75 @@ function isNoveltyVoiceName(name: string): boolean {
 
 function isNoveltyVoice(voice: SpeechSynthesisVoice): boolean {
   return isNoveltyVoiceName(voice.name);
+}
+
+// Ranks a native voice so the Settings picker can show a handful of good
+// ones instead of every installed voice. The plugin's voice list has no
+// explicit quality field, but each platform leaks a usable signal anyway:
+//
+// - iOS: voiceURI is AVSpeechSynthesisVoice's own identifier, which embeds
+//   its quality tier as a literal substring — "compact" (the always-on,
+//   flat-sounding default), "enhanced", or "premium" (Siri-quality neural
+//   voices; both are optional downloads in Settings > Accessibility >
+//   Spoken Content > Voices).
+// - Android: the plugin doesn't expose a name per voice (Android's own
+//   voice.getName() ids like "en-us-x-sfg-local" aren't surfaced; this
+//   plugin only reports the locale), so quality can't be read as finely —
+//   but `localService` distinguishes the device's offline voices from the
+//   network-backed ones, and the network ones are consistently the
+//   better-sounding WaveNet-style voices Google ships.
+//
+// Higher is better; voices this can't place land at the bottom with everything else.
+function nativeVoiceTier(voice: { voiceURI: string; localService: boolean }): number {
+  if (platform === "ios") {
+    const id = voice.voiceURI.toLowerCase();
+    if (id.includes("premium")) return 2;
+    if (id.includes("enhanced")) return 1;
+    return 0;
+  }
+  return voice.localService ? 0 : 1;
+}
+
+// Curates a device's full voice list down to a short, mostly-good-sounding
+// set for the Settings picker: filtered to one language, novelty voices
+// dropped, then — since the OS can report the same named voice more than
+// once at different quality tiers (e.g. iOS's compact and downloaded
+// Enhanced "Samantha") — only the best tier of each name is kept, sorted
+// best-first, capped at 5. Doesn't guarantee only good-sounding voices
+// survive (a language with nothing but compact voices installed still
+// fills the 5 slots with those), just the best of what's actually there.
+const MAX_CURATED_VOICES = 5;
+
+function curateNativeVoices(voices: NativeVoice[], langPrefix: string): VoiceInfo[] {
+  const usable = voices.filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoiceName(v.name));
+  const byName = new Map<string, NativeVoice[]>();
+  for (const v of usable) {
+    const key = v.name.trim().toLowerCase();
+    const group = byName.get(key);
+    if (group) group.push(v);
+    else byName.set(key, [v]);
+  }
+  const best: NativeVoice[] = [];
+  for (const group of byName.values()) {
+    const topTier = Math.max(...group.map(nativeVoiceTier));
+    for (const v of group) if (nativeVoiceTier(v) === topTier) best.push(v);
+  }
+  best.sort((a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name));
+  const top = best.slice(0, MAX_CURATED_VOICES);
+  // Android's voice "name" is really just its locale (e.g. "English United
+  // States") repeated for every voice of that language, so several of the
+  // top picks can otherwise show up as indistinguishable duplicates in the
+  // dropdown — number them in that case so each option is at least pickable.
+  const nameCounts = new Map<string, number>();
+  for (const v of top) nameCounts.set(v.name, (nameCounts.get(v.name) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return top.map((v) => {
+    const total = nameCounts.get(v.name) ?? 1;
+    if (total <= 1) return { name: v.name, lang: v.lang, voiceURI: v.voiceURI };
+    const n = (seen.get(v.name) ?? 0) + 1;
+    seen.set(v.name, n);
+    return { name: `${v.name} (${n})`, lang: v.lang, voiceURI: v.voiceURI };
+  });
 }
 
 // Chrome (most reliably on Android) silently stops speechSynthesis after
@@ -90,6 +159,7 @@ export interface VoiceInfo {
 }
 
 const isNative = Capacitor.isNativePlatform();
+const platform = Capacitor.getPlatform();
 
 class TtsController {
   private synth: SpeechSynthesis | null =
@@ -115,6 +185,7 @@ class TtsController {
   private nativeItems: string[] | null = null;
   private nativeIndex = 0;
   private nativeLangCode = "en-US";
+  private nativeVoice: NativeVoice | null = null;
   private nativeOnItemStart: ((itemIndex: number) => void) | undefined;
   private nativePaused = false;
   // Bumped on every stop()/speak() so an in-flight native speak() promise
@@ -122,6 +193,10 @@ class TtsController {
   // knows not to advance the queue once it's no longer the current session —
   // the same role this.activeId !== id plays for the web engine's onend.
   private nativeGeneration = 0;
+
+  private nativeVoicesCache: NativeVoice[] | null = null;
+  private nativeVoicesPromise: Promise<NativeVoice[]> | null = null;
+  private nativeVoicesListeners = new Set<() => void>();
 
   constructor() {
     if (!isNative && typeof document !== "undefined") {
@@ -139,6 +214,27 @@ class TtsController {
         }
       });
     }
+    if (isNative) {
+      // Kicks off in the background; listVoices() returns whatever's cached
+      // so far (possibly still empty) and the Settings voice picker is
+      // already set up to redraw itself once subscribeVoicesChanged fires,
+      // the same "voices arrive late" handling it already had for browsers
+      // that load their voice list asynchronously.
+      this.loadNativeVoices();
+    }
+  }
+
+  private async loadNativeVoices(): Promise<NativeVoice[]> {
+    if (this.nativeVoicesCache) return this.nativeVoicesCache;
+    if (!this.nativeVoicesPromise) {
+      this.nativeVoicesPromise = TextToSpeech.getSupportedVoices()
+        .then((res) => res.voices)
+        .catch(() => []);
+    }
+    const voices = await this.nativeVoicesPromise;
+    this.nativeVoicesCache = voices;
+    this.nativeVoicesListeners.forEach((cb) => cb());
+    return voices;
   }
 
   private async acquireWakeLock() {
@@ -191,20 +287,21 @@ class TtsController {
 
   // All installed voices matching a language (e.g. "en" or "zh"), for the
   // voice picker in Settings. Voice lists load asynchronously on some
-  // browsers — see subscribeVoicesChanged. Native is intentionally not
-  // offered here: the plugin's voice list exposes no quality info, so most
-  // of what it returns are the OS's older, flat-sounding compact voices
-  // mixed in with any good ones with no way to tell them apart — see
-  // nativeSpeakFrom for why native lets the OS pick its own default voice
-  // instead of listing them for manual choice.
+  // browsers, and on native always load asynchronously (see
+  // loadNativeVoices) — see subscribeVoicesChanged. Native returns a short,
+  // best-effort-ranked list rather than everything installed — see
+  // curateNativeVoices.
   listVoices(langPrefix: string): VoiceInfo[] {
-    if (isNative) return [];
+    if (isNative) return curateNativeVoices(this.nativeVoicesCache ?? [], langPrefix);
     if (!this.synth) return [];
     return this.synth.getVoices().filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoice(v));
   }
 
   subscribeVoicesChanged(cb: () => void): () => void {
-    if (isNative) return () => {};
+    if (isNative) {
+      this.nativeVoicesListeners.add(cb);
+      return () => this.nativeVoicesListeners.delete(cb);
+    }
     if (!this.synth) return () => {};
     this.synth.addEventListener("voiceschanged", cb);
     return () => this.synth?.removeEventListener("voiceschanged", cb);
@@ -271,6 +368,16 @@ class TtsController {
     this.notify(id, true);
 
     if (isNative) {
+      // Only resolves to a specific voice when the user actually picked
+      // one. "Automatic" (no preferredVoiceURI) leaves nativeVoice null,
+      // which makes nativeSpeakFrom below pass no voice index at all —
+      // that's what lets the OS use its own real default voice for the
+      // language, rather than pickVoice's generic "first match" fallback
+      // (meant for ranked browser voice lists, not this plugin's
+      // unordered-by-quality one).
+      this.nativeVoice = preferredVoiceURI
+        ? (this.pickVoice(this.nativeVoicesCache ?? [], langCode, preferredVoiceURI) as NativeVoice | null)
+        : null;
       this.nativeItems = items;
       this.nativeIndex = 0;
       this.nativeLangCode = langCode;
@@ -304,18 +411,6 @@ class TtsController {
   // while an earlier item's promise is still pending — if nativeGeneration
   // has moved on by the time it resolves, this stops silently rather than
   // continuing a queue nothing is listening to anymore.
-  //
-  // No `voice` index is passed here on purpose: the plugin's voice list has
-  // no quality metadata (no Enhanced/Premium tier on iOS, no equivalent
-  // on Android), so there's no reliable way for this code to pick "the good
-  // one" out of a device's full voice list — most of what's in it are the
-  // older compact voices that prompted this. Leaving `voice` unset makes
-  // the OS use its own current default voice for `lang`, which is the best
-  // available proxy for "good" without guessing. If a user has downloaded
-  // a nicer voice and wants it used, setting it as their OS-level default
-  // (iOS: Settings > Accessibility > Spoken Content > Voices) is what
-  // actually controls this, since there's no in-app way to select by
-  // quality tier.
   private async nativeSpeakFrom(id: string, generation: number, index: number) {
     const items = this.nativeItems;
     if (!items || generation !== this.nativeGeneration) return;
@@ -330,6 +425,10 @@ class TtsController {
         text: items[index],
         lang: this.nativeLangCode,
         rate: 0.95,
+        // this.nativeVoice was matched against this.nativeVoicesCache in
+        // speak(), so its index there is what the plugin expects — it
+        // takes a position in its own voice list, not a voiceURI.
+        voice: this.nativeVoice ? (this.nativeVoicesCache ?? []).indexOf(this.nativeVoice) : undefined,
         category: "playback",
         queueStrategy: QueueStrategy.Flush,
       });

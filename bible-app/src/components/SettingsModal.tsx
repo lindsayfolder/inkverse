@@ -103,18 +103,8 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
 
         <div className="settings-section">
           <div className="settings-label">{t.voiceLabel}</div>
-          {isNative ? (
-            <div className="voice-row">
-              <div className="empty-note">{t.voiceSystemDefaultLabel}</div>
-              <button
-                type="button"
-                className="voice-preview-btn"
-                onClick={() => tts.toggle("voice-preview", GENESIS_1[lang].verses[0].t, lang)}
-              >
-                {t.voicePreviewLabel}
-              </button>
-            </div>
-          ) : voices.length > 0 ? (
+          {isNative && voices.length > 0 && <div className="empty-note">{t.voiceNativeHintLabel}</div>}
+          {voices.length > 0 ? (
             <div className="voice-row">
               <select
                 className="voice-select"

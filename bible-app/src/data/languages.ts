@@ -157,7 +157,7 @@ export interface UiStrings {
   voiceAutoLabel: string;
   voicePreviewLabel: string;
   voiceNoneLabel: string;
-  voiceSystemDefaultLabel: string;
+  voiceNativeHintLabel: string;
   peopleInChapterLabel: string;
   peopleShowMoreTpl: string;
   peopleShowLessLabel: string;
@@ -314,7 +314,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "Automatic (recommended)",
     voicePreviewLabel: "Preview",
     voiceNoneLabel: "No voices found for this language on this device.",
-    voiceSystemDefaultLabel: "Your device's default voice for this language will be used automatically.",
+    voiceNativeHintLabel: "Showing up to 5 of your device's best-sounding voices. Download more in your phone's voice settings to add options here.",
     peopleInChapterLabel: "People in this chapter",
     peopleShowMoreTpl: "+{n} more",
     peopleShowLessLabel: "Show less",
@@ -469,7 +469,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "Automatic (recommended)",
     voicePreviewLabel: "Preview",
     voiceNoneLabel: "No voices found for this language on this device.",
-    voiceSystemDefaultLabel: "Your device's default voice for this language will be used automatically.",
+    voiceNativeHintLabel: "Showing up to 5 of your device's best-sounding voices. Download more in your phone's voice settings to add options here.",
     peopleInChapterLabel: "People in this chapter",
     peopleShowMoreTpl: "+{n} more",
     peopleShowLessLabel: "Show less",
@@ -624,7 +624,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "自動（建議）",
     voicePreviewLabel: "試聽",
     voiceNoneLabel: "此裝置上找不到這個語言的語音。",
-    voiceSystemDefaultLabel: "將自動使用此語言的裝置預設語音。",
+    voiceNativeHintLabel: "顯示裝置上最多 5 個音質較佳的語音。可在手機的語音設定中下載更多語音加入此清單。",
     peopleInChapterLabel: "本章人物",
     peopleShowMoreTpl: "還有 {n} 位",
     peopleShowLessLabel: "收合",
@@ -779,7 +779,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "自动（建议）",
     voicePreviewLabel: "试听",
     voiceNoneLabel: "此设备上找不到这个语言的语音。",
-    voiceSystemDefaultLabel: "将自动使用此语言的设备默认语音。",
+    voiceNativeHintLabel: "显示设备上最多 5 个音质较好的语音。可在手机的语音设置中下载更多语音加入此列表。",
     peopleInChapterLabel: "本章人物",
     peopleShowMoreTpl: "还有 {n} 位",
     peopleShowLessLabel: "收合",
