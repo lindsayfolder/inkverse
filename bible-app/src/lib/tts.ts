@@ -69,6 +69,57 @@ function nativeVoiceTier(voice: { voiceURI: string; localService: boolean }): nu
   return voice.localService ? 0 : 1;
 }
 
+// Apple's real named Chinese voices — Tingting & Li-mu (zh-CN, Mandarin),
+// Meijia & Yu-shu (zh-TW, Mandarin) — don't register as "enhanced" or
+// "premium" in nativeVoiceTier; they're ordinary "compact" voices, the
+// same tier as Siri's generic "Siri Voice N" Chinese entries. Generic
+// tier-based ranking alone can't tell these two groups apart, and the
+// top-5 cap let the Siri ones crowd the named ones out — so for Chinese,
+// these four are always kept when installed, regardless of tier, with any
+// genuinely Enhanced/Premium Chinese voice (still by the same voiceURI
+// heuristic) layered on top of them rather than competing with them for a
+// slot. Matched by substring on a hyphen/space-stripped name so "Li-mu",
+// "Li mu", "Limu" etc. all count the same way.
+const KNOWN_CHINESE_VOICE_NAMES = ["limu", "yushu", "meijia", "tingting"];
+
+function normalizeVoiceName(name: string): string {
+  return name.toLowerCase().replace(/[\s-]/g, "");
+}
+
+function isKnownChineseVoice(name: string): boolean {
+  const normalized = normalizeVoiceName(name);
+  return KNOWN_CHINESE_VOICE_NAMES.some((known) => normalized.includes(known));
+}
+
+// Collapses same-named duplicates (e.g. a compact and a downloaded Enhanced
+// copy of the same voice) down to whichever is the higher tier.
+function dedupeByName(voices: NativeVoice[]): NativeVoice[] {
+  const byName = new Map<string, NativeVoice>();
+  for (const v of voices) {
+    const key = normalizeVoiceName(v.name);
+    const existing = byName.get(key);
+    if (!existing || nativeVoiceTier(v) > nativeVoiceTier(existing)) byName.set(key, v);
+  }
+  return [...byName.values()];
+}
+
+// Android's voice "name" is really just its locale (e.g. "English United
+// States") repeated for every voice of that language, so several curated
+// picks can otherwise show up as indistinguishable duplicates in the
+// dropdown — number them in that case so each option is at least pickable.
+function labelDuplicates(voices: NativeVoice[]): VoiceInfo[] {
+  const nameCounts = new Map<string, number>();
+  for (const v of voices) nameCounts.set(v.name, (nameCounts.get(v.name) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return voices.map((v) => {
+    const total = nameCounts.get(v.name) ?? 1;
+    if (total <= 1) return { name: v.name, lang: v.lang, voiceURI: v.voiceURI };
+    const n = (seen.get(v.name) ?? 0) + 1;
+    seen.set(v.name, n);
+    return { name: `${v.name} (${n})`, lang: v.lang, voiceURI: v.voiceURI };
+  });
+}
+
 // Curates a device's full voice list down to a short, mostly-good-sounding
 // set for the Settings picker: filtered to one language, novelty voices
 // dropped, then — since the OS can report the same named voice more than
@@ -77,38 +128,27 @@ function nativeVoiceTier(voice: { voiceURI: string; localService: boolean }): nu
 // best-first, capped at 5. Doesn't guarantee only good-sounding voices
 // survive (a language with nothing but compact voices installed still
 // fills the 5 slots with those), just the best of what's actually there.
+// Chinese goes through curateChineseVoices instead — see its comment.
 const MAX_CURATED_VOICES = 5;
+const MAX_EXTRA_CHINESE_VOICES = 3;
 
 function curateNativeVoices(voices: NativeVoice[], langPrefix: string): VoiceInfo[] {
   const usable = voices.filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoiceName(v.name));
-  const byName = new Map<string, NativeVoice[]>();
-  for (const v of usable) {
-    const key = v.name.trim().toLowerCase();
-    const group = byName.get(key);
-    if (group) group.push(v);
-    else byName.set(key, [v]);
-  }
-  const best: NativeVoice[] = [];
-  for (const group of byName.values()) {
-    const topTier = Math.max(...group.map(nativeVoiceTier));
-    for (const v of group) if (nativeVoiceTier(v) === topTier) best.push(v);
-  }
-  best.sort((a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name));
-  const top = best.slice(0, MAX_CURATED_VOICES);
-  // Android's voice "name" is really just its locale (e.g. "English United
-  // States") repeated for every voice of that language, so several of the
-  // top picks can otherwise show up as indistinguishable duplicates in the
-  // dropdown — number them in that case so each option is at least pickable.
-  const nameCounts = new Map<string, number>();
-  for (const v of top) nameCounts.set(v.name, (nameCounts.get(v.name) ?? 0) + 1);
-  const seen = new Map<string, number>();
-  return top.map((v) => {
-    const total = nameCounts.get(v.name) ?? 1;
-    if (total <= 1) return { name: v.name, lang: v.lang, voiceURI: v.voiceURI };
-    const n = (seen.get(v.name) ?? 0) + 1;
-    seen.set(v.name, n);
-    return { name: `${v.name} (${n})`, lang: v.lang, voiceURI: v.voiceURI };
-  });
+  if (langPrefix === "zh") return curateChineseVoices(usable);
+  const best = dedupeByName(usable).sort(
+    (a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name),
+  );
+  return labelDuplicates(best.slice(0, MAX_CURATED_VOICES));
+}
+
+function curateChineseVoices(usable: NativeVoice[]): VoiceInfo[] {
+  const known = dedupeByName(usable.filter((v) => isKnownChineseVoice(v.name))).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const extra = dedupeByName(usable.filter((v) => !isKnownChineseVoice(v.name) && nativeVoiceTier(v) > 0))
+    .sort((a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name))
+    .slice(0, MAX_EXTRA_CHINESE_VOICES);
+  return labelDuplicates([...known, ...extra]);
 }
 
 // Chrome (most reliably on Android) silently stops speechSynthesis after
