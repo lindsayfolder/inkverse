@@ -48,6 +48,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
   // that doesn't match any option.
   const savedVoiceURI = settings.voiceByLang[lang] ?? "";
   const chosenVoiceURI = voices.some((v) => v.voiceURI === savedVoiceURI) ? savedVoiceURI : "";
+  const [showVoiceDebug, setShowVoiceDebug] = useState(false);
 
   // Buffered separately from settings.planRetention.amount: committing
   // Math.max(1, ...) on every keystroke made the field impossible to
@@ -137,6 +138,21 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
             </div>
           ) : (
             <div className="empty-note">{t.voiceNoneLabel}</div>
+          )}
+          {isNative && (
+            <>
+              <button type="button" className="update-btn" onClick={() => setShowVoiceDebug((s) => !s)}>
+                {showVoiceDebug ? "Hide full voice list (debug)" : "Show full voice list (debug)"}
+              </button>
+              {showVoiceDebug && (
+                <pre style={{ fontSize: 11, whiteSpace: "pre-wrap", userSelect: "text" }}>
+                  {tts
+                    .debugAllNativeVoices()
+                    .map((v) => `${v.name} | ${v.lang} | local=${v.localService} | ${v.voiceURI}`)
+                    .join("\n")}
+                </pre>
+              )}
+            </>
           )}
         </div>
 

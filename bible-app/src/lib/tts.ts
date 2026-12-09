@@ -317,6 +317,16 @@ class TtsController {
     return this.synth.getVoices().filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoice(v));
   }
 
+  // TEMPORARY — for diagnosing why a device's real voice list doesn't
+  // match what's expected (e.g. known-installed Chinese voices missing,
+  // other-language ones showing up instead). Dumps the full, uncurated,
+  // unfiltered native voice cache exactly as the OS reported it, so the
+  // real name/lang/voiceURI/localService can be read off a device rather
+  // than guessed at. Remove once that's diagnosed.
+  debugAllNativeVoices(): NativeVoice[] {
+    return this.nativeVoicesCache ?? [];
+  }
+
   subscribeVoicesChanged(cb: () => void): () => void {
     if (isNative) {
       this.nativeVoicesListeners.add(cb);
