@@ -1,3 +1,7 @@
+import { Capacitor } from "@capacitor/core";
+import { Share } from "@capacitor/share";
+import { Filesystem, Directory } from "@capacitor/filesystem";
+
 // Sharing one or more verses, kept deliberately defensive: iOS Safari's
 // navigator.share() only honors the "this call came from a real tap"
 // check for a short window after the gesture, rejects (rather than
@@ -21,12 +25,27 @@
 //     the call: once shareVerses() resolves there's nothing left to grow
 //     across repeated shares — each call starts from nothing and leaves
 //     nothing behind for the next one to build on
+//
+// Native (Capacitor) is a separate path below, not a variant of the above:
+// the Android WebView's navigator.share() support is unreliable (silently
+// rejects on some devices, falling through to the clipboard-copy case
+// above with no visible native share sheet at all — the actual bug report
+// this split fixes), so native platforms go through @capacitor/share
+// instead, which opens the real OS share sheet directly. Its files option
+// only takes file:// URIs, not a Blob/File like the web API, so the
+// rendered card has to be written to disk first via @capacitor/filesystem
+// (base64, since native writeFile doesn't accept a Blob) before sharing,
+// and cleaned up again right after — same "nothing left behind" rule as
+// the web path, just with an actual file instead of an in-memory object to
+// clean up.
 export type ShareOutcome = "shared" | "copied" | "cancelled" | "unavailable" | "failed";
 
 export interface ShareVersesInput {
   reference: string;
   verses: { n: number; text: string }[];
 }
+
+const isNative = Capacitor.isNativePlatform();
 
 let sharing = false;
 
@@ -51,11 +70,58 @@ function buildShareText(input: ShareVersesInput): string {
   return `${input.verses.map((v) => `${v.n} ${v.text}`).join("\n\n")}\n— ${input.reference}`;
 }
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      // Strips the "data:image/png;base64," prefix FileReader adds —
+      // Filesystem.writeFile wants the raw base64 payload.
+      resolve(result.slice(result.indexOf(",") + 1));
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function nativeShare(input: ShareVersesInput, shareText: string): Promise<ShareOutcome> {
+  let cachePath: string | null = null;
+  let fileUri: string | undefined;
+  try {
+    // Image sharing is a nice-to-have here too — same reasoning and same
+    // 800ms budget as the web path above — but failing to write the file
+    // falls through to a text-only share rather than giving up entirely.
+    try {
+      const file = await withTimeout(renderVerseCard(input), 800);
+      if (file) {
+        const data = await blobToBase64(file);
+        const path = `share-${Date.now()}.png`;
+        const written = await Filesystem.writeFile({ path, data, directory: Directory.Cache });
+        cachePath = path;
+        fileUri = written.uri;
+      }
+    } catch {
+      cachePath = null;
+      fileUri = undefined;
+    }
+
+    await Share.share(fileUri ? { files: [fileUri], text: shareText, title: input.reference } : { text: shareText, title: input.reference });
+    return "shared";
+  } catch {
+    return "failed";
+  } finally {
+    if (cachePath) Filesystem.deleteFile({ path: cachePath, directory: Directory.Cache }).catch(() => {});
+  }
+}
+
 export async function shareVerses(input: ShareVersesInput): Promise<ShareOutcome> {
   if (sharing) return "failed";
   sharing = true;
   try {
     const shareText = buildShareText(input);
+
+    if (isNative) return await nativeShare(input, shareText);
+
     const nav = navigator as Navigator & {
       share?: (data: ShareData) => Promise<void>;
       canShare?: (data: ShareData) => boolean;
