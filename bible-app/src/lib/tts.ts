@@ -122,32 +122,38 @@ function labelDuplicates(voices: NativeVoice[]): VoiceInfo[] {
 
 // Curates a device's full voice list down to a short, mostly-good-sounding
 // set for the Settings picker: filtered to one language, novelty voices
-// dropped, then — since the OS can report the same named voice more than
-// once at different quality tiers (e.g. iOS's compact and downloaded
-// Enhanced "Samantha") — only the best tier of each name is kept, sorted
-// best-first, capped at 5. Doesn't guarantee only good-sounding voices
-// survive (a language with nothing but compact voices installed still
-// fills the 5 slots with those), just the best of what's actually there.
-// Chinese goes through curateChineseVoices instead — see its comment.
-const MAX_CURATED_VOICES = 5;
-const MAX_EXTRA_CHINESE_VOICES = 3;
+// dropped, then deduped so the OS reporting the same named voice at more
+// than one quality tier (e.g. a compact and a downloaded Enhanced
+// "Samantha") only keeps its best one. A genuinely Enhanced/Premium voice
+// (nativeVoiceTier > 0) is never capped — downloading more of them should
+// never make an earlier download disappear from the list — only the plain
+// compact ones are capped, and only to fill whatever's left of
+// MAX_COMPACT_VOICES once every better voice is already counted; with 5+
+// enhanced/premium voices installed, no compact ones show at all, which is
+// fine — they were only ever there as a fallback for "nothing better is
+// installed". Chinese goes through curateChineseVoices instead — see its
+// comment, same no-cap-on-good-voices rule, different starting set.
+const MAX_COMPACT_VOICES = 5;
 
 function curateNativeVoices(voices: NativeVoice[], langPrefix: string): VoiceInfo[] {
   const usable = voices.filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoiceName(v.name));
   if (langPrefix === "zh") return curateChineseVoices(usable);
-  const best = dedupeByName(usable).sort(
-    (a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name),
-  );
-  return labelDuplicates(best.slice(0, MAX_CURATED_VOICES));
+  const deduped = dedupeByName(usable);
+  const good = deduped
+    .filter((v) => nativeVoiceTier(v) > 0)
+    .sort((a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name));
+  const compact = deduped.filter((v) => nativeVoiceTier(v) === 0).sort((a, b) => a.name.localeCompare(b.name));
+  const compactSlots = Math.max(0, MAX_COMPACT_VOICES - good.length);
+  return labelDuplicates([...good, ...compact.slice(0, compactSlots)]);
 }
 
 function curateChineseVoices(usable: NativeVoice[]): VoiceInfo[] {
   const known = dedupeByName(usable.filter((v) => isKnownChineseVoice(v.name))).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
-  const extra = dedupeByName(usable.filter((v) => !isKnownChineseVoice(v.name) && nativeVoiceTier(v) > 0))
-    .sort((a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name))
-    .slice(0, MAX_EXTRA_CHINESE_VOICES);
+  const extra = dedupeByName(usable.filter((v) => !isKnownChineseVoice(v.name) && nativeVoiceTier(v) > 0)).sort(
+    (a, b) => nativeVoiceTier(b) - nativeVoiceTier(a) || a.name.localeCompare(b.name),
+  );
   return labelDuplicates([...known, ...extra]);
 }
 
