@@ -92,9 +92,13 @@ function isKnownChineseVoice(name: string): boolean {
 }
 
 // Collapses same-named duplicates (e.g. a compact and a downloaded Enhanced
-// copy of the same voice) down to whichever is the higher tier.
-function dedupeByName(voices: NativeVoice[]): NativeVoice[] {
-  const byName = new Map<string, NativeVoice>();
+// copy of the same voice) down to whichever is the higher tier. Generic so
+// it works on both the native plugin's voice objects and the browser's own
+// SpeechSynthesisVoice — some browsers (notably iOS Safari) list the exact
+// same voice name twice in speechSynthesis.getVoices(), which otherwise
+// shows up as a literal duplicate entry in the Settings voice picker.
+function dedupeByName<T extends { name: string; voiceURI: string; localService: boolean }>(voices: T[]): T[] {
+  const byName = new Map<string, T>();
   for (const v of voices) {
     const key = normalizeVoiceName(v.name);
     const existing = byName.get(key);
@@ -360,7 +364,8 @@ class TtsController {
   listVoices(langPrefix: string): VoiceInfo[] {
     if (isNative) return curateNativeVoices(this.nativeVoicesCache ?? [], langPrefix);
     if (!this.synth) return [];
-    return this.synth.getVoices().filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoice(v));
+    const usable = this.synth.getVoices().filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoice(v));
+    return dedupeByName(usable);
   }
 
   subscribeVoicesChanged(cb: () => void): () => void {
