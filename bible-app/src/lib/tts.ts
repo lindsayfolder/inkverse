@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { TextToSpeech, QueueStrategy, type SpeechSynthesisVoice as NativeVoice } from "@capacitor-community/text-to-speech";
+import { TextToSpeech, QueueStrategy } from "@capacitor-community/text-to-speech";
 import type { LangKey } from "../data/languages";
 import { LANGUAGES } from "../data/languages";
 
@@ -79,10 +79,10 @@ function chunkText(text: string): string[] {
 
 type EndReason = "natural" | "error" | "stopped";
 
-// A minimal voice shape shared by both engines (the web SpeechSynthesisVoice
-// and the plugin's own, structurally identical, NativeVoice) so the rest of
-// this file (novelty filtering, pickVoice, the Settings voice picker) never
-// has to care which engine produced it.
+// A minimal voice shape for the web engine's voice picker (native doesn't
+// use this — see listVoices). Kept as its own interface, rather than using
+// DOM's SpeechSynthesisVoice directly, so callers like SettingsModal don't
+// need to care which engine's voice list they're looking at.
 export interface VoiceInfo {
   name: string;
   lang: string;
@@ -115,7 +115,6 @@ class TtsController {
   private nativeItems: string[] | null = null;
   private nativeIndex = 0;
   private nativeLangCode = "en-US";
-  private nativeVoice: NativeVoice | null = null;
   private nativeOnItemStart: ((itemIndex: number) => void) | undefined;
   private nativePaused = false;
   // Bumped on every stop()/speak() so an in-flight native speak() promise
@@ -123,10 +122,6 @@ class TtsController {
   // knows not to advance the queue once it's no longer the current session —
   // the same role this.activeId !== id plays for the web engine's onend.
   private nativeGeneration = 0;
-
-  private nativeVoicesCache: NativeVoice[] | null = null;
-  private nativeVoicesPromise: Promise<NativeVoice[]> | null = null;
-  private nativeVoicesListeners = new Set<() => void>();
 
   constructor() {
     if (!isNative && typeof document !== "undefined") {
@@ -144,27 +139,6 @@ class TtsController {
         }
       });
     }
-    if (isNative) {
-      // Kicks off in the background; listVoices() returns whatever's cached
-      // so far (possibly still empty) and the Settings voice picker is
-      // already set up to redraw itself once subscribeVoicesChanged fires,
-      // the same "voices arrive late" handling it already had for browsers
-      // that load their voice list asynchronously.
-      this.loadNativeVoices();
-    }
-  }
-
-  private async loadNativeVoices(): Promise<NativeVoice[]> {
-    if (this.nativeVoicesCache) return this.nativeVoicesCache;
-    if (!this.nativeVoicesPromise) {
-      this.nativeVoicesPromise = TextToSpeech.getSupportedVoices()
-        .then((res) => res.voices)
-        .catch(() => []);
-    }
-    const voices = await this.nativeVoicesPromise;
-    this.nativeVoicesCache = voices;
-    this.nativeVoicesListeners.forEach((cb) => cb());
-    return voices;
   }
 
   private async acquireWakeLock() {
@@ -217,21 +191,20 @@ class TtsController {
 
   // All installed voices matching a language (e.g. "en" or "zh"), for the
   // voice picker in Settings. Voice lists load asynchronously on some
-  // browsers, and on native always load asynchronously (see
-  // loadNativeVoices) — see subscribeVoicesChanged.
+  // browsers — see subscribeVoicesChanged. Native is intentionally not
+  // offered here: the plugin's voice list exposes no quality info, so most
+  // of what it returns are the OS's older, flat-sounding compact voices
+  // mixed in with any good ones with no way to tell them apart — see
+  // nativeSpeakFrom for why native lets the OS pick its own default voice
+  // instead of listing them for manual choice.
   listVoices(langPrefix: string): VoiceInfo[] {
-    if (isNative) {
-      return (this.nativeVoicesCache ?? []).filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoiceName(v.name));
-    }
+    if (isNative) return [];
     if (!this.synth) return [];
     return this.synth.getVoices().filter((v) => v.lang?.startsWith(langPrefix) && !isNoveltyVoice(v));
   }
 
   subscribeVoicesChanged(cb: () => void): () => void {
-    if (isNative) {
-      this.nativeVoicesListeners.add(cb);
-      return () => this.nativeVoicesListeners.delete(cb);
-    }
+    if (isNative) return () => {};
     if (!this.synth) return () => {};
     this.synth.addEventListener("voiceschanged", cb);
     return () => this.synth?.removeEventListener("voiceschanged", cb);
@@ -298,11 +271,9 @@ class TtsController {
     this.notify(id, true);
 
     if (isNative) {
-      const voice = this.pickVoice((this.nativeVoicesCache ?? []) as VoiceInfo[], langCode, preferredVoiceURI) as NativeVoice | null;
       this.nativeItems = items;
       this.nativeIndex = 0;
       this.nativeLangCode = langCode;
-      this.nativeVoice = voice;
       this.nativeOnItemStart = onItemStart;
       this.nativePaused = false;
       const generation = ++this.nativeGeneration;
@@ -333,6 +304,18 @@ class TtsController {
   // while an earlier item's promise is still pending — if nativeGeneration
   // has moved on by the time it resolves, this stops silently rather than
   // continuing a queue nothing is listening to anymore.
+  //
+  // No `voice` index is passed here on purpose: the plugin's voice list has
+  // no quality metadata (no Enhanced/Premium tier on iOS, no equivalent
+  // on Android), so there's no reliable way for this code to pick "the good
+  // one" out of a device's full voice list — most of what's in it are the
+  // older compact voices that prompted this. Leaving `voice` unset makes
+  // the OS use its own current default voice for `lang`, which is the best
+  // available proxy for "good" without guessing. If a user has downloaded
+  // a nicer voice and wants it used, setting it as their OS-level default
+  // (iOS: Settings > Accessibility > Spoken Content > Voices) is what
+  // actually controls this, since there's no in-app way to select by
+  // quality tier.
   private async nativeSpeakFrom(id: string, generation: number, index: number) {
     const items = this.nativeItems;
     if (!items || generation !== this.nativeGeneration) return;
@@ -347,7 +330,6 @@ class TtsController {
         text: items[index],
         lang: this.nativeLangCode,
         rate: 0.95,
-        voice: this.nativeVoice ? (this.nativeVoicesCache ?? []).indexOf(this.nativeVoice) : undefined,
         category: "playback",
         queueStrategy: QueueStrategy.Flush,
       });

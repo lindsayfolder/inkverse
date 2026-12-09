@@ -157,6 +157,7 @@ export interface UiStrings {
   voiceAutoLabel: string;
   voicePreviewLabel: string;
   voiceNoneLabel: string;
+  voiceSystemDefaultLabel: string;
   peopleInChapterLabel: string;
   peopleShowMoreTpl: string;
   peopleShowLessLabel: string;
@@ -313,6 +314,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "Automatic (recommended)",
     voicePreviewLabel: "Preview",
     voiceNoneLabel: "No voices found for this language on this device.",
+    voiceSystemDefaultLabel: "Your device's default voice for this language will be used automatically.",
     peopleInChapterLabel: "People in this chapter",
     peopleShowMoreTpl: "+{n} more",
     peopleShowLessLabel: "Show less",
@@ -467,6 +469,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "Automatic (recommended)",
     voicePreviewLabel: "Preview",
     voiceNoneLabel: "No voices found for this language on this device.",
+    voiceSystemDefaultLabel: "Your device's default voice for this language will be used automatically.",
     peopleInChapterLabel: "People in this chapter",
     peopleShowMoreTpl: "+{n} more",
     peopleShowLessLabel: "Show less",
@@ -621,6 +624,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "自動（建議）",
     voicePreviewLabel: "試聽",
     voiceNoneLabel: "此裝置上找不到這個語言的語音。",
+    voiceSystemDefaultLabel: "將自動使用此語言的裝置預設語音。",
     peopleInChapterLabel: "本章人物",
     peopleShowMoreTpl: "還有 {n} 位",
     peopleShowLessLabel: "收合",
@@ -775,6 +779,7 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceAutoLabel: "自动（建议）",
     voicePreviewLabel: "试听",
     voiceNoneLabel: "此设备上找不到这个语言的语音。",
+    voiceSystemDefaultLabel: "将自动使用此语言的设备默认语音。",
     peopleInChapterLabel: "本章人物",
     peopleShowMoreTpl: "还有 {n} 位",
     peopleShowLessLabel: "收合",
