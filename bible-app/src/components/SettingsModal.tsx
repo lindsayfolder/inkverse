@@ -33,6 +33,15 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
     setVoices(tts.listVoices(langPrefix));
     return tts.subscribeVoicesChanged(() => setVoices(tts.listVoices(langPrefix)));
   }, [langPrefix]);
+  // On native, the device's voice catalog is otherwise only read once at
+  // app startup, so a voice downloaded afterward in the phone's own voice
+  // settings wouldn't appear here until the app fully relaunched. Opening
+  // Settings is the moment that matters, so it re-queries the catalog
+  // then — subscribeVoicesChanged above is what redraws the list once
+  // that resolves.
+  useEffect(() => {
+    if (open) tts.refreshNativeVoices();
+  }, [open]);
   // If the saved choice no longer appears in the (now novelty-filtered)
   // voice list — e.g. it was a novelty voice picked before that filter
   // existed — treat it as unset rather than showing a dropdown selection

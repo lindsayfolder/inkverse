@@ -237,6 +237,26 @@ class TtsController {
     return voices;
   }
 
+  // The OS voice catalog is otherwise only read once, at app startup (see
+  // loadNativeVoices) — so a voice downloaded afterward in the phone's own
+  // voice settings wouldn't show up here until the app fully relaunches.
+  // SettingsModal calls this each time the voice picker is opened so a
+  // just-downloaded voice can appear without that. subscribeVoicesChanged
+  // listeners (already wired up for the slower "voices arrive late on
+  // startup" case) are what actually redraws the picker once this resolves.
+  // No-op on web: the browser's own "voiceschanged" event already covers it.
+  refreshNativeVoices() {
+    if (!isNative) return;
+    const promise = TextToSpeech.getSupportedVoices()
+      .then((res) => res.voices)
+      .catch(() => this.nativeVoicesCache ?? []);
+    this.nativeVoicesPromise = promise;
+    promise.then((voices) => {
+      this.nativeVoicesCache = voices;
+      this.nativeVoicesListeners.forEach((cb) => cb());
+    });
+  }
+
   private async acquireWakeLock() {
     try {
       if ("wakeLock" in navigator) {
