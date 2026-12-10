@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar notification icon for the reading-playback foreground
+     service: a plain white open-book silhouette (two simple quads
+     meeting at a center spine). Android requires a flat, mostly-transparent
+     glyph here (it tints this itself), not the app's full-color launcher
+     icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,4 L3,6 L3,19 L12,20 Z M12,4 L21,6 L21,19 L12,20 Z" />
+</vector>

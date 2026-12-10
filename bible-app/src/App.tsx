@@ -23,6 +23,7 @@ import { markDayComplete, startOrRestartPlan } from "./lib/readingPlans";
 import { Capacitor } from "@capacitor/core";
 import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
+import { startReadingService, updateReadingService, stopReadingService } from "./lib/readingService";
 
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
 // no-op anywhere else): iOS's own Share sheet already offers "Save Image"
@@ -202,6 +203,7 @@ export default function App() {
   const listScrollRef = useRef<HTMLDivElement>(null);
   const [pendingVerse, setPendingVerse] = useState<number | null>(null);
   const restoredRef = useRef(false);
+  const readingServiceActiveRef = useRef(false);
 
   // Resume where the reader left off instead of always opening on Genesis
   // 1. Settings load from localStorage asynchronously (see lib/db.ts), so
@@ -292,6 +294,28 @@ export default function App() {
   useEffect(() => {
     document.documentElement.style.setProperty("--xref-scale", String(settings.xrefScale));
   }, [settings.xrefScale]);
+
+  // Android-only (see lib/readingService.ts) -- start once either player
+  // (chapter or page) becomes active, update the notification's reference
+  // text as book/chapter/language change while a player keeps running, and
+  // stop only once both are fully idle. Deliberately no cleanup function
+  // here: that would fire (and stop the service) between every one of
+  // those same dependency changes, not just when playback actually ends.
+  useEffect(() => {
+    const active = chapterPlayerState !== "idle" || pagePlayerState !== "idle";
+    const reference = `${book.label[lang]} ${chapter}`;
+    if (active) {
+      if (!readingServiceActiveRef.current) {
+        readingServiceActiveRef.current = true;
+        startReadingService(reference);
+      } else {
+        updateReadingService(reference);
+      }
+    } else if (readingServiceActiveRef.current) {
+      readingServiceActiveRef.current = false;
+      stopReadingService();
+    }
+  }, [chapterPlayerState, pagePlayerState, book, chapter, lang]);
 
   useEffect(() => {
     if (settings.theme === "auto") document.documentElement.removeAttribute("data-theme");

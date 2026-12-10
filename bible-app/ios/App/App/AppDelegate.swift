@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import AVFoundation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -7,7 +8,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Without this, AVSpeechSynthesizer's audio session defaults to a
+        // category that iOS silences the moment the app leaves the
+        // foreground (lock screen, switching apps) -- .playback plus the
+        // "audio" UIBackgroundModes entry below is what keeps the chapter/
+        // page reader actually speaking once the reader's left the app.
+        // .spokenAudio is the mode Apple designates for exactly this kind
+        // of narrated-speech content (audiobooks, podcasts).
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        try? AVAudioSession.sharedInstance().setActive(true)
         return true
     }
 
