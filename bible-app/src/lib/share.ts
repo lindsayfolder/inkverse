@@ -242,7 +242,11 @@ export async function saveVerseImage(input: ShareVersesInput): Promise<SaveImage
       await Media.savePhoto({ path: dataUri, fileName: `inkverse-${Date.now()}`, albumIdentifier });
     }
     return "saved";
-  } catch {
+  } catch (err) {
+    // TEMPORARY — surfaces the real native error instead of a blanket
+    // "failed", so the cause can be read off a device. Remove once fixed.
+    const msg = err instanceof Error ? err.message : String(err);
+    alert(`[save image debug] ${msg}`);
     return "failed";
   }
 }
