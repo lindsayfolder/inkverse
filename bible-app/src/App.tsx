@@ -307,9 +307,9 @@ export default function App() {
     if (active) {
       if (!readingServiceActiveRef.current) {
         readingServiceActiveRef.current = true;
-        startReadingService(reference);
+        startReadingService(t.readingNotificationLabel, reference);
       } else {
-        updateReadingService(reference);
+        updateReadingService(t.readingNotificationLabel, reference);
       }
     } else if (readingServiceActiveRef.current) {
       readingServiceActiveRef.current = false;

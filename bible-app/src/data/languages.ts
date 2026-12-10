@@ -55,6 +55,7 @@ export interface UiStrings {
   crossRefsSectionLabel: string;
   crossRefsToggleLabel: string;
   xrefSizeLabel: string;
+  readingNotificationLabel: string;
   shareLabel: string;
   shareCopiedToast: string;
   shareFailedToast: string;
@@ -217,6 +218,7 @@ export const UI: Record<LangKey, UiStrings> = {
     crossRefsSectionLabel: "Cross-References",
     crossRefsToggleLabel: "Show \"See also\" tags under verses",
     xrefSizeLabel: "Cross-reference link size",
+    readingNotificationLabel: "Reading",
     shareLabel: "Share this verse",
     shareCopiedToast: "Copied to clipboard",
     shareFailedToast: "Couldn't share — try again",
@@ -377,6 +379,7 @@ export const UI: Record<LangKey, UiStrings> = {
     crossRefsSectionLabel: "Cross-References",
     crossRefsToggleLabel: "Show \"See also\" tags under verses",
     xrefSizeLabel: "Cross-reference link size",
+    readingNotificationLabel: "Reading",
     shareLabel: "Share this verse",
     shareCopiedToast: "Copied to clipboard",
     shareFailedToast: "Couldn't share — try again",
@@ -537,6 +540,7 @@ export const UI: Record<LangKey, UiStrings> = {
     crossRefsSectionLabel: "交叉引用",
     crossRefsToggleLabel: "在經文下方顯示「參見」標籤",
     xrefSizeLabel: "參見連結大小",
+    readingNotificationLabel: "正在朗讀",
     shareLabel: "分享這節經文",
     shareCopiedToast: "已複製到剪貼簿",
     shareFailedToast: "分享失敗，請重試",
@@ -697,6 +701,7 @@ export const UI: Record<LangKey, UiStrings> = {
     crossRefsSectionLabel: "交叉引用",
     crossRefsToggleLabel: "在经文下方显示“参见”标签",
     xrefSizeLabel: "参见链接大小",
+    readingNotificationLabel: "正在朗读",
     shareLabel: "分享这节经文",
     shareCopiedToast: "已复制到剪贴板",
     shareFailedToast: "分享失败，请重试",

@@ -1,8 +1,8 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
 interface ReadingServicePlugin {
-  start(options: { text: string }): Promise<void>;
-  update(options: { text: string }): Promise<void>;
+  start(options: { title: string; text: string }): Promise<void>;
+  update(options: { title: string; text: string }): Promise<void>;
   stop(): Promise<void>;
 }
 
@@ -15,9 +15,10 @@ const ReadingService = registerPlugin<ReadingServicePlugin>("ReadingService");
 // player is active -- see android/.../ReadingForegroundService.java for why
 // this is needed at all (without it, Android can suspend the app process,
 // and with it, fairly quickly, well before the current utterance is
-// anywhere near done). No title is ever passed -- the native side falls
-// back to the real app name itself, so this never needs its own
-// localization.
+// anywhere near done). title is a short, localized verb (t.readingNotification-
+// Label, "Reading") rather than the app name -- the notification already
+// shows the app name/icon on its own, so repeating it as the title too just
+// read as redundant.
 //
 // iOS needs none of this: its background-audio support is pure native
 // config (AppDelegate's AVAudioSession + the "audio" UIBackgroundModes
@@ -25,14 +26,14 @@ const ReadingService = registerPlugin<ReadingServicePlugin>("ReadingService");
 // JS-side bookkeeping required.
 const isAndroid = Capacitor.getPlatform() === "android";
 
-export function startReadingService(text: string): void {
+export function startReadingService(title: string, text: string): void {
   if (!isAndroid) return;
-  ReadingService.start({ text }).catch(() => {});
+  ReadingService.start({ title, text }).catch(() => {});
 }
 
-export function updateReadingService(text: string): void {
+export function updateReadingService(title: string, text: string): void {
   if (!isAndroid) return;
-  ReadingService.update({ text }).catch(() => {});
+  ReadingService.update({ title, text }).catch(() => {});
 }
 
 export function stopReadingService(): void {
