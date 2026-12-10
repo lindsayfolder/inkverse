@@ -395,6 +395,23 @@ button { font-family: inherit; }
    background. */
 .verse-row.highlighted .verse-text:not([data-redletter="true"]) { color: var(--highlight-text); }
 .verse-row.highlighted .verse-text[data-redletter="true"] { color: var(--highlight-redletter-text); }
+/* A jump landing here (cross-reference tag or search result), kept visually
+   distinct from .highlighted (a saved verse highlight, or the currently-
+   spoken verse) in both color and motion -- a flat tint the same shade as a
+   saved highlight could pass for one, or blend into one already there. The
+   outward-fading ring is what actually catches the eye; the soft fill
+   underneath just keeps the row readable while it's still "it". */
+/* Solid --azure-soft, not a transparent mix: mixing azure's dark teal at low
+   opacity into the warm paper came out a muddy gray, unrecognizable as
+   "blue" -- the same solid azure-soft/azure pairing already used for
+   .return-to-chip etc. reads clearly as blue in both themes, and ink/
+   red-letter text already contrasts fine against it (checked both themes). */
+.verse-row.jump-target { background: var(--azure-soft); animation: verse-jump-ring 1.1s ease-out 2; }
+@keyframes verse-jump-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--azure) 75%, transparent); }
+  70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--azure) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--azure) 0%, transparent); }
+}
 .verse-num {
   flex: none; width: 28px; height: 28px; border-radius: 50%; border: none; padding: 0;
   background: var(--azure-soft); color: var(--azure); display: flex; align-items: center; justify-content: center;

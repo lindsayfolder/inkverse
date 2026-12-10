@@ -253,10 +253,13 @@ export default function App() {
         const containerRect = container.getBoundingClientRect();
         const rowRect = row.getBoundingClientRect();
         const delta = rowRect.top - containerRect.top - (containerRect.height - rowRect.height) / 2;
-        container.scrollTop += delta;
+        // scrollTo (not scrollIntoView) still targets only this container,
+        // but animates the motion -- the eye can follow it to the landing
+        // spot instead of the view cutting there instantly.
+        container.scrollTo({ top: container.scrollTop + delta, behavior: "smooth" });
       }
     });
-    const timer = setTimeout(() => setPendingVerse(null), 2200);
+    const timer = setTimeout(() => setPendingVerse(null), 3500);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verses, pendingVerse]);
@@ -1081,7 +1084,7 @@ export default function App() {
                     return (
                     <div key={v.n}>
                     <div
-                      className={`verse-row${v.n === pendingVerse || v.n === spokenVerseNum ? " highlighted" : ""}`}
+                      className={`verse-row${v.n === pendingVerse ? " jump-target" : ""}${v.n === spokenVerseNum ? " highlighted" : ""}`}
                       data-verse={v.n}
                     >
                       <button
