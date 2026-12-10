@@ -299,13 +299,18 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
 
   const single = input.verses.length === 1;
 
+  // Footer (divider + reference) is sized into the centered group below
+  // rather than anchored to the card's bottom edge, which is what used to
+  // leave a large dead gap under short selections — see paintFooter.
+  const FOOTER_BLOCK_HEIGHT = 140;
+
   if (single) {
     let fontSize = 58;
     let lines: string[] = [];
     do {
       scratch.font = `italic 600 ${fontSize}px Georgia, "Times New Roman", serif`;
       lines = wrapLines(scratch, input.verses[0].text, maxWidth);
-      if (lines.length * (fontSize * 1.5) < MIN_CARD_HEIGHT - 320) break;
+      if (lines.length * (fontSize * 1.5) < MIN_CARD_HEIGHT - FOOTER_BLOCK_HEIGHT - 280) break;
       fontSize -= 4;
     } while (fontSize > 28);
 
@@ -314,11 +319,14 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     canvas.height = MIN_CARD_HEIGHT;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    paintBackground(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, paper, gold);
+    paintFrame(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, paper, gold);
 
     const lineHeight = fontSize * 1.5;
     const totalHeight = lines.length * lineHeight;
-    let y = (MIN_CARD_HEIGHT - totalHeight) / 2 - 40;
+    let y = (MIN_CARD_HEIGHT - (totalHeight + FOOTER_BLOCK_HEIGHT)) / 2 + lineHeight * 0.3;
+
+    paintQuoteMark(ctx, y + 40, gold);
+
     ctx.fillStyle = ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
@@ -329,9 +337,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
       ctx.fillText(decorated, CARD_WIDTH / 2, y);
     });
 
-    ctx.fillStyle = gold;
-    ctx.font = `700 40px Georgia, "Times New Roman", serif`;
-    ctx.fillText(input.reference, CARD_WIDTH / 2, y + lineHeight + 20);
+    paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, gold);
 
     return toFile(canvas);
   }
@@ -341,12 +347,13 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   // selected — capped at a sane font floor rather than an unbounded
   // shrink loop, so a very large selection still renders promptly instead
   // of the auto-shrink loop spinning toward an unreadably tiny size.
+  const badgeRadius = 30;
+  const numWidth = badgeRadius * 2 + 24;
   let fontSize = 40;
   let blocks: { num: string; lines: string[] }[] = [];
   let lineHeight = fontSize * 1.45;
   for (; fontSize >= 26; fontSize -= 2) {
     scratch.font = `600 ${fontSize}px Georgia, "Times New Roman", serif`;
-    const numWidth = scratch.measureText("000").width + 18;
     blocks = input.verses.map((v) => ({ num: String(v.n), lines: wrapLines(scratch, v.text, maxWidth - numWidth) }));
     lineHeight = fontSize * 1.45;
     const totalLines = blocks.reduce((sum, b) => sum + b.lines.length, 0);
@@ -355,27 +362,36 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   }
 
   scratch.font = `600 ${fontSize}px Georgia, "Times New Roman", serif`;
-  const numWidth = scratch.measureText("000").width + 18;
   const totalLines = blocks.reduce((sum, b) => sum + b.lines.length, 0);
   const contentHeight = totalLines * lineHeight + (blocks.length - 1) * (lineHeight * 0.4);
-  const footerHeight = 220;
-  const cardHeight = Math.max(MIN_CARD_HEIGHT, margin * 2 + contentHeight + footerHeight);
+  const groupHeight = contentHeight + FOOTER_BLOCK_HEIGHT;
+  const cardHeight = Math.max(MIN_CARD_HEIGHT, margin * 2 + groupHeight);
 
   const canvas = document.createElement("canvas");
   canvas.width = CARD_WIDTH;
   canvas.height = cardHeight;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  paintBackground(ctx, CARD_WIDTH, cardHeight, paper, gold);
+  paintFrame(ctx, CARD_WIDTH, cardHeight, paper, gold);
 
   ctx.textBaseline = "alphabetic";
-  ctx.font = `600 ${fontSize}px Georgia, "Times New Roman", serif`;
-  let y = margin + fontSize;
+  let y = (cardHeight - groupHeight) / 2 + fontSize;
   for (const block of blocks) {
+    const badgeCenterY = y - fontSize * 0.33;
+    ctx.beginPath();
     ctx.fillStyle = gold;
-    ctx.textAlign = "right";
-    ctx.fillText(block.num, margin + numWidth - 18, y);
+    ctx.globalAlpha = 0.16;
+    ctx.arc(margin + badgeRadius, badgeCenterY, badgeRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = gold;
+    ctx.font = `700 ${Math.round(fontSize * 0.85)}px Georgia, "Times New Roman", serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(block.num, margin + badgeRadius, badgeCenterY + fontSize * 0.3);
+
     ctx.fillStyle = ink;
+    ctx.font = `600 ${fontSize}px Georgia, "Times New Roman", serif`;
     ctx.textAlign = "left";
     for (const line of block.lines) {
       ctx.fillText(line, margin + numWidth, y);
@@ -384,19 +400,48 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     y += lineHeight * 0.4;
   }
 
-  ctx.fillStyle = gold;
-  ctx.textAlign = "center";
-  ctx.font = `700 40px Georgia, "Times New Roman", serif`;
-  ctx.fillText(input.reference, CARD_WIDTH / 2, cardHeight - footerHeight / 2 - 20);
+  paintFooter(ctx, CARD_WIDTH, y + 40, input.reference, gold);
 
   return toFile(canvas);
 }
 
-function paintBackground(ctx: CanvasRenderingContext2D, w: number, h: number, paper: string, gold: string): void {
+// Top and bottom gold bars framing the card.
+function paintFrame(ctx: CanvasRenderingContext2D, w: number, h: number, paper: string, gold: string): void {
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = gold;
   ctx.fillRect(0, 0, w, 14);
+  ctx.fillRect(0, h - 14, w, 14);
+}
+
+// Faint decorative quotation mark behind the single-verse quote text.
+function paintQuoteMark(ctx: CanvasRenderingContext2D, topY: number, gold: string): void {
+  ctx.save();
+  ctx.globalAlpha = 0.1;
+  ctx.fillStyle = gold;
+  ctx.font = `900 340px Georgia, "Times New Roman", serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("“", 70, topY);
+  ctx.restore();
+}
+
+// Thin divider + reference citation, sized as part of the centered content
+// group rather than pinned to the card's bottom edge.
+function paintFooter(ctx: CanvasRenderingContext2D, w: number, y: number, reference: string, gold: string): void {
+  ctx.strokeStyle = gold;
+  ctx.globalAlpha = 0.6;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 60, y);
+  ctx.lineTo(w / 2 + 60, y);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = gold;
+  ctx.font = `700 42px Georgia, "Times New Roman", serif`;
+  ctx.textAlign = "center";
+  ctx.fillText(reference, w / 2, y + 62);
 }
 
 async function toFile(canvas: HTMLCanvasElement): Promise<File | null> {
