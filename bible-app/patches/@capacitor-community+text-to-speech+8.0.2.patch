@@ -1,0 +1,30 @@
+diff --git a/node_modules/@capacitor-community/text-to-speech/android/src/main/java/com/getcapacitor/community/tts/TextToSpeech.java b/node_modules/@capacitor-community/text-to-speech/android/src/main/java/com/getcapacitor/community/tts/TextToSpeech.java
+index 3ad7683..fa61b33 100644
+--- a/node_modules/@capacitor-community/text-to-speech/android/src/main/java/com/getcapacitor/community/tts/TextToSpeech.java
++++ b/node_modules/@capacitor-community/text-to-speech/android/src/main/java/com/getcapacitor/community/tts/TextToSpeech.java
+@@ -4,6 +4,7 @@ import android.content.Context;
+ import android.content.Intent;
+ import android.content.pm.PackageManager;
+ import android.content.pm.ResolveInfo;
++import android.media.AudioAttributes;
+ import android.os.Build;
+ import android.os.Bundle;
+ import android.speech.tts.UtteranceProgressListener;
+@@ -32,6 +33,17 @@ public class TextToSpeech implements android.speech.tts.TextToSpeech.OnInitListe
+         this.context = context;
+         try {
+             tts = new android.speech.tts.TextToSpeech(context, this);
++            // Patched (see patches/@capacitor-community+text-to-speech+*.patch):
++            // without explicit audio attributes, utterances can end up tied
++            // to a stream the system doesn't route to a connected Bluetooth
++            // device (e.g. a car) the same way ordinary media playback does
++            // -- USAGE_MEDIA is what gets that same auto-routing behavior.
++            tts.setAudioAttributes(
++                new AudioAttributes.Builder()
++                    .setUsage(AudioAttributes.USAGE_MEDIA)
++                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
++                    .build()
++            );
+             tts.setOnUtteranceProgressListener(
+                 new UtteranceProgressListener() {
+                     @Override
