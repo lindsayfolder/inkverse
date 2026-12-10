@@ -24,10 +24,11 @@ import { Capacitor } from "@capacitor/core";
 import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
 
-// Save Image only makes sense natively (lib/share.ts's saveVerseImage is a
-// no-op on web) -- gates whether that button renders at all, same pattern
-// as tts.ts/SettingsModal.tsx use for their own native-only UI.
-const isNative = Capacitor.isNativePlatform();
+// Save Image only renders on Android (lib/share.ts's saveVerseImage is a
+// no-op anywhere else): iOS's own Share sheet already offers "Save Image"
+// once it's handed an actual file, so a separate button there would just
+// duplicate that; Android's share sheet has no such option.
+const canSaveImage = Capacitor.getPlatform() === "android";
 
 // Lazy-loaded rather than imported statically: none of these render
 // anything visible until the reader actually opens them (drawer, Contents,
@@ -1157,7 +1158,7 @@ export default function App() {
                               <line x1="8.6" y1="13.3" x2="15.4" y2="17.7" stroke="currentColor" strokeWidth="2" />
                             </svg>
                           </button>
-                          {isNative && (
+                          {canSaveImage && (
                             <button
                               type="button"
                               className="verse-share-btn"
@@ -1358,7 +1359,7 @@ export default function App() {
             {t.selectModeExitLabel}
           </button>
           <div className="select-actions">
-            {isNative && (
+            {canSaveImage && (
               <button type="button" className="select-share-btn" disabled={savingSelectionImage} onClick={saveSelectedVersesImage}>
                 {t.saveSelectedImageLabel}
               </button>
