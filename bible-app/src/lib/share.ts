@@ -284,17 +284,22 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 }
 
 // Reinforces the requested font weight with a thin stroke in the same
-// color as the fill. Android's WebView doesn't synthesize bold for the CJK
-// fallback font these generic serif stacks resolve to (Georgia/Times New
-// Roman have no CJK glyphs at all, so Chinese text is always rendered by
-// whatever fallback font the OS substitutes) -- confirmed from a reader's
-// own screenshots, bold English right next to visibly thin Chinese in the
-// same card. iOS doesn't have this gap, so the stroke is kept thin enough
-// to be unnoticeable there (where the requested weight already took).
+// color as the fill, Android only. Android's WebView doesn't synthesize
+// bold for the CJK fallback font these generic serif stacks resolve to
+// (Georgia/Times New Roman have no CJK glyphs at all, so Chinese text is
+// always rendered by whatever fallback font the OS substitutes) --
+// confirmed from a reader's own screenshots, bold English right next to
+// visibly thin Chinese in the same card. iOS doesn't have this gap (the
+// reader confirmed iOS already looked right), so this never touches iOS or
+// web at all rather than risk darkening text that was already correct --
+// an earlier, unconditional version of this made iOS/web text look
+// noticeably heavier than before, which this avoids entirely.
 function fillWeightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fontSize: number): void {
-  ctx.lineWidth = fontSize * 0.03;
-  ctx.strokeStyle = ctx.fillStyle as string;
-  ctx.strokeText(text, x, y);
+  if (platform === "android") {
+    ctx.lineWidth = fontSize * 0.012;
+    ctx.strokeStyle = ctx.fillStyle as string;
+    ctx.strokeText(text, x, y);
+  }
   ctx.fillText(text, x, y);
 }
 
