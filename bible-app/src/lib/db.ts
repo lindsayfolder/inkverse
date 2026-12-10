@@ -184,6 +184,12 @@ export interface AppSettings {
   // who just wants to read straight through found them chunky and
   // distracting in the normal reading flow; this is opt-in.
   crossRefsEnabled: boolean;
+  // Separate from fontScale: a reader may want the cross-reference tags
+  // bigger (easier to read and tap) without changing the main verse text
+  // size, or vice versa. 1 is today's existing size, kept as the default
+  // and the slider's minimum so nothing changes for a reader who never
+  // opens this setting.
+  xrefScale: number;
 }
 
 const STORAGE_KEY = "inkverse-settings";
@@ -206,6 +212,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   noteRetention: { enabled: false, amount: 90, unit: "days" },
   redLetterEnabled: true,
   crossRefsEnabled: false,
+  xrefScale: 1,
 };
 
 // localStorage, not IndexedDB: writes are synchronous and commit

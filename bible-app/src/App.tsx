@@ -290,6 +290,10 @@ export default function App() {
   }, [settings.fontScale]);
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--xref-scale", String(settings.xrefScale));
+  }, [settings.xrefScale]);
+
+  useEffect(() => {
     if (settings.theme === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", settings.theme);
   }, [settings.theme]);

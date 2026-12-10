@@ -211,6 +211,25 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
             />
             <span>{t.crossRefsToggleLabel}</span>
           </label>
+          <div className="settings-label xref-size-label">{t.xrefSizeLabel}</div>
+          <input
+            className="settings-slider"
+            type="range"
+            min={1}
+            max={2}
+            step={0.1}
+            value={settings.xrefScale}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              updateSettings({ xrefScale: v });
+              document.documentElement.style.setProperty("--xref-scale", String(v));
+            }}
+          />
+          <div className="xref-row xref-preview">
+            <span className="xref-label">{t.xrefSeeAlsoLabel}</span>
+            <span className="xref-tag">Mark 4:35</span>
+            <span className="xref-tag">Luke 8:22</span>
+          </div>
         </div>
 
         <div className="settings-section">

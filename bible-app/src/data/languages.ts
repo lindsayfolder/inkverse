@@ -54,6 +54,7 @@ export interface UiStrings {
   redLetterToggleLabel: string;
   crossRefsSectionLabel: string;
   crossRefsToggleLabel: string;
+  xrefSizeLabel: string;
   shareLabel: string;
   shareCopiedToast: string;
   shareFailedToast: string;
@@ -215,6 +216,7 @@ export const UI: Record<LangKey, UiStrings> = {
     redLetterToggleLabel: "Show Jesus's words in red",
     crossRefsSectionLabel: "Cross-References",
     crossRefsToggleLabel: "Show \"See also\" tags under verses",
+    xrefSizeLabel: "Cross-reference link size",
     shareLabel: "Share this verse",
     shareCopiedToast: "Copied to clipboard",
     shareFailedToast: "Couldn't share — try again",
@@ -374,6 +376,7 @@ export const UI: Record<LangKey, UiStrings> = {
     redLetterToggleLabel: "Show Jesus's words in red",
     crossRefsSectionLabel: "Cross-References",
     crossRefsToggleLabel: "Show \"See also\" tags under verses",
+    xrefSizeLabel: "Cross-reference link size",
     shareLabel: "Share this verse",
     shareCopiedToast: "Copied to clipboard",
     shareFailedToast: "Couldn't share — try again",
@@ -533,6 +536,7 @@ export const UI: Record<LangKey, UiStrings> = {
     redLetterToggleLabel: "以紅色顯示耶穌的話語",
     crossRefsSectionLabel: "交叉引用",
     crossRefsToggleLabel: "在經文下方顯示「參見」標籤",
+    xrefSizeLabel: "參見連結大小",
     shareLabel: "分享這節經文",
     shareCopiedToast: "已複製到剪貼簿",
     shareFailedToast: "分享失敗，請重試",
@@ -692,6 +696,7 @@ export const UI: Record<LangKey, UiStrings> = {
     redLetterToggleLabel: "以红色显示耶稣的话语",
     crossRefsSectionLabel: "交叉引用",
     crossRefsToggleLabel: "在经文下方显示“参见”标签",
+    xrefSizeLabel: "参见链接大小",
     shareLabel: "分享这节经文",
     shareCopiedToast: "已复制到剪贴板",
     shareFailedToast: "分享失败，请重试",
