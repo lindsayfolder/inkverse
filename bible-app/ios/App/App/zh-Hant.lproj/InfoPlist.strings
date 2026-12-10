@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "聖經";
+"NSPhotoLibraryAddUsageDescription" = "當您點選「儲存圖片」時，聖經會將經文圖片儲存到您的照片。";

@@ -57,6 +57,9 @@ export interface UiStrings {
   shareLabel: string;
   shareCopiedToast: string;
   shareFailedToast: string;
+  saveImageLabel: string;
+  imageSavedToast: string;
+  imageSaveFailedToast: string;
   selectModeLabel: string;
   selectModeExitLabel: string;
   selectVerseLabel: string;
@@ -214,6 +217,9 @@ export const UI: Record<LangKey, UiStrings> = {
     shareLabel: "Share this verse",
     shareCopiedToast: "Copied to clipboard",
     shareFailedToast: "Couldn't share — try again",
+    saveImageLabel: "Save as image",
+    imageSavedToast: "Saved to Photos",
+    imageSaveFailedToast: "Could not save image — try again",
     selectModeLabel: "Select",
     selectModeExitLabel: "Cancel",
     selectVerseLabel: "Select this verse",
@@ -369,6 +375,9 @@ export const UI: Record<LangKey, UiStrings> = {
     shareLabel: "Share this verse",
     shareCopiedToast: "Copied to clipboard",
     shareFailedToast: "Couldn't share — try again",
+    saveImageLabel: "Save as image",
+    imageSavedToast: "Saved to Photos",
+    imageSaveFailedToast: "Could not save image — try again",
     selectModeLabel: "Select",
     selectModeExitLabel: "Cancel",
     selectVerseLabel: "Select this verse",
@@ -524,6 +533,9 @@ export const UI: Record<LangKey, UiStrings> = {
     shareLabel: "分享這節經文",
     shareCopiedToast: "已複製到剪貼簿",
     shareFailedToast: "分享失敗，請重試",
+    saveImageLabel: "另存為圖片",
+    imageSavedToast: "已儲存到照片",
+    imageSaveFailedToast: "儲存圖片失敗，請重試",
     selectModeLabel: "選取",
     selectModeExitLabel: "取消",
     selectVerseLabel: "選取這節經文",
@@ -679,6 +691,9 @@ export const UI: Record<LangKey, UiStrings> = {
     shareLabel: "分享这节经文",
     shareCopiedToast: "已复制到剪贴板",
     shareFailedToast: "分享失败，请重试",
+    saveImageLabel: "另存为图片",
+    imageSavedToast: "已保存到照片",
+    imageSaveFailedToast: "保存图片失败，请重试",
     selectModeLabel: "选取",
     selectModeExitLabel: "取消",
     selectVerseLabel: "选取这节经文",

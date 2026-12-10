@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Share } from "@capacitor/share";
 import { Filesystem, Directory } from "@capacitor/filesystem";
+import { Media } from "@capacitor-community/media";
 
 // Sharing one or more verses, kept deliberately defensive: iOS Safari's
 // navigator.share() only honors the "this call came from a real tap"
@@ -46,6 +47,7 @@ export interface ShareVersesInput {
 }
 
 const isNative = Capacitor.isNativePlatform();
+const platform = Capacitor.getPlatform();
 
 let sharing = false;
 
@@ -84,14 +86,6 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-// TEMPORARY — surfaces exactly where/why native image sharing is silently
-// falling back to text-only, so the real cause can be read off a device
-// instead of guessed at. Remove once that's diagnosed.
-function debugAlert(label: string, err: unknown): void {
-  const msg = err instanceof Error ? err.message : String(err);
-  alert(`[share debug] ${label}: ${msg}`);
-}
-
 async function nativeShare(input: ShareVersesInput, shareText: string): Promise<ShareOutcome> {
   let cachePath: string | null = null;
   let fileUri: string | undefined;
@@ -108,10 +102,9 @@ async function nativeShare(input: ShareVersesInput, shareText: string): Promise<
         cachePath = path;
         fileUri = written.uri;
       }
-    } catch (err) {
+    } catch {
       cachePath = null;
       fileUri = undefined;
-      debugAlert("image generation/write failed", err);
     }
 
     try {
@@ -121,7 +114,6 @@ async function nativeShare(input: ShareVersesInput, shareText: string): Promise<
       // dismisses the share sheet without picking anything — a normal
       // cancel, not a failure, same as the web path's AbortError case.
       if (err instanceof Error && err.message === "Share canceled") return "cancelled";
-      debugAlert("Share.share failed", err);
       throw err;
     }
     return "shared";
@@ -188,6 +180,57 @@ export async function shareVerses(input: ShareVersesInput): Promise<ShareOutcome
 // case (buildShareText and renderVerseCard both special-case length 1).
 export function shareVerse(input: { reference: string; text: string }): Promise<ShareOutcome> {
   return shareVerses({ reference: input.reference, verses: [{ n: 0, text: input.text }] });
+}
+
+// Native-only "Save Image" (see SettingsModal/App.tsx for the button):
+// unlike nativeShare's file, which only ever needs to exist briefly for the
+// OS share sheet to read, this one has to end up in the user's actual
+// Photos library -- @capacitor/share's generic file:// URI can't do that
+// (iOS treats it as a plain file, offering "Save to Files" rather than
+// "Save Image"/Photos; confirmed from the plugin's own source, not a
+// guess), so this goes through @capacitor-community/media's savePhoto()
+// instead, which writes to the real photo library the same way any other
+// app's save button does. Android's savePhoto requires an existing
+// album directory up front (iOS doesn't: omitting albumIdentifier there
+// just saves straight to the camera roll under iOS's own "add-only"
+// permission), so this lazily creates one Inkverse album on first save
+// per app launch and reuses its path after that; createAlbum() itself
+// isn't idempotent (rejects "Album already exists" on a later launch),
+// which is expected and harmless here, not a real failure.
+export type SaveImageOutcome = "saved" | "failed";
+
+const ANDROID_ALBUM_NAME = "Inkverse";
+let androidAlbumPath: string | null = null;
+
+async function ensureAndroidAlbum(): Promise<string> {
+  if (androidAlbumPath) return androidAlbumPath;
+  const { path: albumsRoot } = await Media.getAlbumsPath();
+  const path = `${albumsRoot}/${ANDROID_ALBUM_NAME}`;
+  try {
+    await Media.createAlbum({ name: ANDROID_ALBUM_NAME });
+  } catch {
+    // Already exists from an earlier launch -- fine, same album either way.
+  }
+  androidAlbumPath = path;
+  return path;
+}
+
+export async function saveVerseImage(input: ShareVersesInput): Promise<SaveImageOutcome> {
+  if (!isNative) return "failed";
+  try {
+    const file = await renderVerseCard(input);
+    if (!file) return "failed";
+    const data = await blobToBase64(file);
+    const albumIdentifier = platform === "android" ? await ensureAndroidAlbum() : undefined;
+    await Media.savePhoto({
+      path: `data:image/png;base64,${data}`,
+      fileName: `inkverse-${Date.now()}`,
+      albumIdentifier,
+    });
+    return "saved";
+  } catch {
+    return "failed";
+  }
 }
 
 // Collapses a reader's tapped-in-any-order verse selection into the

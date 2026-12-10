@@ -20,8 +20,14 @@ import { bookHasMap } from "./lib/maps";
 import { stripHtml, tts } from "./lib/tts";
 import type { Bookmark, HighlightColor, VerseNote } from "./lib/db";
 import { markDayComplete, startOrRestartPlan } from "./lib/readingPlans";
-import { shareVerse, shareVerses, formatVerseRange } from "./lib/share";
+import { Capacitor } from "@capacitor/core";
+import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
+
+// Save Image only makes sense natively (lib/share.ts's saveVerseImage is a
+// no-op on web) -- gates whether that button renders at all, same pattern
+// as tts.ts/SettingsModal.tsx use for their own native-only UI.
+const isNative = Capacitor.isNativePlatform();
 
 // Lazy-loaded rather than imported statically: none of these render
 // anything visible until the reader actually opens them (drawer, Contents,
@@ -116,6 +122,11 @@ export default function App() {
   // disable that one button for the duration, so a second tap while the
   // OS share sheet is opening can't fire an overlapping share() call.
   const [sharingVerse, setSharingVerse] = useState<number | null>(null);
+  // Same idea for the native-only "Save Image" button (see saveVerseImage
+  // in lib/share.ts) — a separate flag from sharingVerse since a reader
+  // could plausibly tap Share then Save Image on two different verses
+  // before either finishes.
+  const [savingImageVerse, setSavingImageVerse] = useState<number | null>(null);
   // Multi-verse selection: off by default, toggled on from a button near
   // the chapter header. While on, each verse row's share icon toggles
   // that verse into/out of selectedVerses instead of sharing it
@@ -683,6 +694,17 @@ export default function App() {
     else if (outcome === "failed" || outcome === "unavailable") toast(t.shareFailedToast);
   }
 
+  async function saveVerseImageTapped(verse: number) {
+    if (savingImageVerse !== null) return;
+    const v = verses?.find((vv) => vv.n === verse);
+    if (!v) return;
+    setSavingImageVerse(verse);
+    const reference = `${book.label[lang]} ${chapter}:${verse}`;
+    const outcome = await saveVerseImage({ reference, verses: [{ n: 0, text: v.t }] });
+    setSavingImageVerse(null);
+    toast(outcome === "saved" ? t.imageSavedToast : t.imageSaveFailedToast);
+  }
+
   function toggleSelectMode() {
     setSelectMode((on) => !on);
     setSelectedVerses([]);
@@ -1102,21 +1124,38 @@ export default function App() {
                           )}
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          className="verse-share-btn"
-                          aria-label={t.shareLabel}
-                          disabled={sharingVerse === v.n}
-                          onClick={() => shareVerseText(v.n)}
-                        >
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2" />
-                            <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
-                            <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2" />
-                            <line x1="8.6" y1="10.7" x2="15.4" y2="6.3" stroke="currentColor" strokeWidth="2" />
-                            <line x1="8.6" y1="13.3" x2="15.4" y2="17.7" stroke="currentColor" strokeWidth="2" />
-                          </svg>
-                        </button>
+                        <div className="verse-action-col">
+                          <button
+                            type="button"
+                            className="verse-share-btn"
+                            aria-label={t.shareLabel}
+                            disabled={sharingVerse === v.n}
+                            onClick={() => shareVerseText(v.n)}
+                          >
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2" />
+                              <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+                              <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2" />
+                              <line x1="8.6" y1="10.7" x2="15.4" y2="6.3" stroke="currentColor" strokeWidth="2" />
+                              <line x1="8.6" y1="13.3" x2="15.4" y2="17.7" stroke="currentColor" strokeWidth="2" />
+                            </svg>
+                          </button>
+                          {isNative && (
+                            <button
+                              type="button"
+                              className="verse-share-btn"
+                              aria-label={t.saveImageLabel}
+                              disabled={savingImageVerse === v.n}
+                              onClick={() => saveVerseImageTapped(v.n)}
+                            >
+                              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 3v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                <path d="M5 19h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                     {compareLang && (

@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Bible";
+"NSPhotoLibraryAddUsageDescription" = "Inkverse saves a verse image to your Photos when you tap Save Image.";
