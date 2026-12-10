@@ -15,7 +15,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // page reader actually speaking once the reader's left the app.
         // .spokenAudio is the mode Apple designates for exactly this kind
         // of narrated-speech content (audiobooks, podcasts).
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        //
+        // .allowBluetoothA2DP is needed on top of that, separately: iOS
+        // doesn't treat it as implied by .playback the way its own docs
+        // read, and AVSpeechSynthesizer in particular is known to stay on
+        // the built-in speaker instead of a connected car/headset without
+        // it -- reported, not a guess (a reader's car Bluetooth specifically).
+        try? AVAudioSession.sharedInstance().setCategory(
+            .playback,
+            mode: .spokenAudio,
+            options: [.allowBluetoothA2DP, .allowAirPlay]
+        )
         try? AVAudioSession.sharedInstance().setActive(true)
         return true
     }
