@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { UI, fmt } from "../data/languages";
 import { BOOKS, bookAbbr, type BookMeta } from "../data/books";
 import { loadChapterVerses } from "../lib/scripture";
+import { ArrowIcon } from "./ArrowIcon";
 
 const COLUMNS = 4;
 
@@ -107,7 +108,7 @@ export function ContentsModal({
       ) : step === "chapters" ? (
         <div className="modal-body">
           <button type="button" className="back-tab" onClick={() => setStep("books")}>
-            <span aria-hidden="true">&larr;</span> {t.contentsTitle}
+            <ArrowIcon dir="left" /> {t.contentsTitle}
           </button>
           <div className="chapter-head">
             <div className="chapter-title">{selectedBook.label[lang]}</div>
@@ -123,7 +124,7 @@ export function ContentsModal({
       ) : (
         <div className="modal-body">
           <button type="button" className="back-tab" onClick={() => setStep("chapters")}>
-            <span aria-hidden="true">&larr;</span> {selectedBook.label[lang]}
+            <ArrowIcon dir="left" /> {selectedBook.label[lang]}
           </button>
           <div className="chapter-head">
             <div className="chapter-title">{fmt(t.chapterEyebrow, { book: selectedBook.label[lang], c: selectedChapter })}</div>

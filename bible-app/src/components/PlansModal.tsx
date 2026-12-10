@@ -5,6 +5,7 @@ import { BOOKS } from "../data/books";
 import { READING_PLANS } from "../data/readingPlans";
 import type { PlanProgress } from "../lib/db";
 import { getProgress, nextIncompleteDay } from "../lib/readingPlans";
+import { ArrowIcon } from "./ArrowIcon";
 
 export function PlansModal({
   open,
@@ -65,8 +66,8 @@ export function PlansModal({
                     <p className="plan-progress-mini">{isDone ? t.planCompletedLabel : fmt(t.planProgressTpl, { done, total })}</p>
                   )}
                 </div>
-                <div className="point-arrow" aria-hidden="true">
-                  &rarr;
+                <div className="point-arrow">
+                  <ArrowIcon dir="right" />
                 </div>
               </button>
             );
@@ -93,7 +94,7 @@ export function PlansModal({
       </div>
       <div className="modal-body">
         <button type="button" className="back-tab" onClick={() => setSelectedPlanId(null)}>
-          <span aria-hidden="true">&larr;</span> {t.planBackLabel}
+          <ArrowIcon dir="left" /> {t.planBackLabel}
         </button>
         <div className="caption-box">{plan.description[lang]}</div>
 

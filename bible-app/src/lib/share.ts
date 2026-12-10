@@ -283,6 +283,21 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return lines;
 }
 
+// Reinforces the requested font weight with a thin stroke in the same
+// color as the fill. Android's WebView doesn't synthesize bold for the CJK
+// fallback font these generic serif stacks resolve to (Georgia/Times New
+// Roman have no CJK glyphs at all, so Chinese text is always rendered by
+// whatever fallback font the OS substitutes) -- confirmed from a reader's
+// own screenshots, bold English right next to visibly thin Chinese in the
+// same card. iOS doesn't have this gap, so the stroke is kept thin enough
+// to be unnoticeable there (where the requested weight already took).
+function fillWeightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fontSize: number): void {
+  ctx.lineWidth = fontSize * 0.03;
+  ctx.strokeStyle = ctx.fillStyle as string;
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
+
 // Deliberately uses generic system font stacks, not the app's custom
 // webfonts — waiting on document.fonts.ready here would add an
 // unbounded delay right before the share() call, which is exactly the
@@ -334,7 +349,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     lines.forEach((line, i) => {
       y += lineHeight;
       const decorated = lines.length === 1 ? `“${line}”` : i === 0 ? `“${line}` : i === lines.length - 1 ? `${line}”` : line;
-      ctx.fillText(decorated, CARD_WIDTH / 2, y);
+      fillWeightedText(ctx, decorated, CARD_WIDTH / 2, y, fontSize);
     });
 
     paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, gold);
@@ -388,13 +403,13 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     ctx.fillStyle = gold;
     ctx.font = `700 ${Math.round(fontSize * 0.85)}px Georgia, "Times New Roman", serif`;
     ctx.textAlign = "center";
-    ctx.fillText(block.num, margin + badgeRadius, badgeCenterY + fontSize * 0.3);
+    fillWeightedText(ctx, block.num, margin + badgeRadius, badgeCenterY + fontSize * 0.3, fontSize * 0.85);
 
     ctx.fillStyle = ink;
     ctx.font = `600 ${fontSize}px Georgia, "Times New Roman", serif`;
     ctx.textAlign = "left";
     for (const line of block.lines) {
-      ctx.fillText(line, margin + numWidth, y);
+      fillWeightedText(ctx, line, margin + numWidth, y, fontSize);
       y += lineHeight;
     }
     y += lineHeight * 0.4;
@@ -441,7 +456,7 @@ function paintFooter(ctx: CanvasRenderingContext2D, w: number, y: number, refere
   ctx.fillStyle = gold;
   ctx.font = `700 42px Georgia, "Times New Roman", serif`;
   ctx.textAlign = "center";
-  ctx.fillText(reference, w / 2, y + 62);
+  fillWeightedText(ctx, reference, w / 2, y + 62, 42);
 }
 
 async function toFile(canvas: HTMLCanvasElement): Promise<File | null> {

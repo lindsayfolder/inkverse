@@ -6,6 +6,7 @@ import type { BookIntro } from "../data/bookIntro";
 import { loadBookIntro } from "../lib/bookIntro";
 import { tts } from "../lib/tts";
 import { ListenButton } from "./ListenButton";
+import { ArrowIcon } from "./ArrowIcon";
 
 export function BookIntroModal({
   open,
@@ -89,7 +90,7 @@ export function BookIntroModal({
           disabled={!prevBook}
           onClick={() => goToBook(prevBook)}
         >
-          <span aria-hidden="true">&larr;</span>
+          <ArrowIcon dir="left" />
         </button>
         <ListenButton
           id="book-intro"
@@ -103,7 +104,7 @@ export function BookIntroModal({
           disabled={!nextBook}
           onClick={() => goToBook(nextBook)}
         >
-          <span aria-hidden="true">&rarr;</span>
+          <ArrowIcon dir="right" />
         </button>
       </div>
     </div>

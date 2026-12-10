@@ -24,6 +24,7 @@ import { Capacitor } from "@capacitor/core";
 import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
 import { startReadingService, updateReadingService, stopReadingService } from "./lib/readingService";
+import { ArrowIcon } from "./components/ArrowIcon";
 
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
 // no-op anywhere else): iOS's own Share sheet already offers "Save Image"
@@ -1026,7 +1027,7 @@ export default function App() {
 
       {returnTo && (
         <button type="button" className="return-to-chip" onClick={goBack}>
-          &larr; {returnToLabel}
+          <ArrowIcon dir="left" /> {returnToLabel}
         </button>
       )}
       <div className="chapter-bar">
@@ -1277,8 +1278,8 @@ export default function App() {
                         <p className="point-title">{p.title}</p>
                         <p className="point-teaser">{p.teaser}</p>
                       </div>
-                      <div className="point-arrow" aria-hidden="true">
-                        &rarr;
+                      <div className="point-arrow">
+                        <ArrowIcon dir="right" />
                       </div>
                     </button>
                   ))}
@@ -1329,7 +1330,7 @@ export default function App() {
           {point && (
             <>
               <button type="button" className="back-tab" onClick={closeDetail}>
-                <span aria-hidden="true">&larr;</span> {t.backTab}
+                <ArrowIcon dir="left" /> {t.backTab}
               </button>
               <div className="splash-banner">
                 <div className="point-num">{(openPointIndex ?? 0) + 1}</div>
@@ -1352,7 +1353,7 @@ export default function App() {
           {character && (
             <>
               <button type="button" className="back-tab" onClick={closeCharacter}>
-                <span aria-hidden="true">&larr;</span> {t.backTab}
+                <ArrowIcon dir="left" /> {t.backTab}
               </button>
               <div className="splash-banner">
                 <div className="splash-title">{character.name}</div>
@@ -1365,7 +1366,7 @@ export default function App() {
                   disabled={!prevCharacter}
                   onClick={() => prevCharacter && setOpenCharacterId(prevCharacter.id)}
                 >
-                  <span aria-hidden="true">&larr;</span>
+                  <ArrowIcon dir="left" />
                   <span className="name">{prevCharacter?.name}</span>
                 </button>
                 <button
@@ -1375,7 +1376,7 @@ export default function App() {
                   onClick={() => nextCharacter && setOpenCharacterId(nextCharacter.id)}
                 >
                   <span className="name">{nextCharacter?.name}</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <ArrowIcon dir="right" />
                 </button>
               </div>
             </>
@@ -1409,7 +1410,7 @@ export default function App() {
             disabled={!prevTarget}
             onClick={() => goAdjacent(-1)}
           >
-            <span aria-hidden="true">&larr;</span>
+            <ArrowIcon dir="left" />
           </button>
           <ChapterPlayerButton
             lang={lang}
@@ -1424,7 +1425,7 @@ export default function App() {
             disabled={!nextTarget}
             onClick={() => goAdjacent(1)}
           >
-            <span aria-hidden="true">&rarr;</span>
+            <ArrowIcon dir="right" />
           </button>
         </div>
       )}
