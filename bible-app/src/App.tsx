@@ -136,6 +136,7 @@ export default function App() {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedVerses, setSelectedVerses] = useState<number[]>([]);
   const [sharingSelection, setSharingSelection] = useState(false);
+  const [savingSelectionImage, setSavingSelectionImage] = useState(false);
   // "Listen" reading more than one chapter: idle -> playing (speaking,
   // advances to the next chapter and keeps going when one finishes on its
   // own) -> paused (tap to resume) -> back to playing, or idle again on
@@ -731,6 +732,22 @@ export default function App() {
     // starts a fresh, independent share() call, never queued behind this
     // one.
     if (outcome === "shared" || outcome === "copied") {
+      setSelectMode(false);
+      setSelectedVerses([]);
+    }
+  }
+
+  async function saveSelectedVersesImage() {
+    if (savingSelectionImage || selectedVerses.length === 0 || !verses) return;
+    setSavingSelectionImage(true);
+    const chosen = verses
+      .filter((v) => selectedVerses.includes(v.n))
+      .map((v) => ({ n: v.n, text: v.t }));
+    const reference = `${book.label[lang]} ${chapter}:${formatVerseRange(selectedVerses)}`;
+    const outcome = await saveVerseImage({ reference, verses: chosen });
+    setSavingSelectionImage(false);
+    toast(outcome === "saved" ? t.imageSavedToast : t.imageSaveFailedToast);
+    if (outcome === "saved") {
       setSelectMode(false);
       setSelectedVerses([]);
     }
@@ -1340,9 +1357,16 @@ export default function App() {
           <button type="button" className="select-share-cancel" onClick={toggleSelectMode}>
             {t.selectModeExitLabel}
           </button>
-          <button type="button" className="select-share-btn" disabled={sharingSelection} onClick={shareSelectedVerses}>
-            {t.shareSelectedLabel}
-          </button>
+          <div className="select-actions">
+            {isNative && (
+              <button type="button" className="select-share-btn" disabled={savingSelectionImage} onClick={saveSelectedVersesImage}>
+                {t.saveSelectedImageLabel}
+              </button>
+            )}
+            <button type="button" className="select-share-btn" disabled={sharingSelection} onClick={shareSelectedVerses}>
+              {t.shareSelectedLabel}
+            </button>
+          </div>
         </div>
       ) : (
         <div className="chapter-toolbar">

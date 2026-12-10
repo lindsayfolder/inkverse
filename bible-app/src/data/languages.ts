@@ -65,6 +65,7 @@ export interface UiStrings {
   selectVerseLabel: string;
   selectedVerseLabel: string;
   shareSelectedLabel: string;
+  saveSelectedImageLabel: string;
   compareToggleLabel: string;
   compareLabel: string;
   xrefSeeAlsoLabel: string;
@@ -225,6 +226,7 @@ export const UI: Record<LangKey, UiStrings> = {
     selectVerseLabel: "Select this verse",
     selectedVerseLabel: "Deselect this verse",
     shareSelectedLabel: "Share",
+    saveSelectedImageLabel: "Save Image",
     compareToggleLabel: "Compare versions",
     compareLabel: "Compare with",
     xrefSeeAlsoLabel: "See also",
@@ -383,6 +385,7 @@ export const UI: Record<LangKey, UiStrings> = {
     selectVerseLabel: "Select this verse",
     selectedVerseLabel: "Deselect this verse",
     shareSelectedLabel: "Share",
+    saveSelectedImageLabel: "Save Image",
     compareToggleLabel: "Compare versions",
     compareLabel: "Compare with",
     xrefSeeAlsoLabel: "See also",
@@ -541,6 +544,7 @@ export const UI: Record<LangKey, UiStrings> = {
     selectVerseLabel: "選取這節經文",
     selectedVerseLabel: "取消選取這節經文",
     shareSelectedLabel: "分享",
+    saveSelectedImageLabel: "儲存圖片",
     compareToggleLabel: "版本對照",
     compareLabel: "對照版本",
     xrefSeeAlsoLabel: "參見",
@@ -699,6 +703,7 @@ export const UI: Record<LangKey, UiStrings> = {
     selectVerseLabel: "选取这节经文",
     selectedVerseLabel: "取消选取这节经文",
     shareSelectedLabel: "分享",
+    saveSelectedImageLabel: "保存图片",
     compareToggleLabel: "版本对照",
     compareLabel: "对照版本",
     xrefSeeAlsoLabel: "参见",

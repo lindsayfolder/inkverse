@@ -1,7 +1,16 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Share } from "@capacitor/share";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Media } from "@capacitor-community/media";
+
+// iOS-only local plugin (ios/App/App/SaveImagePlugin.swift) -- not an npm
+// package, since @capacitor-community/media (used for this same feature on
+// Android, below) has no Package.swift and can't be compiled into this
+// SPM-only iOS project at all. See that Swift file's own comment for why.
+interface SaveImagePlugin {
+  savePhoto(options: { path: string }): Promise<void>;
+}
+const SaveImage = registerPlugin<SaveImagePlugin>("SaveImage");
 
 // Sharing one or more verses, kept deliberately defensive: iOS Safari's
 // navigator.share() only honors the "this call came from a real tap"
@@ -182,21 +191,25 @@ export function shareVerse(input: { reference: string; text: string }): Promise<
   return shareVerses({ reference: input.reference, verses: [{ n: 0, text: input.text }] });
 }
 
-// Native-only "Save Image" (see SettingsModal/App.tsx for the button):
-// unlike nativeShare's file, which only ever needs to exist briefly for the
-// OS share sheet to read, this one has to end up in the user's actual
-// Photos library -- @capacitor/share's generic file:// URI can't do that
-// (iOS treats it as a plain file, offering "Save to Files" rather than
-// "Save Image"/Photos; confirmed from the plugin's own source, not a
-// guess), so this goes through @capacitor-community/media's savePhoto()
-// instead, which writes to the real photo library the same way any other
-// app's save button does. Android's savePhoto requires an existing
-// album directory up front (iOS doesn't: omitting albumIdentifier there
-// just saves straight to the camera roll under iOS's own "add-only"
-// permission), so this lazily creates one Inkverse album on first save
-// per app launch and reuses its path after that; createAlbum() itself
-// isn't idempotent (rejects "Album already exists" on a later launch),
-// which is expected and harmless here, not a real failure.
+// Native-only "Save Image" (see App.tsx for the button): unlike
+// nativeShare's file, which only ever needs to exist briefly for the OS
+// share sheet to read, this one has to end up in the user's actual Photos
+// library -- @capacitor/share's generic file:// URI can't do that (iOS
+// treats it as a plain file, offering "Save to Files" rather than "Save
+// Image"/Photos; confirmed from the plugin's own source, not a guess).
+//
+// Each platform saves through a different plugin, for unrelated reasons:
+// - Android: @capacitor-community/media's savePhoto(), same as any other
+//   app's save button. Its savePhoto requires an existing album directory
+//   up front, so this lazily creates one Inkverse album on first save per
+//   app launch and reuses its path after that; createAlbum() itself isn't
+//   idempotent (rejects "Album already exists" on a later launch), which
+//   is expected and harmless here, not a real failure.
+// - iOS: that same plugin has no Package.swift (CocoaPods-only), and this
+//   project's iOS side is SPM-only, so it can't be compiled in there at
+//   all -- see ios/App/App/SaveImagePlugin.swift, a small local plugin
+//   that does just this one call instead. No album needed there: it saves
+//   straight to the camera roll under iOS's own "add-only" permission.
 export type SaveImageOutcome = "saved" | "failed";
 
 const ANDROID_ALBUM_NAME = "Inkverse";
@@ -221,12 +234,13 @@ export async function saveVerseImage(input: ShareVersesInput): Promise<SaveImage
     const file = await renderVerseCard(input);
     if (!file) return "failed";
     const data = await blobToBase64(file);
-    const albumIdentifier = platform === "android" ? await ensureAndroidAlbum() : undefined;
-    await Media.savePhoto({
-      path: `data:image/png;base64,${data}`,
-      fileName: `inkverse-${Date.now()}`,
-      albumIdentifier,
-    });
+    const dataUri = `data:image/png;base64,${data}`;
+    if (platform === "ios") {
+      await SaveImage.savePhoto({ path: dataUri });
+    } else {
+      const albumIdentifier = await ensureAndroidAlbum();
+      await Media.savePhoto({ path: dataUri, fileName: `inkverse-${Date.now()}`, albumIdentifier });
+    }
     return "saved";
   } catch {
     return "failed";
