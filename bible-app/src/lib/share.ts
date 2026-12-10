@@ -84,6 +84,14 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+// TEMPORARY — surfaces exactly where/why native image sharing is silently
+// falling back to text-only, so the real cause can be read off a device
+// instead of guessed at. Remove once that's diagnosed.
+function debugAlert(label: string, err: unknown): void {
+  const msg = err instanceof Error ? err.message : String(err);
+  alert(`[share debug] ${label}: ${msg}`);
+}
+
 async function nativeShare(input: ShareVersesInput, shareText: string): Promise<ShareOutcome> {
   let cachePath: string | null = null;
   let fileUri: string | undefined;
@@ -100,12 +108,22 @@ async function nativeShare(input: ShareVersesInput, shareText: string): Promise<
         cachePath = path;
         fileUri = written.uri;
       }
-    } catch {
+    } catch (err) {
       cachePath = null;
       fileUri = undefined;
+      debugAlert("image generation/write failed", err);
     }
 
-    await Share.share(fileUri ? { files: [fileUri], text: shareText, title: input.reference } : { text: shareText, title: input.reference });
+    try {
+      await Share.share(fileUri ? { files: [fileUri], text: shareText, title: input.reference } : { text: shareText, title: input.reference });
+    } catch (err) {
+      // The iOS plugin rejects with exactly this message when the user
+      // dismisses the share sheet without picking anything — a normal
+      // cancel, not a failure, same as the web path's AbortError case.
+      if (err instanceof Error && err.message === "Share canceled") return "cancelled";
+      debugAlert("Share.share failed", err);
+      throw err;
+    }
     return "shared";
   } catch {
     return "failed";
