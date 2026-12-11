@@ -199,6 +199,16 @@ button { font-family: inherit; }
   transition: transform 0.1s ease;
 }
 .search-btn:active { transform: scale(0.9); }
+/* Bookmarks/Highlights & Notes quick-access, left of search -- deliberately
+   no count badge here the way the Plans icon has one: a bookmark/note
+   count isn't something to act on the way a pending plan day is, and a
+   reader specifically didn't want the top bar getting busy with numbers. */
+.appbar-icon-btn {
+  flex: none; width: 38px; height: 38px; border: none; background: none; padding: 0;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink);
+  transition: transform 0.1s ease;
+}
+.appbar-icon-btn:active { transform: scale(0.9); }
 
 .lang-row { flex: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; padding: 0 18px 12px; background: var(--paper); position: relative; z-index: 2; }
 .lang-pill { font-weight: 800; font-size: 16px; letter-spacing: 0.02em; border: 2px solid var(--ink); border-radius: 20px; padding: 4px 9px; background: var(--paper-panel); color: var(--ink-soft); cursor: pointer; }

@@ -1058,6 +1058,17 @@ export default function App() {
           </svg>
           <span className="wordmark">{t.drawerContents}</span>
         </button>
+        <button className="appbar-icon-btn" type="button" aria-label={t.drawerBookmarks} onClick={() => setModal("bookmarks")}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 4h12v16l-6-4-6 4V4z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <button className="appbar-icon-btn" type="button" aria-label={t.drawerNotes} onClick={() => setModal("notes")}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 3l3 3-9 9-4 1 1-4 9-9z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+            <path d="M3 21h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
         <button className="search-btn" type="button" aria-label={t.drawerSearch} onClick={() => setModal("search")}>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="7" stroke="var(--ink)" strokeWidth="2.4" />
