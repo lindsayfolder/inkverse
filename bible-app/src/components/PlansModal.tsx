@@ -4,8 +4,9 @@ import { fmt, UI } from "../data/languages";
 import { BOOKS } from "../data/books";
 import { READING_PLANS } from "../data/readingPlans";
 import type { PlanProgress } from "../lib/db";
-import { getProgress, nextIncompleteDay, computeStreak, daysBehind } from "../lib/readingPlans";
+import { getProgress, nextIncompleteDay, computeStreak, daysBehind, groupReadings } from "../lib/readingPlans";
 import { ArrowIcon } from "./ArrowIcon";
+import { BookIcon } from "./BookIcon";
 
 export function PlansModal({
   open,
@@ -32,6 +33,7 @@ export function PlansModal({
   const t = UI[lang];
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [viewedDayIndex, setViewedDayIndex] = useState(0);
+  const [dayGridOpen, setDayGridOpen] = useState(false);
 
   const plan = READING_PLANS.find((p) => p.id === selectedPlanId) ?? null;
   const progress = plan ? getProgress(plans, plan.id) : undefined;
@@ -42,6 +44,7 @@ export function PlansModal({
   // moment they finish marking a day complete while browsing other days.
   useEffect(() => {
     if (plan) setViewedDayIndex(nextIncompleteDay(plan, progress));
+    setDayGridOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPlanId, progress?.startedAt]);
 
@@ -86,6 +89,7 @@ export function PlansModal({
   const isCompleted = !!progress?.completedAt;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const dayReadings = plan.days[viewedDayIndex] ?? [];
+  const dayGroups = groupReadings(dayReadings);
   const dayAlreadyDone = !!progress?.completedDays.includes(viewedDayIndex);
   const streak = computeStreak(progress);
   const behind = progress && !isCompleted ? daysBehind(plan, progress) : 0;
@@ -150,25 +154,42 @@ export function PlansModal({
         ) : (
           <>
             <div className="section-label">
-              <span>{fmt(t.planDayTpl, { d: viewedDayIndex + 1, total })}</span>
+              <span>
+                {fmt(t.planDayTpl, { d: viewedDayIndex + 1, total })}
+                {dayGroups.length > 1 && ` · ${fmt(t.planPassagesCountTpl, { n: dayGroups.length })}`}
+              </span>
             </div>
             <div className="plan-reading-list">
-              {dayReadings.map((r, i) => {
-                const book = BOOKS.find((b) => b.id === r.bookId);
+              {dayGroups.map((g, i) => {
+                const book = BOOKS.find((b) => b.id === g.bookId);
+                const label = book ? book.label[lang] : g.bookId;
+                const isRange = g.endChapter > g.startChapter;
                 return (
                   <button
                     key={i}
                     type="button"
-                    className="result-item"
+                    className="plan-reading-group"
                     onClick={() => {
-                      onGoToChapter(r.bookId, r.chapter);
+                      onGoToChapter(g.bookId, g.startChapter);
                       onClose();
                     }}
                   >
-                    <span className="result-ref">{book ? book.label[lang] : r.bookId} {r.chapter}</span>
+                    <span className="plan-reading-icon"><BookIcon /></span>
+                    <span className="plan-reading-ref">
+                      {label} {isRange ? `${g.startChapter}–${g.endChapter}` : g.startChapter}
+                    </span>
+                    {isRange && (
+                      <span className="plan-reading-count">
+                        {fmt(t.planChaptersCountTpl, { n: g.endChapter - g.startChapter + 1 })}
+                      </span>
+                    )}
                   </button>
                 );
               })}
+            </div>
+            <div className="plan-steps">
+              <div className="plan-step"><span className="plan-step-num">1</span><span>{t.planStep1Label}</span></div>
+              <div className="plan-step"><span className="plan-step-num">2</span><span>{t.planStep2Label}</span></div>
             </div>
             <button
               type="button"
@@ -194,18 +215,31 @@ export function PlansModal({
           </>
         )}
 
-        <div className="plan-day-grid">
-          {plan.days.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`plan-day-chip${progress?.completedDays.includes(i) ? " done" : ""}${i === viewedDayIndex ? " active" : ""}`}
-              onClick={() => setViewedDayIndex(i)}
-            >
-              {i + 1}
+        {progress && (
+          <div className="plan-jump-wrap">
+            <button type="button" className="plan-jump-row" onClick={() => setDayGridOpen((v) => !v)}>
+              <span className="plan-jump-label">{t.planJumpToDayLabel}</span>
+              <span className={`plan-jump-chevron${dayGridOpen ? " open" : ""}`}>▾</span>
             </button>
-          ))}
-        </div>
+            {dayGridOpen && (
+              <div className="plan-day-grid">
+                {plan.days.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`plan-day-chip${progress?.completedDays.includes(i) ? " done" : ""}${i === viewedDayIndex ? " active" : ""}`}
+                    onClick={() => {
+                      setViewedDayIndex(i);
+                      setDayGridOpen(false);
+                    }}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

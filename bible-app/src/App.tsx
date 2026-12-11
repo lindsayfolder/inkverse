@@ -26,6 +26,7 @@ import { isJesusWords } from "./data/jesusWords";
 import { startReadingService, updateReadingService, stopReadingService, setReadingServiceHandlers } from "./lib/readingService";
 import { scheduleReminder, cancelReminder } from "./lib/planReminder";
 import { ArrowIcon } from "./components/ArrowIcon";
+import { BookIcon } from "./components/BookIcon";
 
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
 // no-op anywhere else): iOS's own Share sheet already offers "Save Image"
@@ -1132,10 +1133,7 @@ export default function App() {
             aria-label={t.plansTitle}
             onClick={() => setModal("plans")}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 6c-1.8-1.4-4-2-7-2v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-              <path d="M12 6v14" stroke="currentColor" strokeWidth="2" />
-            </svg>
+            <BookIcon size={19} />
             {todayEntries.length > 0 && <span className="plan-icon-badge">{todayEntries.length}</span>}
           </button>
           {tab === "scripture" && verses && (

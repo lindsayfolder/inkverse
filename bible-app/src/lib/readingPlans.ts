@@ -18,6 +18,30 @@ export function nextIncompleteDay(plan: ReadingPlan, progress: PlanProgress | un
   return idx === -1 ? plan.days.length - 1 : idx;
 }
 
+export interface ReadingGroup {
+  bookId: string;
+  startChapter: number;
+  endChapter: number;
+}
+
+// Collapses a day's flat chapter list into runs of consecutive chapters in
+// the same book -- a day that's actually "Mark 1, 2, 3, 4, 5, 6, 7, 8"
+// reads (and scrolls) as one row, "Mark 1-8", instead of eight separate
+// ones. A day spanning two books (e.g. the end of Matthew into Mark) still
+// comes out as two rows, one per book.
+export function groupReadings(readings: PlanReading[]): ReadingGroup[] {
+  const groups: ReadingGroup[] = [];
+  for (const r of readings) {
+    const last = groups[groups.length - 1];
+    if (last && last.bookId === r.bookId && r.chapter === last.endChapter + 1) {
+      last.endChapter = r.chapter;
+    } else {
+      groups.push({ bookId: r.bookId, startChapter: r.chapter, endChapter: r.chapter });
+    }
+  }
+  return groups;
+}
+
 // Starting an already-started plan restarts it (one record per plan — see
 // PlanProgress's own doc in db.ts for why this is a deliberate design
 // choice, not a limitation): a fresh startedAt and an empty completedDays,

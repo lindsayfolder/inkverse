@@ -360,7 +360,10 @@ button { font-family: inherit; }
    while scrolling. Always shows the current chapter regardless of which
    tab or detail view is open, same as the toolbar below it. */
 .chapter-bar { flex: none; padding: 9px 18px; background: var(--paper); border-bottom: 2px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.chapter-bar-icons { display: flex; align-items: center; gap: 10px; }
+/* 16px, not the chapter-bar's usual 10px gap -- a reader found the plan
+   icon and the share/select icon too close together to tap one without
+   catching the other. */
+.chapter-bar-icons { display: flex; align-items: center; gap: 16px; }
 .select-toggle-btn {
   flex: none; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 50%; padding: 0;
   background: var(--paper-panel); color: var(--ink); display: flex; align-items: center; justify-content: center;
@@ -687,7 +690,39 @@ button { font-family: inherit; }
 .plan-progress-bar { height: 10px; border-radius: 6px; background: var(--paper-panel); border: 1.5px solid var(--hairline); overflow: hidden; margin-bottom: 6px; }
 .plan-progress-fill { height: 100%; background: var(--gold); transition: width 0.3s ease; }
 .plan-reading-list { margin-bottom: 4px; }
-.plan-day-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+
+/* One row per run of consecutive same-book chapters (see groupReadings in
+   lib/readingPlans.ts) -- a day with 8 chapters in one book is one row,
+   "Mark 1-8", not eight. */
+.plan-reading-group {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: 1.5px solid var(--hairline); background: var(--paper-panel); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+}
+.plan-reading-icon {
+  flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--azure-soft); color: var(--azure);
+  display: flex; align-items: center; justify-content: center;
+}
+.plan-reading-ref { font-weight: 800; font-size: 15.5px; color: var(--azure); }
+.plan-reading-count { margin-left: auto; font-size: 12px; color: var(--ink-faint); font-weight: 700; flex: none; }
+
+.plan-steps { margin: 2px 0 12px; }
+.plan-step { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-soft); line-height: 1.4; margin-bottom: 4px; }
+.plan-step-num {
+  flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--paper-panel); border: 1.5px solid var(--hairline);
+  color: var(--ink-faint); font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+
+.plan-jump-wrap { margin-top: 10px; }
+.plan-jump-row {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  border: 1.5px solid var(--hairline); background: none; border-radius: 12px; padding: 10px 14px; cursor: pointer;
+}
+.plan-jump-label { font-weight: 800; font-size: 13.5px; color: var(--ink-soft); }
+.plan-jump-chevron { color: var(--ink-faint); font-weight: 800; transition: transform 0.15s ease; }
+.plan-jump-chevron.open { transform: rotate(180deg); }
+
+.plan-day-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .plan-day-chip {
   width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--hairline);
   background: var(--paper-panel); color: var(--ink-faint); font-weight: 800; font-size: 12.5px; cursor: pointer;

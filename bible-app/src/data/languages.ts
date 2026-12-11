@@ -82,6 +82,11 @@ export interface UiStrings {
   planTodayLabel: string;
   planDayTpl: string;
   planProgressTpl: string;
+  planPassagesCountTpl: string;
+  planChaptersCountTpl: string;
+  planStep1Label: string;
+  planStep2Label: string;
+  planJumpToDayLabel: string;
   planMarkCompleteButton: string;
   planMarkedCompleteLabel: string;
   planCompletedLabel: string;
@@ -256,7 +261,12 @@ export const UI: Record<LangKey, UiStrings> = {
     planTodayLabel: "Today's Reading",
     planDayTpl: "Day {d} of {total}",
     planProgressTpl: "{done} / {total} days",
-    planMarkCompleteButton: "Mark Day Complete",
+    planPassagesCountTpl: "{n} passages",
+    planChaptersCountTpl: "{n} chapters",
+    planStep1Label: "Tap a reading above to open and read it.",
+    planStep2Label: "Come back here and mark today done once you've finished reading.",
+    planJumpToDayLabel: "Jump to a different day",
+    planMarkCompleteButton: "I've Read Today's Chapters",
     planMarkedCompleteLabel: "Done for today",
     planCompletedLabel: "Plan completed",
     planAllDoneToast: "Plan complete — well done!",
@@ -428,7 +438,12 @@ export const UI: Record<LangKey, UiStrings> = {
     planTodayLabel: "Today's Reading",
     planDayTpl: "Day {d} of {total}",
     planProgressTpl: "{done} / {total} days",
-    planMarkCompleteButton: "Mark Day Complete",
+    planPassagesCountTpl: "{n} passages",
+    planChaptersCountTpl: "{n} chapters",
+    planStep1Label: "Tap a reading above to open and read it.",
+    planStep2Label: "Come back here and mark today done once you've finished reading.",
+    planJumpToDayLabel: "Jump to a different day",
+    planMarkCompleteButton: "I've Read Today's Chapters",
     planMarkedCompleteLabel: "Done for today",
     planCompletedLabel: "Plan completed",
     planAllDoneToast: "Plan complete — well done!",
@@ -600,7 +615,12 @@ export const UI: Record<LangKey, UiStrings> = {
     planTodayLabel: "今日進度",
     planDayTpl: "第 {d} 天，共 {total} 天",
     planProgressTpl: "{done} / {total} 天",
-    planMarkCompleteButton: "標記今日完成",
+    planPassagesCountTpl: "{n} 段經文",
+    planChaptersCountTpl: "{n} 章",
+    planStep1Label: "點一下上面的經文即可打開閱讀。",
+    planStep2Label: "讀完之後，回到這裡標記今天已完成。",
+    planJumpToDayLabel: "跳到其他天",
+    planMarkCompleteButton: "我已讀完今天的經文",
     planMarkedCompleteLabel: "今日已完成",
     planCompletedLabel: "計畫已完成",
     planAllDoneToast: "計畫完成了，做得好！",
@@ -772,7 +792,12 @@ export const UI: Record<LangKey, UiStrings> = {
     planTodayLabel: "今日进度",
     planDayTpl: "第 {d} 天，共 {total} 天",
     planProgressTpl: "{done} / {total} 天",
-    planMarkCompleteButton: "标记今日完成",
+    planPassagesCountTpl: "{n} 段经文",
+    planChaptersCountTpl: "{n} 章",
+    planStep1Label: "点一下上面的经文即可打开阅读。",
+    planStep2Label: "读完之后，回到这里标记今天已完成。",
+    planJumpToDayLabel: "跳到其他天",
+    planMarkCompleteButton: "我已读完今天的经文",
     planMarkedCompleteLabel: "今日已完成",
     planCompletedLabel: "计划已完成",
     planAllDoneToast: "计划完成了，做得好！",
