@@ -926,11 +926,14 @@ export default function App() {
     const MIN_FONT = 10;
     const SAFETY = 10; // px of slack to keep clear of the hard edge
 
+    // Only the divider's own padding-right (fixed, not scaled with gap --
+    // that's just room for the border-right line, not a second spacing
+    // lever) and never on the last icon, which has no divider after it.
+    const DIVIDER_PAD = 8;
     const iconButtons = Array.from(iconsEl.querySelectorAll<HTMLElement>(".chbar-icon-btn"));
+    for (const btn of iconButtons.slice(0, -1)) btn.style.paddingRight = `${DIVIDER_PAD}px`;
     const setGap = (gap: number) => {
       iconsEl.style.gap = `${gap}px`;
-      const padRight = Math.round(gap * 1.8);
-      for (const btn of iconButtons) btn.style.paddingRight = `${padRight}px`;
     };
 
     setGap(MAX_GAP);
