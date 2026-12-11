@@ -446,26 +446,38 @@ button { font-family: inherit; }
   border-bottom: 1.5px solid color-mix(in srgb, var(--ink-faint) 55%, transparent);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-.chapter-bar-icons { display: flex; align-items: center; gap: 4px; flex: none; }
+/* gap: 11px is the max; a layout effect in App.tsx tightens this down to
+   as little as 4px, only as much as actually needed, when the book name
+   is long enough that it and the icons can't both have full room -- see
+   the chapter-bar-fit effect. This CSS value is just the fallback before
+   that effect's first run. */
+.chapter-bar-icons { display: flex; align-items: center; gap: 11px; flex: none; }
 /* Shared ghost style for every chapter-bar icon (Intro/Map, Reading Plans,
    Select) -- plain icons like the appbar's bookmark/notes/search, not a
    circled outline each, so the whole row reads as one consistent family
-   instead of competing button shapes. */
+   instead of competing button shapes. Size is fixed (not flexible like
+   the gap/font below it) -- a tap target that changes size depending on
+   which book you're reading would be unreliable to aim for. */
 .chbar-icon-btn {
-  flex: none; width: 29px; height: 29px; border: none; border-radius: 9px; padding: 0;
+  flex: none; width: 31px; height: 31px; border: none; border-radius: 9px; padding: 0;
   background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center;
   cursor: pointer; opacity: 0.92; transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
 }
 .chbar-icon-btn:active { transform: scale(0.9); background: var(--paper-panel); opacity: 1; }
 /* Hairline divider between every icon (Intro/Map/Reading Plans/Select),
    not just between the two groups -- matches the same per-item divider
-   treatment used on the version row and tabbar below. */
+   treatment used on the version row and tabbar below. padding-right is
+   also set inline by the fit effect (scaling with the gap), so this is
+   just its own fallback. */
 .chapter-bar-icons > .chbar-icon-btn:not(:last-child) {
-  border-right: 1.5px solid var(--hairline); border-radius: 0; padding-right: 7px; margin-right: 0;
+  border-right: 1.5px solid var(--hairline); border-radius: 0; padding-right: 8px; margin-right: 0;
 }
 .select-toggle-btn { position: relative; }
 .select-toggle-btn.active { background: var(--gold); color: #1c1207; opacity: 1; }
 .chapter-head { padding: 6px 2px 14px; border-bottom: 3px solid var(--ink); margin-bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+/* font-size: 15px is the max; the same fit effect shrinks this down to as
+   little as 10px, only as much as actually needed, for a long book name
+   that would otherwise truncate once the icons claim their space. */
 .chapter-eyebrow {
   font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-strong);
   flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

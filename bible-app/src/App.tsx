@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "./context/AppContext";
 import { UI, LANGUAGES, fmt, type LangKey } from "./data/languages";
 import { GENESIS_1, type Verse, type Point } from "./data/genesis1";
@@ -903,6 +903,72 @@ export default function App() {
   const detailOpen = openPointIndex !== null || openCharacterId !== null;
   const chapterEyebrow = fmt(t.chapterEyebrow, { book: book.label[lang], c: chapter });
 
+  // Chapter bar: the icon spacing and the title's font-size both flex to
+  // fit the available width, in that priority order. A long book name
+  // (e.g. "Song of Solomon") plus the Reading Plans/Select icons' fixed
+  // width won't always both fit at their most generous settings -- so
+  // first the icon gap tightens from its roomy default down toward a
+  // minimum, and only if that alone isn't enough does the title's font
+  // shrink, and only by as much as that specific name actually needs.
+  // Icon size itself is never flexed: a tap target that changes size
+  // depending on which book you're reading would be unreliable to aim
+  // for, unlike spacing or text, which carry no such cost.
+  const chapterEyebrowRef = useRef<HTMLSpanElement>(null);
+  const chapterBarIconsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const eyebrowEl = chapterEyebrowRef.current;
+    const iconsEl = chapterBarIconsRef.current;
+    if (!eyebrowEl || !iconsEl) return;
+
+    const MIN_GAP = 4;
+    const MAX_GAP = 11;
+    const MAX_FONT = 15;
+    const MIN_FONT = 10;
+    const SAFETY = 10; // px of slack to keep clear of the hard edge
+
+    const iconButtons = Array.from(iconsEl.querySelectorAll<HTMLElement>(".chbar-icon-btn"));
+    const setGap = (gap: number) => {
+      iconsEl.style.gap = `${gap}px`;
+      const padRight = Math.round(gap * 1.8);
+      for (const btn of iconButtons) btn.style.paddingRight = `${padRight}px`;
+    };
+
+    setGap(MAX_GAP);
+    eyebrowEl.style.fontSize = `${MAX_FONT}px`;
+
+    const cs = getComputedStyle(eyebrowEl);
+    const measurer = document.createElement("span");
+    measurer.textContent = eyebrowEl.textContent;
+    measurer.style.cssText =
+      `position:absolute; visibility:hidden; white-space:nowrap; left:-9999px; top:-9999px; ` +
+      `font-family:${cs.fontFamily}; font-weight:${cs.fontWeight}; letter-spacing:${cs.letterSpacing}; ` +
+      `text-transform:${cs.textTransform};`;
+    document.body.appendChild(measurer);
+
+    measurer.style.fontSize = `${MAX_FONT}px`;
+    const neededAtMaxFont = measurer.getBoundingClientRect().width;
+    const fitsNow = () => neededAtMaxFont <= eyebrowEl.getBoundingClientRect().width - SAFETY;
+
+    if (!fitsNow()) {
+      for (let gap = MAX_GAP - 1; gap >= MIN_GAP; gap--) {
+        setGap(gap);
+        if (fitsNow()) break;
+      }
+    }
+
+    let fontSize = MAX_FONT;
+    if (!fitsNow()) {
+      const available = eyebrowEl.getBoundingClientRect().width;
+      while (fontSize > MIN_FONT) {
+        fontSize -= 0.25;
+        measurer.style.fontSize = `${fontSize}px`;
+        if (measurer.getBoundingClientRect().width <= available - SAFETY) break;
+      }
+    }
+    eyebrowEl.style.fontSize = `${fontSize}px`;
+    measurer.remove();
+  }, [chapterEyebrow, bookId, tab, verses]);
+
   function xrefLabel(ref: CrossRef): string {
     const refBook = BOOKS.find((b) => b.id === ref.b)?.label[lang] ?? ref.b;
     return ref.e
@@ -1138,10 +1204,10 @@ export default function App() {
         </button>
       )}
       <div className="chapter-bar">
-        <span className="chapter-eyebrow">{chapterEyebrow}</span>
-        <div className="chapter-bar-icons">
+        <span className="chapter-eyebrow" ref={chapterEyebrowRef}>{chapterEyebrow}</span>
+        <div className="chapter-bar-icons" ref={chapterBarIconsRef}>
           <button type="button" className="chbar-icon-btn" aria-label={t.introLabel} onClick={() => setIntroOpen(true)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4 5.5C4 4.67 4.67 4 5.5 4H12V20H5.5C4.67 20 4 19.33 4 18.5V5.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <path d="M20 5.5C20 4.67 19.33 4 18.5 4H12V20H18.5C19.33 20 20 19.33 20 18.5V5.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <line x1="7" y1="8" x2="9.5" y2="8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -1150,7 +1216,7 @@ export default function App() {
           </button>
           {bookHasMap(bookId) && (
             <button type="button" className="chbar-icon-btn" aria-label={t.mapLabel} onClick={() => setMapOpen(true)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 21s7-6.1 7-11.5C19 5.9 15.9 3 12 3S5 5.9 5 9.5C5 14.9 12 21 12 21Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
                 <circle cx="12" cy="9.5" r="2.4" stroke="currentColor" strokeWidth="2" />
               </svg>
@@ -1162,7 +1228,7 @@ export default function App() {
             aria-label={t.plansTitle}
             onClick={() => setModal("plans")}
           >
-            <BookIcon size={19} />
+            <BookIcon size={20} />
             {todayEntries.length > 0 && <span className="plan-icon-badge">{todayEntries.length}</span>}
           </button>
           {tab === "scripture" && verses && (
@@ -1172,7 +1238,7 @@ export default function App() {
               aria-label={selectMode ? t.selectModeExitLabel : t.selectModeLabel}
               onClick={toggleSelectMode}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2" />
                 <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
                 <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2" />
