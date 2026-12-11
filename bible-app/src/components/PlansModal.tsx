@@ -52,7 +52,7 @@ export function PlansModal({
     return (
       <div className={`modal-screen${open ? " open" : ""}`}>
         <div className="modal-head">
-          <h2>{t.plansTitle}</h2>
+          <h2 className="plan-modal-title">{t.plansTitle}</h2>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
             &#10005;
           </button>
@@ -134,7 +134,7 @@ export function PlansModal({
   return (
     <div className={`modal-screen${open ? " open" : ""}`}>
       <div className="modal-head">
-        <h2>{plan.title[lang]}</h2>
+        <h2 className="plan-modal-title">{plan.title[lang]}</h2>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           &#10005;
         </button>
