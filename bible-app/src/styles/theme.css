@@ -920,6 +920,13 @@ button { font-family: inherit; }
 .note-dot.blue { background: var(--mark-blue); }
 .note-dot.pink { background: var(--mark-pink); }
 .note-list-text { font-size: 15px; color: var(--ink-soft); margin-top: 6px; font-style: italic; }
+/* Bookmarks/Highlights & Notes only (.bookmark-row doesn't wrap Search's
+   own .result-ref/.result-snippet, so this can't touch those) -- a
+   reader wanted these screens' text sized to match the scripture view
+   itself, not the fixed sizes (18px/15.5px/15px) they'd had before. */
+.bookmark-row .result-ref { font-size: calc(14px * var(--font-scale, 1)); }
+.bookmark-row .result-snippet { font-size: calc(14px * var(--font-scale, 1)); }
+.bookmark-row .note-list-text { font-size: calc(14px * var(--font-scale, 1)); }
 .voice-preview-btn:active { transform: translateY(1px) scale(0.97); }
 .about-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--hairline); font-size: 18.5px; font-weight: 700; color: var(--ink); }
 .about-row .v { color: var(--ink-faint); font-weight: 700; }
