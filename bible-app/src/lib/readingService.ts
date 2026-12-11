@@ -60,7 +60,13 @@ export function setReadingServiceHandlers(next: typeof handlers): void {
 
 export function startReadingService(title: string, text: string, playing: boolean): void {
   if (!isNative) return;
-  ReadingService.start({ title, text, playing }).catch(() => {});
+  ReadingService.start({ title, text, playing }).catch((err) => {
+    // TEMPORARY — a reader reported seeing no Now Playing widget on iOS at
+    // all; surfaces the real native error (if any) instead of swallowing
+    // it, so the cause can be read off the device. Remove once diagnosed.
+    const msg = err instanceof Error ? err.message : String(err);
+    alert(`[reading service debug] ${msg}`);
+  });
 }
 
 export function updateReadingService(title: string, text: string, playing: boolean): void {

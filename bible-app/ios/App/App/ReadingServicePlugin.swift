@@ -68,6 +68,20 @@ public class ReadingServicePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    // Looked up once and reused -- UIImage(named:) can't load an app icon
+    // directly by a fixed name (app icons are their own special asset
+    // catalog entry, not a normal named image); this is the standard
+    // documented dance to get it anyway via the Info.plist's own icon list.
+    private static let appIconImage: UIImage? = {
+        guard
+            let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any],
+            let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+            let files = primary["CFBundleIconFiles"] as? [String],
+            let lastFile = files.last
+        else { return nil }
+        return UIImage(named: lastFile)
+    }()
+
     private func updateNowPlayingInfo(_ call: CAPPluginCall) {
         let title = call.getString("title") ?? ""
         let text = call.getString("text") ?? ""
@@ -77,6 +91,9 @@ public class ReadingServicePlugin: CAPPlugin, CAPBridgedPlugin {
         var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
         info[MPMediaItemPropertyTitle] = title.isEmpty ? appName : title
         info[MPMediaItemPropertyArtist] = text
+        if let icon = ReadingServicePlugin.appIconImage {
+            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: icon.size) { _ in icon }
+        }
         // No real elapsed/duration tracking exists for narrated speech the
         // way it would for an audio file, so this is presented the same
         // way a live radio stream is -- no scrub bar, no "time remaining".

@@ -7,6 +7,9 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.IBinder;
 import android.support.v4.media.MediaMetadataCompat;
@@ -15,6 +18,7 @@ import android.support.v4.media.session.PlaybackStateCompat;
 import androidx.media.session.MediaButtonReceiver;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 // A foreground service with a MediaSessionCompat-backed notification --
 // started while the chapter/page reader is speaking, stopped the moment it
@@ -60,6 +64,12 @@ public class ReadingForegroundService extends Service {
     public static ActionListener listener;
 
     private MediaSessionCompat mediaSession;
+    // Decoded once and reused -- R.mipmap.ic_launcher resolves to an
+    // AdaptiveIconDrawable on modern Android, not a flat Bitmap, so this
+    // renders it onto a canvas itself rather than trying to decode the
+    // resource directly as image bytes (which only works for older,
+    // non-adaptive launcher icon formats).
+    private Bitmap appIconBitmap;
 
     @Override
     public void onCreate() {
@@ -124,11 +134,26 @@ public class ReadingForegroundService extends Service {
         return START_NOT_STICKY;
     }
 
+    private Bitmap getAppIconBitmap() {
+        if (appIconBitmap != null) return appIconBitmap;
+        Drawable drawable = ContextCompat.getDrawable(this, R.mipmap.ic_launcher);
+        if (drawable == null) return null;
+        int width = Math.max(drawable.getIntrinsicWidth(), 1);
+        int height = Math.max(drawable.getIntrinsicHeight(), 1);
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+        drawable.draw(canvas);
+        appIconBitmap = bitmap;
+        return appIconBitmap;
+    }
+
     private void updateSession(String title, String text, boolean playing) {
         mediaSession.setMetadata(
             new MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title != null && !title.isEmpty() ? title : getString(R.string.app_name))
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text != null ? text : "")
+                .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, getAppIconBitmap())
                 .build()
         );
         mediaSession.setPlaybackState(
@@ -174,6 +199,7 @@ public class ReadingForegroundService extends Service {
 
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reading)
+            .setLargeIcon(getAppIconBitmap())
             .setContentTitle(title != null && !title.isEmpty() ? title : getString(R.string.app_name))
             .setContentText(text != null ? text : "")
             .setOngoing(true)
