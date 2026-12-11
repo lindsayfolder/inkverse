@@ -79,13 +79,16 @@
      lightness the page's own default --ink already has good contrast on
      it, so no text-color override is needed here (unlike the lighter
      attempts, which needed a dark-text flip). */
-  --highlight-overlay: color-mix(in srgb, var(--gold) 40%, transparent);
+  /* A reader found the gold fill itself too striking/glowing against a
+     dark page -- transparent here (plus the .verse-row.highlighted border
+     rule below) swaps the filled "pill" for a plain gold outline with the
+     page's own dark background showing through instead. No text-color
+     override is needed any more either: without a gold background behind
+     it, the page's own --ink/--red-letter already contrast fine, same as
+     any other verse. */
+  --highlight-overlay: transparent;
   --highlight-text: var(--ink);
-  /* --red-letter itself (#e8714a) is too close in lightness to this
-     overlay to stay legible. A lighter, still-visibly-red tone keeps the
-     Jesus's-words signal distinct from the surrounding (light) highlighted
-     text while actually contrasting against this darker background. */
-  --highlight-redletter-text: #f5bfa6;
+  --highlight-redletter-text: var(--red-letter);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -109,9 +112,9 @@
     --mark-blue: #294157;
     --mark-pink: #5a3245;
     --red-letter: #e8714a;
-    --highlight-overlay: color-mix(in srgb, var(--gold) 40%, transparent);
+    --highlight-overlay: transparent;
     --highlight-text: var(--ink);
-    --highlight-redletter-text: #f5bfa6;
+    --highlight-redletter-text: var(--red-letter);
   }
 }
 
@@ -390,17 +393,23 @@ button { font-family: inherit; }
 .verse-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 10px; }
 .verse-row { display: flex; gap: 10px; align-items: flex-start; border-radius: 10px; padding: 3px 6px; margin: -3px -6px; transition: background 0.6s ease; }
 .verse-row.highlighted { background: var(--highlight-overlay); }
-/* --highlight-text/--highlight-redletter-text are no-ops in light mode
-   (same as --ink/--red-letter, the verse-text defaults already) -- they
-   only matter in dark mode, where --highlight-overlay is now a light,
-   near-opaque gold and both the normal near-white verse text and
-   (separately) --red-letter's light coral would be hard to read on it.
-   Red-letter gets its own darker color here rather than just being
-   excluded, so a highlighted Jesus's-words verse still reads as red,
-   just a shade that actually contrasts against this specific
-   background. */
+/* --highlight-text/--highlight-redletter-text are plain no-ops in every
+   theme now (each is just var(--ink)/var(--red-letter), the verse-text
+   defaults already) -- kept as their own variables rather than removed
+   outright, since the border treatment just below is theme-specific and a
+   future theme could still need its own text-contrast override here the
+   same way an earlier, filled version of this highlight once did. */
 .verse-row.highlighted .verse-text:not([data-redletter="true"]) { color: var(--highlight-text); }
 .verse-row.highlighted .verse-text[data-redletter="true"] { color: var(--highlight-redletter-text); }
+/* Dark mode only: a reader found the filled gold "pill" too striking
+   against a dark page: a plain gold outline, background left at the page's
+   own dark color (--highlight-overlay is transparent in dark mode -- see
+   its definition), reads as a calmer "currently speaking" cursor instead.
+   Light mode keeps the original filled look unchanged. */
+:root[data-theme="dark"] .verse-row.highlighted { border: 2px solid var(--gold); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-row.highlighted { border: 2px solid var(--gold); }
+}
 /* A jump landing here (cross-reference tag or search result), kept visually
    distinct from .highlighted (a saved verse highlight, or the currently-
    spoken verse) in both color and motion -- a flat tint the same shade as a
