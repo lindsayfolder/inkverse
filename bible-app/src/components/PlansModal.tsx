@@ -79,7 +79,7 @@ export function PlansModal({
               >
                 <div className="point-num">{icon}</div>
                 <div className="point-body">
-                  <p className="point-title">{p.title[lang]}</p>
+                  <p className="point-title plan-list-title">{p.title[lang]}</p>
                   {prog && (
                     <div className="plan-list-progress">
                       <div className="plan-list-bar">
