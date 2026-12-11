@@ -477,8 +477,14 @@ button { font-family: inherit; }
 .verse-num.bookmarked { background: var(--gold); color: #1c1207; outline: none; }
 .verse-text {
   font-size: calc(14px * var(--font-scale, 1)); line-height: 1.75; color: var(--ink); flex: 1;
-  display: block; text-align: left; border: none; background: none; padding: 1px 4px; margin: -1px -4px;
-  border-radius: 6px; font-family: inherit; cursor: pointer; transition: background 0.15s ease;
+  display: block; text-align: left; border: none; background: none;
+  /* Padding/radius scale with font-scale (not fixed px) so a color
+     highlight's box keeps the same proportions to the text at any size --
+     a reader on a large font setting found the fixed-small version looked
+     boxy/cramped, the corners too tight for the much bigger text. */
+  padding: calc(4px * var(--font-scale, 1)) calc(8px * var(--font-scale, 1));
+  margin: calc(-4px * var(--font-scale, 1)) calc(-8px * var(--font-scale, 1));
+  border-radius: calc(6px * var(--font-scale, 1)); font-family: inherit; cursor: pointer; transition: background 0.15s ease;
 }
 .verse-text[data-mark="yellow"] { background: var(--mark-yellow); }
 .verse-text[data-mark="green"] { background: var(--mark-green); }
@@ -850,18 +856,36 @@ button { font-family: inherit; }
 /* A bookmark has no color of its own (unlike a highlight/note), so every
    bookmarked verse gets the same quiet gold wash -- just enough to read as
    "saved" at a glance, not competing with an actual highlight color. */
-.result-snippet.bookmark-highlight { background: color-mix(in srgb, var(--gold) 14%, var(--paper-panel)); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+/* Radius/padding scale with font-scale, same reasoning as .verse-text --
+   fixed small values looked boxy and cramped once a reader's font size
+   was turned up. */
+.result-snippet.bookmark-highlight {
+  background: color-mix(in srgb, var(--gold) 14%, var(--paper-panel));
+  border-radius: calc(8px * var(--font-scale, 1));
+  padding: calc(5px * var(--font-scale, 1)) calc(9px * var(--font-scale, 1));
+  margin: calc(-5px * var(--font-scale, 1)) calc(-9px * var(--font-scale, 1));
+}
 /* Same --mark-* colors the main reading view uses for a highlighted verse
    (see .verse-text[data-mark] below) -- deliberately the same subtlety,
    not the bright/candy version an earlier draft of this tried, which read
    as too loud for a whole page of saved verses. */
-.result-snippet[data-mark="yellow"] { background: var(--mark-yellow); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
-.result-snippet[data-mark="green"] { background: var(--mark-green); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
-.result-snippet[data-mark="blue"] { background: var(--mark-blue); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
-.result-snippet[data-mark="pink"] { background: var(--mark-pink); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+.result-snippet[data-mark="yellow"], .result-snippet[data-mark="green"],
+.result-snippet[data-mark="blue"], .result-snippet[data-mark="pink"] {
+  border-radius: calc(8px * var(--font-scale, 1));
+  padding: calc(5px * var(--font-scale, 1)) calc(9px * var(--font-scale, 1));
+  margin: calc(-5px * var(--font-scale, 1)) calc(-9px * var(--font-scale, 1));
+}
+.result-snippet[data-mark="yellow"] { background: var(--mark-yellow); }
+.result-snippet[data-mark="green"] { background: var(--mark-green); }
+.result-snippet[data-mark="blue"] { background: var(--mark-blue); }
+.result-snippet[data-mark="pink"] { background: var(--mark-pink); }
 
 .bookmark-row { display: flex; align-items: center; gap: 8px; }
-.bookmark-row .result-item { flex: 1; }
+/* Column layout (not the default block stacking) so there's a guaranteed
+   gap between the reference label and the highlight box below it -- at a
+   large font-scale the box's own scaled padding/negative-margin would
+   otherwise reach up far enough to overlap the label above it. */
+.bookmark-row .result-item { flex: 1; display: flex; flex-direction: column; gap: calc(8px * var(--font-scale, 1)); }
 .bookmark-remove-btn {
   flex: none; width: 36px; height: 36px; margin-bottom: 8px; border-radius: 50%; border: 1.5px solid var(--hairline);
   background: var(--paper-panel); color: var(--ink-faint); font-size: 14px; cursor: pointer;
