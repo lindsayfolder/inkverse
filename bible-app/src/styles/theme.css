@@ -658,7 +658,7 @@ button { font-family: inherit; }
    scripture text size slider instead of staying fixed at the display
    font's own size -- same family and calc() as .verse-text, just bold
    instead of the display font's own weight. */
-.modal-head h2.plan-modal-title { font-family: inherit; font-size: calc(16px * var(--font-scale, 1)); font-weight: 800; }
+.modal-head h2.plan-modal-title { font-family: inherit; font-size: calc(14px * var(--font-scale, 1)); font-weight: 800; }
 .plain-title h2 { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", system-ui, sans-serif; font-weight: 400; color: var(--ink); }
 .modal-close {
   width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--ink);
