@@ -28,3 +28,23 @@ index 3ad7683..fa61b33 100644
              tts.setOnUtteranceProgressListener(
                  new UtteranceProgressListener() {
                      @Override
+diff --git a/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift b/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
+index 7c19904..1873929 100644
+--- a/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
++++ b/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
+@@ -12,7 +12,14 @@ enum QUEUE_STRATEGY: Int {
+ 
+     override init() {
+         super.init()
+-        self.synthesizer.usesApplicationAudioSession = false
++        // Patched (see patches/@capacitor-community+text-to-speech+*.patch):
++        // false here means AVSpeechSynthesizer manages its own internal
++        // audio session instead of the app's, which silently ignores
++        // AppDelegate's background-audio/category setup entirely -- no Now
++        // Playing widget ever appeared, confirmed from a reader's own
++        // device, and it likely broke the Bluetooth-routing fix the same
++        // way for the same reason.
++        self.synthesizer.usesApplicationAudioSession = true
+         self.synthesizer.delegate = self
+     }
+ 
