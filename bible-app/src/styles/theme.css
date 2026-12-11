@@ -169,7 +169,11 @@ button { font-family: inherit; }
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: max(calc(env(safe-area-inset-top) + 24px), 16px) 18px 10px;
+  /* Bottom padding raised to 14px and sides to match the rest of this
+     header block (version row/chapter bar/tabbar all share the same
+     rhythm now) -- was 10px/18px, a visibly smaller gap than every row
+     below it. */
+  padding: max(calc(env(safe-area-inset-top) + 24px), 16px) 14px 14px;
   background: var(--paper);
   position: relative;
   z-index: 2;
@@ -178,37 +182,41 @@ button { font-family: inherit; }
   flex: none; width: 30px; height: 30px; border: none; background: none; padding: 0;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
-.menu-btn span { display: block; width: 20px; height: 2.5px; background: var(--ink); border-radius: 2px; position: relative; }
-.menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; width: 20px; height: 2.5px; background: var(--ink); border-radius: 2px; }
+/* 2px, not the original 2.5px -- lighter stroke weight to match the
+   thinner borders/icons used through the rest of this header block. */
+.menu-btn span { display: block; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; position: relative; }
+.menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; }
 .menu-btn span::before { top: -6px; }
 .menu-btn span::after { top: 6px; }
 
 .mark { width: 34px; height: 34px; flex: none; }
+/* Thinner strokes on the logo itself, matching the lighter border weight
+   below -- was 2.5px/1.8px/1.6px. */
+.mark circle { stroke-width: 2px; }
+.mark path { stroke-width: 1.5px; }
 .wordmark-btn {
   flex: none; display: flex; align-items: center; gap: 8px; min-width: 0;
-  border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 999px;
+  border: 1.5px solid var(--ink); background: var(--paper-panel); border-radius: 999px;
   padding: 4px 16px 4px 4px; margin: 0; cursor: pointer; text-align: left;
   transition: transform 0.1s ease, background 0.1s ease;
 }
 .wordmark-btn:active { background: var(--gold); transform: scale(0.96); }
 .wordmark-btn:active .wordmark { color: #1c1207; }
 .wordmark { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", system-ui, sans-serif; font-weight: 400; font-size: 19px; letter-spacing: 0; color: var(--ink); line-height: 1; }
-.search-btn {
-  flex: none; width: 48px; height: 48px; border: none; background: none; padding: 0;
-  cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: auto;
-  transition: transform 0.1s ease;
-}
-.search-btn:active { transform: scale(0.9); }
-/* Bookmarks/Highlights & Notes quick-access, left of search -- deliberately
-   no count badge here the way the Plans icon has one: a bookmark/note
-   count isn't something to act on the way a pending plan day is, and a
-   reader specifically didn't want the top bar getting busy with numbers. */
+/* Bookmarks/Highlights & Notes/Search, grouped as one unit on the right --
+   search used to sit alone with its own margin-left: auto, pulling it
+   away from the other two and making it a different size (48px vs their
+   38px). Now all three match and move together. */
+.appbar-right-group { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .appbar-icon-btn {
   flex: none; width: 38px; height: 38px; border: none; background: none; padding: 0;
   cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink);
   transition: transform 0.1s ease;
 }
 .appbar-icon-btn:active { transform: scale(0.9); }
+/* Thinner stroke on all three (bookmark/notes/search), matching .mark
+   and the rest of this header block. */
+.appbar-icon-btn svg path, .appbar-icon-btn svg line, .appbar-icon-btn svg circle { stroke-width: 1.7px; }
 
 .lang-row { flex: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; padding: 0 18px 12px; background: var(--paper); position: relative; z-index: 2; }
 .lang-pill { font-weight: 800; font-size: 16px; letter-spacing: 0.02em; border: 2px solid var(--ink); border-radius: 20px; padding: 4px 9px; background: var(--paper-panel); color: var(--ink-soft); cursor: pointer; }
@@ -218,9 +226,18 @@ button { font-family: inherit; }
    fewer bordered shapes stacked on the page, with a soft shadow so it
    reads as a single raised panel instead of flat text on the background. */
 .lang-row:not(.compare-row) {
-  background: var(--paper-panel); border: 2px solid var(--ink); border-radius: 16px;
-  padding: 4px; gap: 2px; flex-wrap: nowrap;
+  /* Margin matches the tabbar's own inset (view-scroll's 6px padding +
+     its 2px margin = 8px) so the two rows line up edge to edge, and the
+     bottom margin matches the ~14px rhythm used through this whole
+     header block. Border thinned to 1.5px, same lighter weight as
+     everything else here. */
+  background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 16px;
+  padding: 4px; margin: 0 8px 14px; gap: 2px; flex-wrap: nowrap;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.lang-row:not(.compare-row) .lang-pill,
+.lang-row:not(.compare-row) .compare-toggle-btn {
+  position: relative;
 }
 .lang-row:not(.compare-row) .lang-pill {
   flex: 1; text-align: center; border: none; background: transparent; border-radius: 12px;
@@ -230,8 +247,24 @@ button { font-family: inherit; }
   background: linear-gradient(180deg, color-mix(in srgb, white 14%, var(--ink)), var(--ink));
   color: var(--paper); box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.35);
 }
+/* Hairline divider between adjacent inactive pills -- a pseudo-element,
+   not a border-right: a real border on a rounded pill follows that same
+   corner radius and draws a curved line instead of a straight one. Skipped
+   next to an active pill, since its own filled background already marks
+   the boundary. */
+.lang-row:not(.compare-row) .lang-pill:not(.active):not(:has(+ .active))::after {
+  content: ""; position: absolute; right: -1px; top: 50%; width: 1.5px; height: 18px;
+  background: var(--hairline); transform: translate(-50%, -50%);
+}
 .lang-row:not(.compare-row) .compare-toggle-btn {
   border: none; background: transparent; width: auto; height: auto; flex: none; padding: 5px 10px;
+  margin-left: 8px;
+}
+/* The compare toggle is its own distinct control, not a language choice,
+   so it always gets a divider before it regardless of neighbor state. */
+.lang-row:not(.compare-row) .compare-toggle-btn::before {
+  content: ""; position: absolute; left: -7px; top: 50%; width: 1.5px; height: 20px;
+  background: var(--hairline); transform: translate(-50%, -50%);
 }
 .lang-row:not(.compare-row) .compare-toggle-btn.active {
   background: var(--gold); border-radius: 12px; box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.3);
@@ -251,7 +284,10 @@ button { font-family: inherit; }
    left edge while the row above hugs the right, so the two rows never
    shared an edge and visibly "shifted" against each other. Right-aligning
    both gives them the same indent. */
-.compare-row { justify-content: flex-end; padding-top: 0; }
+/* padding-bottom trimmed from the base .lang-row's 12px to 8px -- paired
+   with .chapter-bar's own 6px top padding below, that keeps the same
+   ~14px rhythm the rest of this header block uses. */
+.compare-row { justify-content: flex-end; padding-top: 0; padding-bottom: 8px; }
 /* .lang-row's own pills stretch to 42px only because the 42px-tall
    compare-toggle-btn sits in that same row (align-items: stretch fills to
    the tallest sibling, or a definite container height -- a container's
@@ -266,8 +302,13 @@ button { font-family: inherit; }
    whenever the shorter label was showing, shifting position every time the
    active language changed. */
 .compare-row-label {
-  flex: none; width: 96px; height: 42px; display: flex; align-items: center;
+  /* Width grown by the same amount as the new border+padding below, so
+     the label's own text keeps the same ~96px it had before -- this is a
+     fixed-width box (border-box), so added padding would otherwise eat
+     directly into "Compare with"'s already-tight fit. */
+  flex: none; width: 110px; height: 42px; display: flex; align-items: center;
   font-size: 14px; font-weight: 700; color: var(--ink-faint); margin-right: 2px;
+  border-right: 1.5px solid var(--hairline); padding-right: 12px;
 }
 /* The comparison text is read-only (no bookmark/note/share controls, unlike
    the primary verse-row above it) -- keeping it to a label + text pair
@@ -381,7 +422,11 @@ button { font-family: inherit; }
    view — worse on notched/home-indicator phones, where the toolbar is
    taller still. The +20px is breathing room so the last line doesn't sit
    flush against the toolbar's top edge. */
-.view-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px calc(90px + max(env(safe-area-inset-bottom), 9px)); }
+/* Side padding trimmed from 18px to 6px -- at a large font-scale, the
+   page margin plus the verse row's own fixed-width chrome (number circle,
+   gaps, share button) was eating enough width that each line carried
+   noticeably fewer characters than it could. */
+.view-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px calc(90px + max(env(safe-area-inset-bottom), 9px)); }
 /* A genuinely fixed bar (a sibling of .lang-row in .app-shell's own flex
    column, not something living inside the scrolling content) rather than
    a position: sticky element inside .view-scroll — sticky plus the
@@ -392,7 +437,15 @@ button { font-family: inherit; }
    shrinks to leave room for it, with nothing to get subtly out of sync
    while scrolling. Always shows the current chapter regardless of which
    tab or detail view is open, same as the toolbar below it. */
-.chapter-bar { flex: none; padding: 9px 18px; background: var(--paper); border-bottom: 2px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* Top/bottom padding trimmed to 6px (keeps the ~14px rhythm with the row
+   above and below) and sides to 14px, matching the appbar. The divider
+   below is bumped from the near-invisible --hairline (14% opacity, meant
+   for subtle backgrounds) to a clearly visible muted line. */
+.chapter-bar {
+  flex: none; padding: 6px 14px; background: var(--paper);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink-faint) 55%, transparent);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
 .chapter-bar-icons { display: flex; align-items: center; gap: 4px; flex: none; }
 /* Shared ghost style for every chapter-bar icon (Intro/Map, Reading Plans,
    Select) -- plain icons like the appbar's bookmark/notes/search, not a
@@ -404,13 +457,11 @@ button { font-family: inherit; }
   cursor: pointer; opacity: 0.92; transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
 }
 .chbar-icon-btn:active { transform: scale(0.9); background: var(--paper-panel); opacity: 1; }
-/* Thin vertical rule between the book-reference icons (Intro/Map) and the
-   verse-level ones (Reading Plans/Select) -- a quiet grouping cue instead
-   of a 16px gap doing the same job with empty space alone. */
-.chbar-icon-divider { flex: none; width: 9px; height: 15px; position: relative; }
-.chbar-icon-divider::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 1.5px; height: 15px;
-  background: var(--hairline); transform: translate(-50%, -50%);
+/* Hairline divider between every icon (Intro/Map/Reading Plans/Select),
+   not just between the two groups -- matches the same per-item divider
+   treatment used on the version row and tabbar below. */
+.chapter-bar-icons > .chbar-icon-btn:not(:last-child) {
+  border-right: 1.5px solid var(--hairline); border-radius: 0; padding-right: 7px; margin-right: 0;
 }
 .select-toggle-btn { position: relative; }
 .select-toggle-btn.active { background: var(--gold); color: #1c1207; opacity: 1; }
@@ -418,6 +469,7 @@ button { font-family: inherit; }
 .chapter-eyebrow {
   font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-strong);
   flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border-right: 1.5px solid var(--hairline); padding-right: 8px;
 }
 .chapter-title { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", system-ui, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0; margin: 3px 0 5px; color: var(--ink); }
 .chapter-sub { font-size: 17.5px; color: var(--ink-soft); line-height: 1.5; }
@@ -430,13 +482,26 @@ button { font-family: inherit; }
 .maparea + .map-section-label, img.maparea + img.maparea { margin-top: 22px; }
 .map-section-label { font-weight: 800; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
 
-.tabbar { display: flex; gap: 6px; margin: 14px 2px 16px; background: var(--paper-panel); border: 2.5px solid var(--ink); border-radius: 14px; padding: 4px; }
-.tab-btn { flex: 1; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 10px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
+/* Top margin trimmed to 2px -- chapter-bar's own padding-bottom (6px) and
+   view-scroll's padding-top (4px) already account for most of the ~14px
+   rhythm this whole header block uses, so this doesn't need to add much
+   more on top. Border thinned to 1.5px, matching the rest of the block. */
+.tabbar { display: flex; gap: 6px; margin: 2px 2px 16px; background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 14px; padding: 4px; }
+.tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 10px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
 .tab-btn.active { background: var(--ink); color: var(--paper); }
+/* Hairline divider between adjacent inactive tabs, same pseudo-element
+   technique as the version row (a real border would follow the rounded
+   corner and draw a curve instead of a straight line). */
+.tab-btn:not(.active):not(:has(+ .active)):not(:last-child)::after {
+  content: ""; position: absolute; right: -3px; top: 50%; width: 1.5px; height: 18px;
+  background: var(--hairline); transform: translate(-50%, -50%);
+}
 
 
 .verse-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 10px; }
-.verse-row { display: flex; gap: 10px; align-items: flex-start; border-radius: 10px; padding: 3px 6px; margin: -3px -6px; transition: background 0.6s ease; }
+/* Gap trimmed from 10px to 6px -- same reasoning as .view-scroll's
+   padding cut: a bit more width back for the actual verse text. */
+.verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 10px; padding: 3px 6px; margin: -3px -6px; transition: background 0.6s ease; }
 .verse-row.highlighted { background: var(--highlight-overlay); }
 /* --highlight-text/--highlight-redletter-text are plain no-ops in every
    theme now (each is just var(--ink)/var(--red-letter), the verse-text
@@ -606,7 +671,9 @@ button { font-family: inherit; }
 .people-row { margin: 2px 0 16px; }
 .people-row-label { font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
 .people-row .tag-row { gap: 9px; }
-.person-tag { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(12px * var(--font-scale, 1)); font-weight: 800; color: var(--gold-strong); background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 16px; padding: 5px 11px; cursor: pointer; }
+/* font-weight lightened from 800 to 600 -- a reader found the names too
+   heavy/bulky against their already-bordered pill. */
+.person-tag { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(12px * var(--font-scale, 1)); font-weight: 600; color: var(--gold-strong); background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 16px; padding: 5px 11px; cursor: pointer; }
 .person-tag:active { background: var(--gold); color: #1c1207; }
 .person-tag.more { color: var(--azure); border-color: var(--azure); background: var(--azure-soft); }
 .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
