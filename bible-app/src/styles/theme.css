@@ -406,9 +406,9 @@ button { font-family: inherit; }
    own dark color (--highlight-overlay is transparent in dark mode -- see
    its definition), reads as a calmer "currently speaking" cursor instead.
    Light mode keeps the original filled look unchanged. */
-:root[data-theme="dark"] .verse-row.highlighted { border: 2px solid var(--gold); }
+:root[data-theme="dark"] .verse-row.highlighted { border: 3.5px solid var(--gold); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .verse-row.highlighted { border: 2px solid var(--gold); }
+  :root:not([data-theme="light"]) .verse-row.highlighted { border: 3.5px solid var(--gold); }
 }
 /* A jump landing here (cross-reference tag or search result), kept visually
    distinct from .highlighted (a saved verse highlight, or the currently-
