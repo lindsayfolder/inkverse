@@ -668,6 +668,11 @@ button { font-family: inherit; }
 }
 .modal-close:active { background: var(--gold); transform: scale(0.94); }
 .modal-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px max(env(safe-area-inset-bottom), 28px); }
+/* A sibling of .modal-body, not inside it -- .modal-screen is already a
+   column flexbox, so this just sits pinned below the scrolling list
+   instead of needing its own position:absolute the way the main reading
+   screen's bottom toolbar does. */
+.modal-footer { flex: none; display: flex; justify-content: center; align-items: center; padding: 10px 14px max(env(safe-area-inset-bottom), 10px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
 .intro-nav-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 16px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
 
 .book-strip { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; background: var(--paper); border-bottom: 2px solid var(--hairline); }
@@ -815,6 +820,18 @@ button { font-family: inherit; }
 .result-ref { font-size: 15.5px; color: var(--ink-faint); font-weight: 700; margin-left: 4px; }
 .result-snippet { font-size: 18px; line-height: 1.5; color: var(--ink); }
 .result-snippet mark { background: var(--gold); color: #1c1207; border-radius: 3px; padding: 0 1px; }
+/* A bookmark has no color of its own (unlike a highlight/note), so every
+   bookmarked verse gets the same quiet gold wash -- just enough to read as
+   "saved" at a glance, not competing with an actual highlight color. */
+.result-snippet.bookmark-highlight { background: color-mix(in srgb, var(--gold) 14%, var(--paper-panel)); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+/* Same --mark-* colors the main reading view uses for a highlighted verse
+   (see .verse-text[data-mark] below) -- deliberately the same subtlety,
+   not the bright/candy version an earlier draft of this tried, which read
+   as too loud for a whole page of saved verses. */
+.result-snippet[data-mark="yellow"] { background: var(--mark-yellow); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+.result-snippet[data-mark="green"] { background: var(--mark-green); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+.result-snippet[data-mark="blue"] { background: var(--mark-blue); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+.result-snippet[data-mark="pink"] { background: var(--mark-pink); border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
 
 .bookmark-row { display: flex; align-items: center; gap: 8px; }
 .bookmark-row .result-item { flex: 1; }

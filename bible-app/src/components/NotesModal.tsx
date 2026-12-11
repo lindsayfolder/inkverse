@@ -4,6 +4,7 @@ import { UI } from "../data/languages";
 import { BOOKS, bookAbbr } from "../data/books";
 import type { VerseNote } from "../lib/db";
 import { loadChapterVerses } from "../lib/scripture";
+import { ListenButton } from "./ListenButton";
 
 function noteKey(n: VerseNote): string {
   return `${n.bookId}/${n.chapter}/${n.verse}`;
@@ -83,7 +84,7 @@ export function NotesModal({
                     {n.color && <span className={`note-dot ${n.color}`} aria-hidden="true" />}
                     {book ? bookAbbr(book, lang) : n.bookId} {n.chapter}:{n.verse}
                   </span>
-                  <div className="result-snippet">{snippets[key] ?? "…"}</div>
+                  <div className="result-snippet" data-mark={n.color}>{snippets[key] ?? "…"}</div>
                   {n.text && <div className="note-list-text">{n.text}</div>}
                 </button>
                 <button type="button" className="bookmark-remove-btn" aria-label={t.noteDeleteLabel} onClick={() => onRemove(n)}>
@@ -94,6 +95,15 @@ export function NotesModal({
           })
         )}
       </div>
+      {sorted.length > 0 && (
+        <div className="modal-footer">
+          <ListenButton
+            id="notes-play-all"
+            text={sorted.map((n) => snippets[noteKey(n)]).filter((s): s is string => !!s)}
+            disabled={!sorted.every((n) => !!snippets[noteKey(n)])}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { UI } from "../data/languages";
 import { BOOKS, bookAbbr } from "../data/books";
 import type { Bookmark } from "../lib/db";
 import { loadChapterVerses } from "../lib/scripture";
+import { ListenButton } from "./ListenButton";
 
 function bookmarkKey(b: Bookmark): string {
   return `${b.bookId}/${b.chapter}/${b.verse}`;
@@ -84,7 +85,7 @@ export function BookmarksModal({
                   <span className="result-ref">
                     {book ? bookAbbr(book, lang) : b.bookId} {b.chapter}:{b.verse}
                   </span>
-                  <div className="result-snippet">{snippets[key] ?? "…"}</div>
+                  <div className="result-snippet bookmark-highlight">{snippets[key] ?? "…"}</div>
                 </button>
                 <button
                   type="button"
@@ -99,6 +100,15 @@ export function BookmarksModal({
           })
         )}
       </div>
+      {sorted.length > 0 && (
+        <div className="modal-footer">
+          <ListenButton
+            id="bookmarks-play-all"
+            text={sorted.map((b) => snippets[bookmarkKey(b)]).filter((s): s is string => !!s)}
+            disabled={!sorted.every((b) => !!snippets[bookmarkKey(b)])}
+          />
+        </div>
+      )}
     </div>
   );
 }
