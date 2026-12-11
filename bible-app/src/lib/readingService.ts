@@ -1,42 +1,74 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 
 interface ReadingServicePlugin {
-  start(options: { title: string; text: string }): Promise<void>;
-  update(options: { title: string; text: string }): Promise<void>;
+  start(options: { title: string; text: string; playing: boolean }): Promise<void>;
+  update(options: { title: string; text: string; playing: boolean }): Promise<void>;
   stop(): Promise<void>;
+  addListener(eventName: "play" | "pause" | "next" | "previous", listenerFunc: () => void): Promise<PluginListenerHandle>;
 }
 
 const ReadingService = registerPlugin<ReadingServicePlugin>("ReadingService");
 
-// Android-only: keeps the chapter/page reader actually speaking once the
-// reader has left the app (switched apps, locked the screen, or is just
-// looking at a different in-app screen) by running a small foreground
-// service with a plain "now reading" notification for as long as either
-// player is active -- see android/.../ReadingForegroundService.java for why
-// this is needed at all (without it, Android can suspend the app process,
-// and with it, fairly quickly, well before the current utterance is
-// anywhere near done). title is a short, localized verb (t.readingNotification-
-// Label, "Reading") rather than the app name -- the notification already
-// shows the app name/icon on its own, so repeating it as the title too just
-// read as redundant.
+// Native system media controls (iOS's lock-screen/Control Center "Now
+// Playing" widget, Android's media-style notification) for the chapter/page
+// reader -- running while either player is active. Each platform's own
+// native side decides what "running" actually means:
+// - Android: a foreground service with a MediaSession-backed notification
+//   (see android/.../ReadingForegroundService.java), which is also what
+//   keeps the app process alive long enough to keep queuing utterances once
+//   the reader's left the app -- without it Android can suspend the
+//   process well before a chapter is anywhere near done.
+// - iOS: MPNowPlayingInfoCenter + MPRemoteCommandCenter (see
+//   ios/App/App/ReadingServicePlugin.swift) -- no foreground-service
+//   equivalent needed, since the "audio" UIBackgroundMode + AVAudioSession
+//   category already keep speech going in the background on their own;
+//   this plugin's only job there is the system Now Playing UI itself.
 //
-// iOS needs none of this: its background-audio support is pure native
-// config (AppDelegate's AVAudioSession + the "audio" UIBackgroundModes
-// entry), already active for every native speak() call, with no per-play
-// JS-side bookkeeping required.
-const isAndroid = Capacitor.getPlatform() === "android";
+// Neither platform can pause/resume the actual speech engine on its own
+// (confirmed from both native TTS plugins' own source -- see lib/tts.ts's
+// own comment on this) -- a system control's pause/play/next/previous tap
+// arrives here as a plain event, and setReadingServiceHandlers is how
+// App.tsx wires that back to its real player state.
+const isNative = Capacitor.isNativePlatform();
 
-export function startReadingService(title: string, text: string): void {
-  if (!isAndroid) return;
-  ReadingService.start({ title, text }).catch(() => {});
+let handlers = {
+  onPlay: () => {},
+  onPause: () => {},
+  onNext: () => {},
+  onPrevious: () => {},
+};
+
+// Registered once, at module scope, rather than inside a React effect tied
+// to render state -- see setReadingServiceHandlers for why the *handlers*
+// themselves can still always be up to date despite that.
+if (isNative) {
+  ReadingService.addListener("play", () => handlers.onPlay());
+  ReadingService.addListener("pause", () => handlers.onPause());
+  ReadingService.addListener("next", () => handlers.onNext());
+  ReadingService.addListener("previous", () => handlers.onPrevious());
 }
 
-export function updateReadingService(title: string, text: string): void {
-  if (!isAndroid) return;
-  ReadingService.update({ title, text }).catch(() => {});
+// Called once from App.tsx with an object whose methods close over
+// whatever is current at call time (a ref updated every render, same
+// pattern this file already uses for chapterPlayerStateRef etc.) -- so the
+// listeners registered once above, at module load, still always reach
+// current behavior instead of whatever render happened to be active when
+// they were first wired up.
+export function setReadingServiceHandlers(next: typeof handlers): void {
+  handlers = next;
+}
+
+export function startReadingService(title: string, text: string, playing: boolean): void {
+  if (!isNative) return;
+  ReadingService.start({ title, text, playing }).catch(() => {});
+}
+
+export function updateReadingService(title: string, text: string, playing: boolean): void {
+  if (!isNative) return;
+  ReadingService.update({ title, text, playing }).catch(() => {});
 }
 
 export function stopReadingService(): void {
-  if (!isAndroid) return;
+  if (!isNative) return;
   ReadingService.stop().catch(() => {});
 }

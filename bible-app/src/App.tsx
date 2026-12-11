@@ -23,7 +23,7 @@ import { markDayComplete, startOrRestartPlan } from "./lib/readingPlans";
 import { Capacitor } from "@capacitor/core";
 import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
-import { startReadingService, updateReadingService, stopReadingService } from "./lib/readingService";
+import { startReadingService, updateReadingService, stopReadingService, setReadingServiceHandlers } from "./lib/readingService";
 import { ArrowIcon } from "./components/ArrowIcon";
 
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
@@ -296,27 +296,29 @@ export default function App() {
     document.documentElement.style.setProperty("--xref-scale", String(settings.xrefScale));
   }, [settings.xrefScale]);
 
-  // Android-only (see lib/readingService.ts) -- start once either player
-  // (chapter or page) becomes active, update the notification's reference
-  // text as book/chapter/language change while a player keeps running, and
-  // stop only once both are fully idle. Deliberately no cleanup function
-  // here: that would fire (and stop the service) between every one of
-  // those same dependency changes, not just when playback actually ends.
+  // Native system media controls (see lib/readingService.ts) -- start once
+  // either player (chapter or page) becomes active, update the Now
+  // Playing/notification info as book/chapter/language/play-state change
+  // while a player keeps running, and stop only once both are fully idle.
+  // Deliberately no cleanup function here: that would fire (and stop the
+  // service) between every one of those same dependency changes, not just
+  // when playback actually ends.
+  const playingNow = chapterPlayerState === "playing" || pagePlayerState === "playing";
   useEffect(() => {
     const active = chapterPlayerState !== "idle" || pagePlayerState !== "idle";
     const reference = `${book.label[lang]} ${chapter}`;
     if (active) {
       if (!readingServiceActiveRef.current) {
         readingServiceActiveRef.current = true;
-        startReadingService(t.readingNotificationLabel, reference);
+        startReadingService(t.readingNotificationLabel, reference, playingNow);
       } else {
-        updateReadingService(t.readingNotificationLabel, reference);
+        updateReadingService(t.readingNotificationLabel, reference, playingNow);
       }
     } else if (readingServiceActiveRef.current) {
       readingServiceActiveRef.current = false;
       stopReadingService();
     }
-  }, [chapterPlayerState, pagePlayerState, book, chapter, lang]);
+  }, [chapterPlayerState, pagePlayerState, book, chapter, lang, playingNow]);
 
   useEffect(() => {
     if (settings.theme === "auto") document.documentElement.removeAttribute("data-theme");
@@ -819,6 +821,29 @@ export default function App() {
     setOpenCharacterId(null);
   }
 
+  // Same skip-ahead a system media control's next/previous-track button
+  // asks for, but for a reader with the chapter player actually running --
+  // reuses the exact same "advance" shape the natural-end-of-chapter
+  // auto-advance effect above builds for itself (see its own comment), just
+  // triggered immediately instead of waiting for the current chapter to
+  // finish. goAdjacent above is for manual navigation elsewhere in the app,
+  // which stops the player outright instead of carrying it into the next
+  // chapter -- a different reader intent from "skip ahead, keep reading."
+  function advancePlayerChapter(direction: 1 | -1) {
+    if (chapterPlayerState === "idle") return;
+    const target = direction === -1 ? prevTarget : nextTarget;
+    if (!target) return;
+    tts.stop();
+    pendingAdvanceRef.current = null;
+    setBookId(target.bookId);
+    setChapter(target.chapter);
+    setTab("scripture");
+    setOpenPointIndex(null);
+    setOpenCharacterId(null);
+    setPlayToken((v) => v + 1);
+    setChapterPlayerState("playing");
+  }
+
   function toggleChapterPlayer() {
     if (!tts.isSupported) {
       toast(t.ttsUnavailable);
@@ -942,6 +967,48 @@ export default function App() {
       });
     }
   }
+
+  // Keeps the native system media controls' play/pause/next/previous (see
+  // lib/readingService.ts) wired to whatever the current render's handlers
+  // actually are, without re-registering the plugin's event listeners on
+  // every render -- the listeners themselves are registered once, at
+  // module load, in that file; this ref is what lets them still always
+  // reach current behavior instead of whichever render happened to be
+  // active when they were first wired up (same pattern as
+  // chapterPlayerStateRef above).
+  const systemMediaHandlersRef = useRef({
+    onPlay: () => {},
+    onPause: () => {},
+    onNext: () => {},
+    onPrevious: () => {},
+  });
+  systemMediaHandlersRef.current = {
+    onPlay: () => {
+      if (pageContent) {
+        if (pagePlayerState === "paused") togglePagePlayer();
+      } else if (chapterPlayerState === "paused") {
+        toggleChapterPlayer();
+      }
+    },
+    onPause: () => {
+      if (pageContent) {
+        if (pagePlayerState === "playing") togglePagePlayer();
+      } else if (chapterPlayerState === "playing") {
+        toggleChapterPlayer();
+      }
+    },
+    onNext: () => (chapterPlayerState !== "idle" ? advancePlayerChapter(1) : goAdjacent(1)),
+    onPrevious: () => (chapterPlayerState !== "idle" ? advancePlayerChapter(-1) : goAdjacent(-1)),
+  };
+  useEffect(() => {
+    setReadingServiceHandlers({
+      onPlay: () => systemMediaHandlersRef.current.onPlay(),
+      onPause: () => systemMediaHandlersRef.current.onPause(),
+      onNext: () => systemMediaHandlersRef.current.onNext(),
+      onPrevious: () => systemMediaHandlersRef.current.onPrevious(),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="app-shell">

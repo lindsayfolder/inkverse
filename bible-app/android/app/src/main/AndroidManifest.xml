@@ -40,6 +40,20 @@
             android:name=".ReadingForegroundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Standard androidx.media receiver: turns a notification action's
+             (or a hardware media button's) PendingIntent into a call on
+             ReadingForegroundService's MediaSessionCompat.Callback. Exported
+             because that's how the system itself (and Bluetooth/wearable
+             media buttons) deliver these; it does nothing but forward to
+             whichever app's media session is currently active. -->
+        <receiver
+            android:name="androidx.media.session.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Permissions -->

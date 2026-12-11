@@ -9,20 +9,33 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
+import androidx.media.session.MediaButtonReceiver;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
-// A plain foreground service with an ongoing, non-interactive notification --
+// A foreground service with a MediaSessionCompat-backed notification --
 // started while the chapter/page reader is speaking, stopped the moment it
-// isn't. Its only job is to keep the app process alive (and tell the reader
-// it's still going) while they've left the app -- switched apps, locked the
-// screen, or are just looking at a different screen -- which, without this,
-// Android can suspend fairly quickly once nothing's visibly in the
-// foreground. The actual speech plays through Android's own
-// android.speech.tts.TextToSpeech engine (see @capacitor-community/text-to-
-// speech), a separate system service that keeps producing audio for an
-// utterance already queued to it; this service's job is purely to keep the
-// calling app process itself alive long enough to queue the next one.
+// isn't. Two separate jobs, both only needed while something's actually
+// playing:
+// - Keeping the app process alive (see the class comment this had before
+//   the media session existed): without it, Android can suspend the app
+//   fairly quickly once nothing's visibly in the foreground, well before
+//   the current chapter is anywhere near done. The actual speech plays
+//   through Android's own android.speech.tts.TextToSpeech engine (see
+//   @capacitor-community/text-to-speech), a separate system service that
+//   keeps producing audio for an utterance already queued to it; this
+//   service's job is purely to keep the calling app process itself alive
+//   long enough to queue the next one.
+// - Giving the reader a real Play/Pause/Next/Previous control from the
+//   lock screen, Control Center-equivalent, or even a Bluetooth headset --
+//   not just a static "still reading" indicator. MediaSessionCompat.Callback
+//   is what both the notification's own action buttons (via
+//   MediaButtonReceiver) and the system's own lock-screen transport
+//   controls call into; ReadingServicePlugin is the other half of this,
+//   forwarding those calls on to JS as plain events.
 public class ReadingForegroundService extends Service {
 
     public static final String CHANNEL_ID = "reading_playback";
@@ -30,11 +43,67 @@ public class ReadingForegroundService extends Service {
 
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_TEXT = "text";
+    public static final String EXTRA_PLAYING = "playing";
     public static final String ACTION_STOP = "com.inkverse.bible.action.STOP_READING_SERVICE";
+
+    // Forwards MediaSessionCompat.Callback events to JS -- set once by
+    // ReadingServicePlugin.load(), read here regardless of whether that
+    // exact plugin instance is still the one Capacitor currently holds
+    // (there's only ever one, for this app's lifetime).
+    public interface ActionListener {
+        void onPlay();
+        void onPause();
+        void onNext();
+        void onPrevious();
+    }
+
+    public static ActionListener listener;
+
+    private MediaSessionCompat mediaSession;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        mediaSession = new MediaSessionCompat(this, "InkverseReadingSession");
+        mediaSession.setCallback(
+            new MediaSessionCompat.Callback() {
+                @Override
+                public void onPlay() {
+                    if (listener != null) listener.onPlay();
+                }
+
+                @Override
+                public void onPause() {
+                    if (listener != null) listener.onPause();
+                }
+
+                @Override
+                public void onSkipToNext() {
+                    if (listener != null) listener.onNext();
+                }
+
+                @Override
+                public void onSkipToPrevious() {
+                    if (listener != null) listener.onPrevious();
+                }
+            }
+        );
+        mediaSession.setActive(true);
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // A notification action tap (or a hardware/Bluetooth media button)
+        // arrives here as a plain media-button Intent, forwarded by
+        // MediaButtonReceiver -- hand it to the session so its Callback
+        // above fires, exactly like a lock-screen tap would.
+        if (intent != null && MediaButtonReceiver.handleIntent(mediaSession, intent) != null) {
+            return START_NOT_STICKY;
+        }
+
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            mediaSession.setActive(false);
+            mediaSession.release();
             stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
@@ -42,7 +111,10 @@ public class ReadingForegroundService extends Service {
 
         String title = intent != null ? intent.getStringExtra(EXTRA_TITLE) : null;
         String text = intent != null ? intent.getStringExtra(EXTRA_TEXT) : null;
-        Notification notification = buildNotification(title, text);
+        boolean playing = intent == null || intent.getBooleanExtra(EXTRA_PLAYING, true);
+
+        updateSession(title, text, playing);
+        Notification notification = buildNotification(title, text, playing);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -52,7 +124,28 @@ public class ReadingForegroundService extends Service {
         return START_NOT_STICKY;
     }
 
-    private Notification buildNotification(String title, String text) {
+    private void updateSession(String title, String text, boolean playing) {
+        mediaSession.setMetadata(
+            new MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title != null && !title.isEmpty() ? title : getString(R.string.app_name))
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text != null ? text : "")
+                .build()
+        );
+        mediaSession.setPlaybackState(
+            new PlaybackStateCompat.Builder()
+                .setActions(
+                    PlaybackStateCompat.ACTION_PLAY
+                        | PlaybackStateCompat.ACTION_PAUSE
+                        | PlaybackStateCompat.ACTION_PLAY_PAUSE
+                        | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+                        | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+                )
+                .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED, 0, 1.0f)
+                .build()
+        );
+    }
+
+    private Notification buildNotification(String title, String text, boolean playing) {
         createChannelIfNeeded();
 
         Intent openIntent = new Intent(this, MainActivity.class);
@@ -63,6 +156,22 @@ public class ReadingForegroundService extends Service {
         }
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, openIntent, flags);
 
+        NotificationCompat.Action previousAction = new NotificationCompat.Action(
+            R.drawable.ic_action_previous,
+            "Previous",
+            MediaButtonReceiver.buildMediaButtonPendingIntent(this, PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)
+        );
+        NotificationCompat.Action playPauseAction = new NotificationCompat.Action(
+            playing ? R.drawable.ic_action_pause : R.drawable.ic_action_play,
+            playing ? "Pause" : "Play",
+            MediaButtonReceiver.buildMediaButtonPendingIntent(this, PlaybackStateCompat.ACTION_PLAY_PAUSE)
+        );
+        NotificationCompat.Action nextAction = new NotificationCompat.Action(
+            R.drawable.ic_action_next,
+            "Next",
+            MediaButtonReceiver.buildMediaButtonPendingIntent(this, PlaybackStateCompat.ACTION_SKIP_TO_NEXT)
+        );
+
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reading)
             .setContentTitle(title != null && !title.isEmpty() ? title : getString(R.string.app_name))
@@ -72,6 +181,14 @@ public class ReadingForegroundService extends Service {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setContentIntent(contentIntent)
+            .addAction(previousAction)
+            .addAction(playPauseAction)
+            .addAction(nextAction)
+            .setStyle(
+                new androidx.media.app.NotificationCompat.MediaStyle()
+                    .setMediaSession(mediaSession.getSessionToken())
+                    .setShowActionsInCompactView(0, 1, 2)
+            )
             .build();
     }
 
@@ -88,6 +205,15 @@ public class ReadingForegroundService extends Service {
                 manager.createNotificationChannel(channel);
             }
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+        }
+        super.onDestroy();
     }
 
     @Nullable
