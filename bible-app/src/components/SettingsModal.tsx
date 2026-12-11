@@ -75,7 +75,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
           &#10005;
         </button>
       </div>
-      <div className="modal-body settings-body">
+      <div className={`modal-body settings-body${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>
         <div className="settings-section">
           <div className="settings-label">{t.fontSizeLabel}</div>
           <input
