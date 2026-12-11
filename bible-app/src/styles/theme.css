@@ -282,21 +282,30 @@ button { font-family: inherit; }
 }
 .compare-toggle-btn:active { transform: scale(0.9); }
 .compare-toggle-btn.active { background: var(--gold); color: #1c1207; }
-/* flex-end, same as .lang-row above it -- flex-start here was hugging the
-   left edge while the row above hugs the right, so the two rows never
-   shared an edge and visibly "shifted" against each other. Right-aligning
-   both gives them the same indent. */
-/* padding-bottom trimmed from the base .lang-row's 12px to 8px -- paired
+/* "Compare with" pinned to the left corner (flex-start) instead of
+   floating mid-row -- margin-left: auto on the first pill (below) pushes
+   the pill group to the right edge, same as before, while the label now
+   sits flush left instead of being carried along with flex-end.
+   padding-bottom trimmed from the base .lang-row's 12px to 8px -- paired
    with .chapter-bar's own 6px top padding below, that keeps the same
-   ~14px rhythm the rest of this header block uses. */
-.compare-row { justify-content: flex-end; padding-top: 0; padding-bottom: 8px; }
-/* .lang-row's own pills stretch to 42px only because the 42px-tall
-   compare-toggle-btn sits in that same row (align-items: stretch fills to
+   ~14px rhythm the rest of this header block uses. Gap widened from 6px
+   to 10px (two successive +30%/+20% bumps) for easier-to-tap spacing
+   between the three pills. */
+/* align-items: center, not the flex default of stretch -- otherwise the
+   label's own explicit height (34px, see below) would force the pills
+   to stretch to match it again, the same issue the old 42px comment
+   below describes, just with a new tall sibling. */
+.compare-row { justify-content: flex-start; align-items: center; padding-top: 0; padding-bottom: 8px; gap: 10px; }
+.compare-row .lang-pill:first-of-type { margin-left: auto; }
+/* .lang-row's own pills used to stretch to 42px because the 42px-tall
+   compare-toggle-btn sat in that same row (align-items: stretch fills to
    the tallest sibling, or a definite container height -- a container's
    own min-height doesn't count, so that was tried and didn't work). This
-   row has no such sibling, so its pills were at their own natural (34px)
-   height, reading smaller and harder to tap than the row above it. */
-.compare-row .lang-pill { min-height: 42px; }
+   row has no such sibling. Changed since: shorter (34px, matching the
+   label below) but wider (16px side padding, up from 9px) -- a reader
+   found the taller/narrower shape harder to tap precisely than a
+   flatter, wider target. */
+.compare-row .lang-pill { min-height: 34px; padding: 4px 16px; }
 /* Fixed width (sized to the longest of the 4 translations' labels, "Compare
    with") rather than auto -- the label's own text is much narrower in
    Chinese ("對照版本"/"对照版本") than in English, and without a fixed width
@@ -308,7 +317,7 @@ button { font-family: inherit; }
      the label's own text keeps the same ~96px it had before -- this is a
      fixed-width box (border-box), so added padding would otherwise eat
      directly into "Compare with"'s already-tight fit. */
-  flex: none; width: 110px; height: 42px; display: flex; align-items: center;
+  flex: none; width: 110px; height: 34px; display: flex; align-items: center;
   font-size: 14px; font-weight: 700; color: var(--ink-faint); margin-right: 2px;
   border-right: 1.5px solid var(--hairline); padding-right: 12px;
 }
