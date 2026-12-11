@@ -92,6 +92,7 @@ export interface UiStrings {
   planCompletedLabel: string;
   planAllDoneToast: string;
   planCancelButton: string;
+  planCancelShortButton: string;
   planCanceledToast: string;
   todayCardTitle: string;
   todayStreakTpl: string;
@@ -271,6 +272,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planCompletedLabel: "Plan completed",
     planAllDoneToast: "Plan complete — well done!",
     planCancelButton: "Cancel Plan",
+    planCancelShortButton: "Cancel",
     planCanceledToast: "Plan canceled",
     todayCardTitle: "Today's Reading",
     todayStreakTpl: "{n}-day streak",
@@ -448,6 +450,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planCompletedLabel: "Plan completed",
     planAllDoneToast: "Plan complete — well done!",
     planCancelButton: "Cancel Plan",
+    planCancelShortButton: "Cancel",
     planCanceledToast: "Plan canceled",
     todayCardTitle: "Today's Reading",
     todayStreakTpl: "{n}-day streak",
@@ -625,6 +628,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planCompletedLabel: "計畫已完成",
     planAllDoneToast: "計畫完成了，做得好！",
     planCancelButton: "取消計畫",
+    planCancelShortButton: "取消",
     planCanceledToast: "計畫已取消",
     todayCardTitle: "今日讀經",
     todayStreakTpl: "連續 {n} 天",
@@ -802,6 +806,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planCompletedLabel: "计划已完成",
     planAllDoneToast: "计划完成了，做得好！",
     planCancelButton: "取消计划",
+    planCancelShortButton: "取消",
     planCanceledToast: "计划已取消",
     todayCardTitle: "今日读经",
     todayStreakTpl: "连续 {n} 天",

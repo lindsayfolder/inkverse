@@ -63,20 +63,57 @@ export function PlansModal({
             const total = p.days.length;
             const done = prog?.completedDays.length ?? 0;
             const isDone = !!prog?.completedAt;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const streak = computeStreak(prog);
+            const icon = isDone ? "🏆" : prog ? "🔥" : "📖";
             return (
-              <button key={p.id} type="button" className="point-card" onClick={() => setSelectedPlanId(p.id)}>
-                <div className="point-num">{isDone ? "✓" : "📖"}</div>
+              <div
+                key={p.id}
+                role="button"
+                tabIndex={0}
+                className={`point-card${isDone ? " plan-done" : prog ? " plan-active" : ""}`}
+                onClick={() => setSelectedPlanId(p.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") setSelectedPlanId(p.id);
+                }}
+              >
+                <div className="point-num">{icon}</div>
                 <div className="point-body">
                   <p className="point-title">{p.title[lang]}</p>
-                  <p className="point-teaser">{p.description[lang]}</p>
                   {prog && (
-                    <p className="plan-progress-mini">{isDone ? t.planCompletedLabel : fmt(t.planProgressTpl, { done, total })}</p>
+                    <div className="plan-list-progress">
+                      <div className="plan-list-bar">
+                        <div className={`plan-list-fill${isDone ? " done" : ""}`} style={{ width: `${pct}%` }} />
+                      </div>
+                      <div className="plan-list-bottom-row">
+                        {isDone ? (
+                          <span className="plan-list-pct done">🎉 {t.planCompletedLabel}</span>
+                        ) : (
+                          <span className="plan-list-pct">
+                            {fmt(t.planProgressTpl, { done, total })} · {pct}%
+                            {streak > 0 && <span className="plan-list-streak"> 🔥 {streak}</span>}
+                          </span>
+                        )}
+                        {!isDone && (
+                          <button
+                            type="button"
+                            className="plan-list-cancel"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onCancel(p.id);
+                            }}
+                          >
+                            {t.planCancelShortButton}
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   )}
                 </div>
                 <div className="point-arrow">
                   <ArrowIcon dir="right" />
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>

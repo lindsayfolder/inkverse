@@ -509,6 +509,26 @@ button { font-family: inherit; }
 .point-card { display: flex; align-items: center; gap: 12px; background: var(--paper-panel); border: 2.5px solid var(--ink); border-radius: 16px; padding: 12px 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--hairline); text-align: left; font: inherit; color: inherit; width: 100%; }
 .point-card:active { transform: translateY(1px) scale(0.99); }
 .point-num { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #1c1207; display: flex; align-items: center; justify-content: center; font-family: "Bangers", sans-serif; font-size: 19px; border: 2.5px solid var(--ink); }
+
+/* A reader was losing track of which plan(s) they'd already started among
+   a list of otherwise-identical rows -- these two states are deliberately
+   loud (colored border + wash + a different point-num emoji) so the
+   answer is visible without reading anything. */
+.point-card.plan-active { border-color: var(--gold); border-width: 2.5px; background: color-mix(in srgb, var(--gold) 10%, var(--paper-panel)); }
+.point-card.plan-done { border-color: #2f9e44; border-width: 2.5px; background: color-mix(in srgb, #2f9e44 10%, var(--paper-panel)); }
+.point-card.plan-active .point-num, .point-card.plan-done .point-num { background: var(--paper-panel); }
+.plan-list-progress { margin-top: 6px; }
+.plan-list-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; margin-bottom: 5px; }
+.plan-list-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-strong), var(--gold)); }
+.plan-list-fill.done { background: linear-gradient(90deg, #51cf66, #2f9e44); }
+.plan-list-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-list-pct { font-size: 11.5px; font-weight: 800; color: var(--gold-strong); }
+.plan-list-pct.done { color: #2f9e44; }
+.plan-list-streak { white-space: nowrap; }
+.plan-list-cancel {
+  flex: none; border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 11.5px;
+  text-decoration: underline; cursor: pointer; padding: 2px; opacity: 0.8;
+}
 .point-body { flex: 1; min-width: 0; }
 .point-title { font-weight: 800; font-size: calc(14.5px * var(--font-scale, 1)); color: var(--ink); margin: 0 0 2px; }
 .point-teaser { font-size: calc(12px * var(--font-scale, 1)); color: var(--ink-soft); line-height: 1.4; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

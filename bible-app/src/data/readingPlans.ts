@@ -49,34 +49,65 @@ const NT_IDS = BOOKS.filter((b) => b.testament === "NT").map((b) => b.id);
 const ALL_IDS = BOOKS.map((b) => b.id);
 const GOSPEL_IDS = ["mat", "mar", "luk", "joh"];
 
+// Ordered easiest to hardest by average chapters/day (not insertion order,
+// which used to be arbitrary) -- a reader found it hard to tell which plan
+// was a lighter lift just from the title alone.
 export const READING_PLANS: ReadingPlan[] = [
   {
-    id: "nt-30",
+    id: "proverbs-31",
     title: {
-      en: "New Testament in 30 Days", web: "New Testament in 30 Days",
-      "zh-hant": "30 天讀完新約", "zh-hans": "30 天读完新约",
+      en: "A Proverb a Day", web: "A Proverb a Day",
+      "zh-hant": "每日一箴言", "zh-hans": "每日一箴言",
     },
     description: {
-      en: "The whole New Testament, Matthew through Revelation, spread evenly across 30 days.",
-      web: "The whole New Testament, Matthew through Revelation, spread evenly across 30 days.",
-      "zh-hant": "從馬太福音到啟示錄，新約全書平均分配在 30 天內讀完。",
-      "zh-hans": "从马太福音到启示录，新约全书平均分配在 30 天内读完。",
+      en: "The classic one-chapter-a-day plan — all 31 chapters of Proverbs, one per day of the month.",
+      web: "The classic one-chapter-a-day plan — all 31 chapters of Proverbs, one per day of the month.",
+      "zh-hant": "經典的「一天一章」讀經法——箴言全書 31 章，一個月每天一章。",
+      "zh-hans": "经典的“一天一章”读经法——箴言全书 31 章，一个月每天一章。",
     },
-    days: distribute(flattenChapters(NT_IDS), 30),
+    days: distribute(flattenChapters(["pro"]), 31),
   },
   {
-    id: "gospels-14",
+    id: "nt-180",
     title: {
-      en: "The Four Gospels in 2 Weeks", web: "The Four Gospels in 2 Weeks",
-      "zh-hant": "兩週讀完四福音書", "zh-hans": "两周读完四福音书",
+      en: "New Testament in 6 Months", web: "New Testament in 6 Months",
+      "zh-hant": "半年讀完新約", "zh-hans": "半年读完新约",
     },
     description: {
-      en: "Matthew, Mark, Luke, and John — the life of Jesus from four perspectives, in 14 days.",
-      web: "Matthew, Mark, Luke, and John — the life of Jesus from four perspectives, in 14 days.",
-      "zh-hant": "馬太、馬可、路加、約翰——從四個角度認識耶穌的一生，為期 14 天。",
-      "zh-hans": "马太、马可、路加、约翰——从四个角度认识耶稣的一生，为期 14 天。",
+      en: "The whole New Testament at an easy pace — about a chapter and a half a day for six months.",
+      web: "The whole New Testament at an easy pace — about a chapter and a half a day for six months.",
+      "zh-hant": "以輕鬆的步調讀完整本新約——平均每天約一章半，為期六個月。",
+      "zh-hans": "以轻松的步调读完整本新约——平均每天约一章半，为期六个月。",
     },
-    days: distribute(flattenChapters(GOSPEL_IDS), 14),
+    days: distribute(flattenChapters(NT_IDS), 180),
+  },
+  {
+    id: "bible-730",
+    title: {
+      en: "The Bible in 2 Years", web: "The Bible in 2 Years",
+      "zh-hant": "2 年讀完整本聖經", "zh-hans": "2 年读完整本圣经",
+    },
+    description: {
+      en: "Genesis through Revelation at the gentlest pace in this library — under two chapters a day.",
+      web: "Genesis through Revelation at the gentlest pace in this library — under two chapters a day.",
+      "zh-hant": "從創世記到啟示錄，本書庫中最輕鬆的節奏——每天不到兩章。",
+      "zh-hans": "从创世记到启示录，本书库中最轻松的节奏——每天不到两章。",
+    },
+    days: distribute(flattenChapters(ALL_IDS), 730),
+  },
+  {
+    id: "bible-365",
+    title: {
+      en: "The Bible in a Year", web: "The Bible in a Year",
+      "zh-hant": "一年讀經計畫", "zh-hans": "一年读经计划",
+    },
+    description: {
+      en: "Genesis through Revelation, about 3 chapters a day — roughly 15 minutes if you listen along with the play button.",
+      web: "Genesis through Revelation, about 3 chapters a day — roughly 15 minutes if you listen along with the play button.",
+      "zh-hant": "從創世記到啟示錄，平均每天約 3 章——若搭配播放鍵聆聽，大約只需 15 分鐘。",
+      "zh-hans": "从创世记到启示录，平均每天约 3 章——若搭配播放键聆听，大约只需 15 分钟。",
+    },
+    days: distribute(flattenChapters(ALL_IDS), 365),
   },
   {
     id: "psalms-30",
@@ -93,18 +124,32 @@ export const READING_PLANS: ReadingPlan[] = [
     days: distribute(flattenChapters(["psa"]), 30),
   },
   {
-    id: "proverbs-31",
+    id: "gospels-14",
     title: {
-      en: "A Proverb a Day", web: "A Proverb a Day",
-      "zh-hant": "每日一箴言", "zh-hans": "每日一箴言",
+      en: "The Four Gospels in 2 Weeks", web: "The Four Gospels in 2 Weeks",
+      "zh-hant": "兩週讀完四福音書", "zh-hans": "两周读完四福音书",
     },
     description: {
-      en: "The classic one-chapter-a-day plan — all 31 chapters of Proverbs, one per day of the month.",
-      web: "The classic one-chapter-a-day plan — all 31 chapters of Proverbs, one per day of the month.",
-      "zh-hant": "經典的「一天一章」讀經法——箴言全書 31 章，一個月每天一章。",
-      "zh-hans": "经典的“一天一章”读经法——箴言全书 31 章，一个月每天一章。",
+      en: "Matthew, Mark, Luke, and John — the life of Jesus from four perspectives, in 14 days.",
+      web: "Matthew, Mark, Luke, and John — the life of Jesus from four perspectives, in 14 days.",
+      "zh-hant": "馬太、馬可、路加、約翰——從四個角度認識耶穌的一生，為期 14 天。",
+      "zh-hans": "马太、马可、路加、约翰——从四个角度认识耶稣的一生，为期 14 天。",
     },
-    days: distribute(flattenChapters(["pro"]), 31),
+    days: distribute(flattenChapters(GOSPEL_IDS), 14),
+  },
+  {
+    id: "nt-30",
+    title: {
+      en: "New Testament in 30 Days", web: "New Testament in 30 Days",
+      "zh-hant": "30 天讀完新約", "zh-hans": "30 天读完新约",
+    },
+    description: {
+      en: "The whole New Testament, Matthew through Revelation, spread evenly across 30 days.",
+      web: "The whole New Testament, Matthew through Revelation, spread evenly across 30 days.",
+      "zh-hant": "從馬太福音到啟示錄，新約全書平均分配在 30 天內讀完。",
+      "zh-hans": "从马太福音到启示录，新约全书平均分配在 30 天内读完。",
+    },
+    days: distribute(flattenChapters(NT_IDS), 30),
   },
   {
     id: "bible-90",
