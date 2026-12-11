@@ -1138,9 +1138,26 @@ export default function App() {
       <div className="chapter-bar">
         <span className="chapter-eyebrow">{chapterEyebrow}</span>
         <div className="chapter-bar-icons">
+          <button type="button" className="chbar-icon-btn" aria-label={t.introLabel} onClick={() => setIntroOpen(true)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 5.5C4 4.67 4.67 4 5.5 4H12V20H5.5C4.67 20 4 19.33 4 18.5V5.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M20 5.5C20 4.67 19.33 4 18.5 4H12V20H18.5C19.33 20 20 19.33 20 18.5V5.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <line x1="7" y1="8" x2="9.5" y2="8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <line x1="7" y1="11" x2="9.5" y2="11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+          {bookHasMap(bookId) && (
+            <button type="button" className="chbar-icon-btn" aria-label={t.mapLabel} onClick={() => setMapOpen(true)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21s7-6.1 7-11.5C19 5.9 15.9 3 12 3S5 5.9 5 9.5C5 14.9 12 21 12 21Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <circle cx="12" cy="9.5" r="2.4" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          )}
+          <span className="chbar-icon-divider" aria-hidden="true" />
           <button
             type="button"
-            className="plan-icon-btn"
+            className="plan-icon-btn chbar-icon-btn"
             aria-label={t.plansTitle}
             onClick={() => setModal("plans")}
           >
@@ -1150,7 +1167,7 @@ export default function App() {
           {tab === "scripture" && verses && (
             <button
               type="button"
-              className={`select-toggle-btn${selectMode ? " active" : ""}`}
+              className={`select-toggle-btn chbar-icon-btn${selectMode ? " active" : ""}`}
               aria-label={selectMode ? t.selectModeExitLabel : t.selectModeLabel}
               onClick={toggleSelectMode}
             >
@@ -1169,21 +1186,6 @@ export default function App() {
       <div className="panels">
         <div className={`view list${detailOpen ? " is-hidden" : ""}`}>
           <div className="view-scroll" ref={listScrollRef}>
-          <div className="chapter-head">
-            <div>
-              <div className="chapter-title">{book.label[lang]}</div>
-            </div>
-            <div className="chapter-head-actions">
-              <button type="button" className="map-btn" onClick={() => setIntroOpen(true)}>
-                <span aria-hidden="true">&#128214;</span> {t.introLabel}
-              </button>
-              {bookHasMap(bookId) && (
-                <button type="button" className="map-btn" onClick={() => setMapOpen(true)}>
-                  <span aria-hidden="true">&#128506;</span> {t.mapLabel}
-                </button>
-              )}
-            </div>
-          </div>
 
           <div className="tabbar">
             <button type="button" className={`tab-btn${tab === "scripture" ? " active" : ""}`} onClick={() => switchTab("scripture")}>
