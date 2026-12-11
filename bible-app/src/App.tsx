@@ -19,12 +19,14 @@ import { renderBioHtml, stripBioMarkdown } from "./lib/bioMarkdown";
 import { bookHasMap } from "./lib/maps";
 import { stripHtml, tts } from "./lib/tts";
 import type { Bookmark, HighlightColor, VerseNote } from "./lib/db";
-import { markDayComplete, startOrRestartPlan } from "./lib/readingPlans";
+import { markDayComplete, startOrRestartPlan, catchUpPlan, getTodayEntries } from "./lib/readingPlans";
 import { Capacitor } from "@capacitor/core";
 import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
 import { startReadingService, updateReadingService, stopReadingService, setReadingServiceHandlers } from "./lib/readingService";
+import { scheduleReminder, cancelReminder } from "./lib/planReminder";
 import { ArrowIcon } from "./components/ArrowIcon";
+import { TodayPlansCard } from "./components/TodayPlansCard";
 
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
 // no-op anywhere else): iOS's own Share sheet already offers "Save Image"
@@ -295,6 +297,19 @@ export default function App() {
   useEffect(() => {
     document.documentElement.style.setProperty("--xref-scale", String(settings.xrefScale));
   }, [settings.xrefScale]);
+
+  // Daily reading-plan reminder (native only -- see lib/planReminder.ts,
+  // which itself no-ops on the PWA). Re-scheduling on every toggle/time
+  // change is cheap (it's just telling the OS "fire here daily"), so this
+  // doesn't try to diff against what's currently scheduled.
+  useEffect(() => {
+    if (settings.planReminderEnabled) {
+      scheduleReminder(settings.planReminderTime, t.plansTitle, t.planReminderNotificationBody);
+    } else {
+      cancelReminder();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.planReminderEnabled, settings.planReminderTime, lang]);
 
   // Native system media controls (see lib/readingService.ts) -- start once
   // either player (chapter or page) becomes active, update the Now
@@ -796,6 +811,14 @@ export default function App() {
     updateSettings({ readingPlans: plans });
     if (justCompleted) toast(t.planAllDoneToast);
   }
+  function catchUpPlanHandler(planId: string) {
+    updateSettings({ readingPlans: catchUpPlan(settings.readingPlans, planId) });
+  }
+  // Recomputed on every render from settings.readingPlans alone (streak/
+  // days-behind both read Date.now() internally) -- cheap over a handful of
+  // plans, and avoids a ticking timer just to keep "today" fresh across
+  // midnight while the app happens to stay open.
+  const todayEntries = getTodayEntries(settings.readingPlans);
 
   const bookIndex = BOOKS.findIndex((b) => b.id === bookId);
   function adjacentChapter(direction: 1 | -1): { bookId: string; chapter: number } | null {
@@ -1120,6 +1143,14 @@ export default function App() {
       <div className="panels">
         <div className={`view list${detailOpen ? " is-hidden" : ""}`}>
           <div className="view-scroll" ref={listScrollRef}>
+          <TodayPlansCard
+            entries={todayEntries}
+            lang={lang}
+            t={t}
+            onGoToChapter={(bId, c) => goToChapter(bId, c)}
+            onMarkDayComplete={markPlanDayComplete}
+            onCatchUp={catchUpPlanHandler}
+          />
           <div className="chapter-head">
             <div>
               <div className="chapter-title">{book.label[lang]}</div>
@@ -1568,6 +1599,7 @@ export default function App() {
             onRestart={startPlan}
             onMarkDayComplete={markPlanDayComplete}
             onGoToChapter={(bId, c) => goToChapter(bId, c)}
+            onCatchUp={catchUpPlanHandler}
           />
         )}
 

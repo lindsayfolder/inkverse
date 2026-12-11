@@ -1,4 +1,4 @@
-import { READING_PLANS, type ReadingPlan } from "../data/readingPlans";
+import { READING_PLANS, type ReadingPlan, type PlanReading } from "../data/readingPlans";
 import type { PlanProgress } from "./db";
 
 export function findPlan(planId: string): ReadingPlan | undefined {
@@ -28,6 +28,18 @@ export function startOrRestartPlan(plans: PlanProgress[], planId: string): PlanP
   return [...plans.filter((p) => p.planId !== planId), fresh];
 }
 
+// completedDays and completedDates are kept as two parallel arrays (not one
+// array of {day, date} objects) to avoid touching the existing field's
+// shape -- sorted together as pairs so index i still lines up across both.
+function sortedPairs(progress: Pick<PlanProgress, "completedDays" | "completedDates" | "lastActivityAt">) {
+  const pairs = progress.completedDays.map((day, i) => ({
+    day,
+    date: progress.completedDates?.[i] ?? progress.lastActivityAt,
+  }));
+  pairs.sort((a, b) => a.day - b.day);
+  return pairs;
+}
+
 export function markDayComplete(
   plans: PlanProgress[],
   planId: string,
@@ -38,8 +50,96 @@ export function markDayComplete(
   const now = Date.now();
   const existing = getProgress(plans, planId) ?? { planId, startedAt: now, lastActivityAt: now, completedDays: [] };
   if (existing.completedDays.includes(dayIndex)) return { plans, justCompleted: false };
-  const completedDays = [...existing.completedDays, dayIndex].sort((a, b) => a - b);
+  const pairs = sortedPairs(existing);
+  pairs.push({ day: dayIndex, date: now });
+  pairs.sort((a, b) => a.day - b.day);
+  const completedDays = pairs.map((p) => p.day);
+  const completedDates = pairs.map((p) => p.date);
   const justCompleted = completedDays.length >= plan.days.length;
-  const next: PlanProgress = { ...existing, completedDays, lastActivityAt: now, completedAt: justCompleted ? now : undefined };
+  const next: PlanProgress = { ...existing, completedDays, completedDates, lastActivityAt: now, completedAt: justCompleted ? now : undefined };
   return { plans: [...plans.filter((p) => p.planId !== planId), next], justCompleted };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Where the plan's calendar-paced schedule "expects" the reader to be today,
+// purely from elapsed time since startedAt -- not from how many days are
+// actually marked complete. Used only to detect/quantify "behind schedule";
+// a reader who reads ahead of this isn't capped by it anywhere.
+export function expectedDayIndex(plan: ReadingPlan, progress: PlanProgress, now = Date.now()): number {
+  const elapsed = Math.floor((now - progress.startedAt) / DAY_MS);
+  return Math.min(plan.days.length - 1, Math.max(0, elapsed));
+}
+
+export function daysBehind(plan: ReadingPlan, progress: PlanProgress, now = Date.now()): number {
+  return Math.max(0, expectedDayIndex(plan, progress, now) - nextIncompleteDay(plan, progress));
+}
+
+// Mirrors the leading Bible app's own "Catch Me Up": it does not retroactively
+// mark skipped days as read (that would misrepresent what was actually read,
+// and would falsely inflate the streak below). It just slides the plan's own
+// start date forward so "expected today" lines back up with the reader's
+// actual next incomplete day -- the backlog is forgiven, not faked.
+export function catchUpPlan(plans: PlanProgress[], planId: string, now = Date.now()): PlanProgress[] {
+  const plan = findPlan(planId);
+  const existing = getProgress(plans, planId);
+  if (!plan || !existing || existing.completedAt) return plans;
+  const next = nextIncompleteDay(plan, existing);
+  const updated: PlanProgress = { ...existing, startedAt: now - next * DAY_MS, lastActivityAt: now };
+  return [...plans.filter((p) => p.planId !== planId), updated];
+}
+
+function localDateKey(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+// Consecutive calendar days (local time), ending today or yesterday, with at
+// least one day marked complete -- the streak only actually breaks once a
+// full day has passed with nothing read, same as most streak-based apps:
+// reading again tomorrow still continues today's streak even if it's not
+// read yet *today* at the moment this is called.
+export function computeStreak(progress: PlanProgress | undefined, now = Date.now()): number {
+  if (!progress?.completedDates?.length) return 0;
+  const days = new Set(progress.completedDates.map(localDateKey));
+  let streak = 0;
+  let cursor = now;
+  if (!days.has(localDateKey(cursor))) cursor -= DAY_MS;
+  while (days.has(localDateKey(cursor))) {
+    streak++;
+    cursor -= DAY_MS;
+  }
+  return streak;
+}
+
+export interface TodayPlanEntry {
+  plan: ReadingPlan;
+  progress: PlanProgress;
+  dayIndex: number;
+  readings: PlanReading[];
+  streak: number;
+  daysBehind: number;
+}
+
+// One entry per plan still in progress (not yet completed), each pointing at
+// that plan's own next not-yet-read day -- not a literal calendar "today"
+// per plan, just "the next thing to read in it," which disappears from this
+// list the moment it's marked done, with no separate dismiss state needed.
+export function getTodayEntries(plans: PlanProgress[], now = Date.now()): TodayPlanEntry[] {
+  const entries: TodayPlanEntry[] = [];
+  for (const progress of plans) {
+    if (progress.completedAt) continue;
+    const plan = findPlan(progress.planId);
+    if (!plan) continue;
+    const dayIndex = nextIncompleteDay(plan, progress);
+    entries.push({
+      plan,
+      progress,
+      dayIndex,
+      readings: plan.days[dayIndex] ?? [],
+      streak: computeStreak(progress, now),
+      daysBehind: daysBehind(plan, progress, now),
+    });
+  }
+  return entries;
 }

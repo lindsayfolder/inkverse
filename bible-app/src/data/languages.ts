@@ -86,6 +86,15 @@ export interface UiStrings {
   planMarkedCompleteLabel: string;
   planCompletedLabel: string;
   planAllDoneToast: string;
+  todayCardTitle: string;
+  todayStreakTpl: string;
+  todayBehindTpl: string;
+  todayCatchUpButton: string;
+  todayMarkDoneButton: string;
+  planReminderSectionLabel: string;
+  planReminderToggleLabel: string;
+  planReminderTimeLabel: string;
+  planReminderNotificationBody: string;
   planRetentionSectionLabel: string;
   planRetentionToggleLabel: string;
   planRetentionAfterLabel: string;
@@ -249,6 +258,15 @@ export const UI: Record<LangKey, UiStrings> = {
     planMarkedCompleteLabel: "Done for today",
     planCompletedLabel: "Plan completed",
     planAllDoneToast: "Plan complete — well done!",
+    todayCardTitle: "Today's Reading",
+    todayStreakTpl: "{n}-day streak",
+    todayBehindTpl: "{n}-day gap",
+    todayCatchUpButton: "Catch Me Up",
+    todayMarkDoneButton: "Mark Done",
+    planReminderSectionLabel: "Daily Reading Reminder",
+    planReminderToggleLabel: "Enable daily reminder",
+    planReminderTimeLabel: "Reminder time",
+    planReminderNotificationBody: "Don't forget today's reading plan.",
     planRetentionSectionLabel: "Reading Plan History",
     planRetentionToggleLabel: "Automatically clean up finished plans",
     planRetentionAfterLabel: "after",
@@ -410,6 +428,15 @@ export const UI: Record<LangKey, UiStrings> = {
     planMarkedCompleteLabel: "Done for today",
     planCompletedLabel: "Plan completed",
     planAllDoneToast: "Plan complete — well done!",
+    todayCardTitle: "Today's Reading",
+    todayStreakTpl: "{n}-day streak",
+    todayBehindTpl: "{n}-day gap",
+    todayCatchUpButton: "Catch Me Up",
+    todayMarkDoneButton: "Mark Done",
+    planReminderSectionLabel: "Daily Reading Reminder",
+    planReminderToggleLabel: "Enable daily reminder",
+    planReminderTimeLabel: "Reminder time",
+    planReminderNotificationBody: "Don't forget today's reading plan.",
     planRetentionSectionLabel: "Reading Plan History",
     planRetentionToggleLabel: "Automatically clean up finished plans",
     planRetentionAfterLabel: "after",
@@ -571,6 +598,15 @@ export const UI: Record<LangKey, UiStrings> = {
     planMarkedCompleteLabel: "今日已完成",
     planCompletedLabel: "計畫已完成",
     planAllDoneToast: "計畫完成了，做得好！",
+    todayCardTitle: "今日讀經",
+    todayStreakTpl: "連續 {n} 天",
+    todayBehindTpl: "落後 {n} 天",
+    todayCatchUpButton: "追上進度",
+    todayMarkDoneButton: "標記完成",
+    planReminderSectionLabel: "每日讀經提醒",
+    planReminderToggleLabel: "開啟每日提醒",
+    planReminderTimeLabel: "提醒時間",
+    planReminderNotificationBody: "別忘了今天的讀經計畫。",
     planRetentionSectionLabel: "讀經計畫紀錄",
     planRetentionToggleLabel: "自動清除已完成的計畫",
     planRetentionAfterLabel: "經過",
@@ -732,6 +768,15 @@ export const UI: Record<LangKey, UiStrings> = {
     planMarkedCompleteLabel: "今日已完成",
     planCompletedLabel: "计划已完成",
     planAllDoneToast: "计划完成了，做得好！",
+    todayCardTitle: "今日读经",
+    todayStreakTpl: "连续 {n} 天",
+    todayBehindTpl: "落后 {n} 天",
+    todayCatchUpButton: "追上进度",
+    todayMarkDoneButton: "标记完成",
+    planReminderSectionLabel: "每日读经提醒",
+    planReminderToggleLabel: "开启每日提醒",
+    planReminderTimeLabel: "提醒时间",
+    planReminderNotificationBody: "别忘了今天的读经计划。",
     planRetentionSectionLabel: "读经计划记录",
     planRetentionToggleLabel: "自动清除已完成的计划",
     planRetentionAfterLabel: "经过",

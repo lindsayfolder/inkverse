@@ -51,6 +51,12 @@ export interface PlanProgress {
   startedAt: number;
   lastActivityAt: number;
   completedDays: number[];
+  // Parallel to completedDays (same index <-> same day), added later for
+  // streak tracking -- the calendar-day timestamp each entry in
+  // completedDays was actually marked complete on. A plan continued from
+  // before this field existed just has no streak history until new days
+  // are marked; completedDays itself needed no migration.
+  completedDates?: number[];
   completedAt?: number;
 }
 
@@ -190,6 +196,14 @@ export interface AppSettings {
   // and the slider's minimum so nothing changes for a reader who never
   // opens this setting.
   xrefScale: number;
+  // Daily local reminder notification for reading plans -- native builds
+  // only (see lib/planReminder.ts); meaningless on the PWA, where the
+  // Settings control for it stays hidden rather than silently doing
+  // nothing if tapped. Off by default, same reasoning as the other
+  // opt-in toggles above.
+  planReminderEnabled: boolean;
+  // 24-hour "HH:MM" local time string, e.g. "08:00".
+  planReminderTime: string;
 }
 
 const STORAGE_KEY = "inkverse-settings";
@@ -213,6 +227,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   redLetterEnabled: true,
   crossRefsEnabled: false,
   xrefScale: 1,
+  planReminderEnabled: false,
+  planReminderTime: "08:00",
 };
 
 // localStorage, not IndexedDB: writes are synchronous and commit

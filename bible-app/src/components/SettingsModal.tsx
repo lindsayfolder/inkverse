@@ -232,6 +232,31 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
           </div>
         </div>
 
+        {isNative && (
+          <div className="settings-section">
+            <div className="settings-label">{t.planReminderSectionLabel}</div>
+            <label className="retention-toggle-row">
+              <input
+                type="checkbox"
+                checked={settings.planReminderEnabled}
+                onChange={(e) => updateSettings({ planReminderEnabled: e.target.checked })}
+              />
+              <span>{t.planReminderToggleLabel}</span>
+            </label>
+            {settings.planReminderEnabled && (
+              <div className="retention-detail-row">
+                <span>{t.planReminderTimeLabel}</span>
+                <input
+                  type="time"
+                  className="retention-amount-input"
+                  value={settings.planReminderTime}
+                  onChange={(e) => updateSettings({ planReminderTime: e.target.value })}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="settings-section">
           <div className="settings-label">{t.noteRetentionSectionLabel}</div>
           <label className="retention-toggle-row">

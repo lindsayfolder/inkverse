@@ -4,7 +4,7 @@ import { fmt, UI } from "../data/languages";
 import { BOOKS } from "../data/books";
 import { READING_PLANS } from "../data/readingPlans";
 import type { PlanProgress } from "../lib/db";
-import { getProgress, nextIncompleteDay } from "../lib/readingPlans";
+import { getProgress, nextIncompleteDay, computeStreak, daysBehind } from "../lib/readingPlans";
 import { ArrowIcon } from "./ArrowIcon";
 
 export function PlansModal({
@@ -15,6 +15,7 @@ export function PlansModal({
   onRestart,
   onMarkDayComplete,
   onGoToChapter,
+  onCatchUp,
 }: {
   open: boolean;
   plans: PlanProgress[];
@@ -23,6 +24,7 @@ export function PlansModal({
   onRestart: (planId: string) => void;
   onMarkDayComplete: (planId: string, dayIndex: number) => void;
   onGoToChapter: (bookId: string, chapter: number) => void;
+  onCatchUp: (planId: string) => void;
 }) {
   const { lang } = useApp();
   const t = UI[lang];
@@ -83,6 +85,8 @@ export function PlansModal({
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const dayReadings = plan.days[viewedDayIndex] ?? [];
   const dayAlreadyDone = !!progress?.completedDays.includes(viewedDayIndex);
+  const streak = computeStreak(progress);
+  const behind = progress && !isCompleted ? daysBehind(plan, progress) : 0;
 
   return (
     <div className={`modal-screen${open ? " open" : ""}`}>
@@ -107,6 +111,12 @@ export function PlansModal({
               <span>{fmt(t.planProgressTpl, { done, total })}</span>
               <span>{pct}%</span>
             </div>
+            {streak > 0 && <div className="plan-streak-row">🔥 {fmt(t.todayStreakTpl, { n: streak })}</div>}
+            {behind > 0 && (
+              <button type="button" className="plan-catchup-btn" onClick={() => onCatchUp(plan.id)}>
+                {fmt(t.todayBehindTpl, { n: behind })} · {t.todayCatchUpButton}
+              </button>
+            )}
           </>
         )}
 
