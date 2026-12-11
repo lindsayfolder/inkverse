@@ -208,8 +208,10 @@ button { font-family: inherit; }
    away from the other two and making it a different size (48px vs their
    38px). Now all three match and move together. */
 .appbar-right-group { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+/* +30% (38px -> 49px) for an easier-to-tap target -- icon size itself is
+   fixed, same reasoning as the chapter-bar icons below. */
 .appbar-icon-btn {
-  flex: none; width: 38px; height: 38px; border: none; background: none; padding: 0;
+  flex: none; width: 49px; height: 49px; border: none; background: none; padding: 0;
   cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink);
   transition: transform 0.1s ease;
 }
