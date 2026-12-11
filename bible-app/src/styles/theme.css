@@ -76,8 +76,11 @@
      speaking" cursor instead, with the border rule's own soft box-shadow
      providing the actual glow. At this lightness the page's own default
      --ink already has good contrast on it, so no text-color override is
-     needed here. */
-  --highlight-overlay: color-mix(in srgb, var(--gold) 6%, transparent);
+     needed here. A reader later found even the gold border itself too
+     distracting while reading, so both the border and this wash moved to
+     a quiet neutral grey instead (see --speaking-highlight below). */
+  --speaking-highlight: #9a9a9a;
+  --highlight-overlay: color-mix(in srgb, var(--speaking-highlight) 6%, transparent);
   --highlight-text: var(--ink);
   --highlight-redletter-text: var(--red-letter);
 }
@@ -103,7 +106,8 @@
     --mark-blue: #294157;
     --mark-pink: #5a3245;
     --red-letter: #e8714a;
-    --highlight-overlay: color-mix(in srgb, var(--gold) 6%, transparent);
+    --speaking-highlight: #9a9a9a;
+    --highlight-overlay: color-mix(in srgb, var(--speaking-highlight) 6%, transparent);
     --highlight-text: var(--ink);
     --highlight-redletter-text: var(--red-letter);
   }
@@ -400,13 +404,13 @@ button { font-family: inherit; }
    reader compared both and preferred the glow. Light mode keeps the
    original filled look unchanged. */
 :root[data-theme="dark"] .verse-row.highlighted {
-  border: 3.5px solid var(--gold);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 40%, transparent);
+  border: 1.5px solid var(--speaking-highlight);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-row.highlighted {
-    border: 3.5px solid var(--gold);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 40%, transparent);
+    border: 1.5px solid var(--speaking-highlight);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
   }
 }
 /* A jump landing here (cross-reference tag or search result), kept visually
