@@ -65,6 +65,7 @@ public class ReadingServicePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func stop(_ call: CAPPluginCall) {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
         call.resolve()
     }
 
@@ -100,5 +101,9 @@ public class ReadingServicePlugin: CAPPlugin, CAPBridgedPlugin {
         info[MPNowPlayingInfoPropertyIsLiveStream] = true
         info[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        // Required (iOS 13+) for a non-AVPlayer "now playing" app like this
+        // one -- without it Control Center won't surface the widget at all,
+        // even with valid nowPlayingInfo and an active audio session.
+        MPNowPlayingInfoCenter.default().playbackState = playing ? .playing : .paused
     }
 }
