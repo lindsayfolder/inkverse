@@ -89,6 +89,15 @@ export function catchUpPlan(plans: PlanProgress[], planId: string, now = Date.no
   return [...plans.filter((p) => p.planId !== planId), updated];
 }
 
+// Abandons an in-progress plan outright -- there was previously no way to
+// do this at all (only Start, and Restart once finished), so a plan a
+// reader no longer wants just sat there indefinitely. Drops the whole
+// record, same as it never having been started; starting it again later
+// begins fresh at day 0, same as startOrRestartPlan.
+export function cancelPlan(plans: PlanProgress[], planId: string): PlanProgress[] {
+  return plans.filter((p) => p.planId !== planId);
+}
+
 function localDateKey(ts: number): string {
   const d = new Date(ts);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;

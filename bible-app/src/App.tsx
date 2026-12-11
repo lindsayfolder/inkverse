@@ -19,14 +19,13 @@ import { renderBioHtml, stripBioMarkdown } from "./lib/bioMarkdown";
 import { bookHasMap } from "./lib/maps";
 import { stripHtml, tts } from "./lib/tts";
 import type { Bookmark, HighlightColor, VerseNote } from "./lib/db";
-import { markDayComplete, startOrRestartPlan, catchUpPlan, getTodayEntries } from "./lib/readingPlans";
+import { markDayComplete, startOrRestartPlan, catchUpPlan, cancelPlan, getTodayEntries } from "./lib/readingPlans";
 import { Capacitor } from "@capacitor/core";
 import { shareVerse, shareVerses, saveVerseImage, formatVerseRange } from "./lib/share";
 import { isJesusWords } from "./data/jesusWords";
 import { startReadingService, updateReadingService, stopReadingService, setReadingServiceHandlers } from "./lib/readingService";
 import { scheduleReminder, cancelReminder } from "./lib/planReminder";
 import { ArrowIcon } from "./components/ArrowIcon";
-import { TodayPlansCard } from "./components/TodayPlansCard";
 
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
 // no-op anywhere else): iOS's own Share sheet already offers "Save Image"
@@ -814,6 +813,10 @@ export default function App() {
   function catchUpPlanHandler(planId: string) {
     updateSettings({ readingPlans: catchUpPlan(settings.readingPlans, planId) });
   }
+  function cancelPlanHandler(planId: string) {
+    updateSettings({ readingPlans: cancelPlan(settings.readingPlans, planId) });
+    toast(t.planCanceledToast);
+  }
   // Recomputed on every render from settings.readingPlans alone (streak/
   // days-behind both read Date.now() internally) -- cheap over a handful of
   // plans, and avoids a ticking timer just to keep "today" fresh across
@@ -1122,35 +1125,41 @@ export default function App() {
       )}
       <div className="chapter-bar">
         <span className="chapter-eyebrow">{chapterEyebrow}</span>
-        {tab === "scripture" && verses && (
+        <div className="chapter-bar-icons">
           <button
             type="button"
-            className={`select-toggle-btn${selectMode ? " active" : ""}`}
-            aria-label={selectMode ? t.selectModeExitLabel : t.selectModeLabel}
-            onClick={toggleSelectMode}
+            className="plan-icon-btn"
+            aria-label={t.plansTitle}
+            onClick={() => setModal("plans")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2" />
-              <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
-              <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2" />
-              <line x1="8.6" y1="10.7" x2="15.4" y2="6.3" stroke="currentColor" strokeWidth="2" />
-              <line x1="8.6" y1="13.3" x2="15.4" y2="17.7" stroke="currentColor" strokeWidth="2" />
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 6c-1.8-1.4-4-2-7-2v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M12 6v14" stroke="currentColor" strokeWidth="2" />
             </svg>
+            {todayEntries.length > 0 && <span className="plan-icon-badge">{todayEntries.length}</span>}
           </button>
-        )}
+          {tab === "scripture" && verses && (
+            <button
+              type="button"
+              className={`select-toggle-btn${selectMode ? " active" : ""}`}
+              aria-label={selectMode ? t.selectModeExitLabel : t.selectModeLabel}
+              onClick={toggleSelectMode}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2" />
+                <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+                <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2" />
+                <line x1="8.6" y1="10.7" x2="15.4" y2="6.3" stroke="currentColor" strokeWidth="2" />
+                <line x1="8.6" y1="13.3" x2="15.4" y2="17.7" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="panels">
         <div className={`view list${detailOpen ? " is-hidden" : ""}`}>
           <div className="view-scroll" ref={listScrollRef}>
-          <TodayPlansCard
-            entries={todayEntries}
-            lang={lang}
-            t={t}
-            onGoToChapter={(bId, c) => goToChapter(bId, c)}
-            onMarkDayComplete={markPlanDayComplete}
-            onCatchUp={catchUpPlanHandler}
-          />
           <div className="chapter-head">
             <div>
               <div className="chapter-title">{book.label[lang]}</div>
@@ -1600,6 +1609,7 @@ export default function App() {
             onMarkDayComplete={markPlanDayComplete}
             onGoToChapter={(bId, c) => goToChapter(bId, c)}
             onCatchUp={catchUpPlanHandler}
+            onCancel={cancelPlanHandler}
           />
         )}
 

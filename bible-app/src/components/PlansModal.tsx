@@ -16,6 +16,7 @@ export function PlansModal({
   onMarkDayComplete,
   onGoToChapter,
   onCatchUp,
+  onCancel,
 }: {
   open: boolean;
   plans: PlanProgress[];
@@ -25,6 +26,7 @@ export function PlansModal({
   onMarkDayComplete: (planId: string, dayIndex: number) => void;
   onGoToChapter: (bookId: string, chapter: number) => void;
   onCatchUp: (planId: string) => void;
+  onCancel: (planId: string) => void;
 }) {
   const { lang } = useApp();
   const t = UI[lang];
@@ -97,9 +99,23 @@ export function PlansModal({
         </button>
       </div>
       <div className="modal-body">
-        <button type="button" className="back-tab" onClick={() => setSelectedPlanId(null)}>
-          <ArrowIcon dir="left" /> {t.planBackLabel}
-        </button>
+        <div className="plan-detail-head-row">
+          <button type="button" className="back-tab" onClick={() => setSelectedPlanId(null)}>
+            <ArrowIcon dir="left" /> {t.planBackLabel}
+          </button>
+          {progress && !isCompleted && (
+            <button
+              type="button"
+              className="plan-cancel-link"
+              onClick={() => {
+                onCancel(plan.id);
+                setSelectedPlanId(null);
+              }}
+            >
+              {t.planCancelButton}
+            </button>
+          )}
+        </div>
         <div className="caption-box">{plan.description[lang]}</div>
 
         {progress && (

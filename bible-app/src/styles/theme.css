@@ -360,6 +360,7 @@ button { font-family: inherit; }
    while scrolling. Always shows the current chapter regardless of which
    tab or detail view is open, same as the toolbar below it. */
 .chapter-bar { flex: none; padding: 9px 18px; background: var(--paper); border-bottom: 2px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.chapter-bar-icons { display: flex; align-items: center; gap: 10px; }
 .select-toggle-btn {
   flex: none; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 50%; padding: 0;
   background: var(--paper-panel); color: var(--ink); display: flex; align-items: center; justify-content: center;
@@ -699,36 +700,29 @@ button { font-family: inherit; }
 }
 .plan-catchup-btn:active { transform: scale(0.98); }
 
-/* Sits above the chapter header, on every tab -- see components/
-   TodayPlansCard.tsx for why it has no dismiss state: it disappears on its
-   own once nothing in it is still unread. Styled closer to .caption-box
-   than to .goto-chapter-btn's full-bleed gold, since this can hold several
-   plans' worth of rows and a solid gold block that tall would overpower
-   the actual chapter content below it. */
-.today-plan-card { background: var(--paper-panel); border: 2px solid var(--gold); border-radius: 16px; padding: 14px 15px; margin-bottom: 16px; }
-.today-plan-title { font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-strong); margin-bottom: 10px; }
-.today-plan-row { padding: 10px 0; border-top: 1.5px solid var(--hairline); }
-.today-plan-row:first-of-type { border-top: none; padding-top: 0; }
-.today-plan-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.today-plan-name { font-weight: 800; font-size: 14.5px; color: var(--ink); }
-.today-plan-streak { font-size: 12.5px; font-weight: 800; color: var(--gold-strong); white-space: nowrap; }
-.today-plan-day { font-size: 12px; color: var(--ink-faint); margin: 2px 0 8px; }
-.today-plan-readings { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.today-plan-reading-chip {
-  border: 1.5px solid var(--hairline); background: var(--paper); color: var(--azure); border-radius: 10px;
-  padding: 5px 10px; font-weight: 800; font-size: 12.5px; cursor: pointer;
+.plan-detail-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plan-cancel-link {
+  border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 13.5px;
+  text-decoration: underline; cursor: pointer; padding: 6px 2px; flex: none;
 }
-.today-plan-reading-chip:active { background: var(--azure-soft); }
-.today-plan-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.today-plan-mark-btn {
-  border: 2px solid var(--ink); background: var(--gold); color: #1c1207; border-radius: 10px;
-  padding: 7px 14px; font-weight: 800; font-size: 12.5px; cursor: pointer;
+
+/* Sits in .chapter-bar, next to the share/select-mode icon -- a reader
+   found the full Today card (an earlier version of this entry point)
+   blocked their normal reading when they weren't actively working a plan,
+   so this is just a quiet way in: opens the Plans screen directly, with a
+   badge only when at least one active plan has something unread. */
+.plan-icon-btn {
+  position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--ink); background: var(--paper-panel); color: var(--ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
-.today-plan-mark-btn:active { transform: scale(0.96); }
-.today-plan-catchup-btn {
-  border: 1.5px solid var(--gold); background: none; color: var(--gold-strong); border-radius: 10px;
-  padding: 6px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+.plan-icon-btn:active { transform: scale(0.94); }
+.plan-icon-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; border-radius: 9px;
+  background: #c0392b; color: #fff; font-size: 10px; font-weight: 800; line-height: 1;
+  display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid var(--paper);
 }
+
 .plan-day-chip.active { border-color: var(--gold); border-width: 2px; color: var(--ink); }
 
 .chapter-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
