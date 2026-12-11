@@ -262,7 +262,7 @@ export default function App() {
         container.scrollTo({ top: container.scrollTop + delta, behavior: "smooth" });
       }
     });
-    const timer = setTimeout(() => setPendingVerse(null), 10000);
+    const timer = setTimeout(() => setPendingVerse(null), 12000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verses, pendingVerse]);

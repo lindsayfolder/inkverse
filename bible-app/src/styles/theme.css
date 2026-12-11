@@ -418,7 +418,10 @@ button { font-family: inherit; }
    spoken verse) in both color and motion -- a flat tint the same shade as a
    saved highlight could pass for one, or blend into one already there. The
    outward-fading ring is what actually catches the eye; the soft fill
-   underneath just keeps the row readable while it's still "it". */
+   underneath just keeps the row readable while it's still "it". Dark mode is
+   an intentional exception below: a reader asked for it to match the same
+   grey border as .highlighted there, accepting the two no longer being
+   visually distinct in that theme specifically. */
 /* Solid --azure-soft, not a transparent mix: mixing azure's dark teal at low
    opacity into the warm paper came out a muddy gray, unrecognizable as
    "blue" -- the same solid azure-soft/azure pairing already used for
@@ -429,6 +432,20 @@ button { font-family: inherit; }
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--azure) 75%, transparent); }
   70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--azure) 0%, transparent); }
   100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--azure) 0%, transparent); }
+}
+:root[data-theme="dark"] .verse-row.jump-target {
+  background: transparent;
+  animation: none;
+  border: 1.5px solid var(--speaking-highlight);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-row.jump-target {
+    background: transparent;
+    animation: none;
+    border: 1.5px solid var(--speaking-highlight);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
+  }
 }
 .verse-num {
   flex: none; width: 28px; height: 28px; border-radius: 50%; border: none; padding: 0;
