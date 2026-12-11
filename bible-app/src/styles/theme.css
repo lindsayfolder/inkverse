@@ -530,7 +530,7 @@ button { font-family: inherit; }
 .plan-list-pct.done { color: #2f9e44; }
 .plan-list-streak { white-space: nowrap; }
 .plan-list-cancel {
-  flex: none; border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 15.5px;
+  flex: none; border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 11px;
   text-decoration: underline; cursor: pointer; padding: 2px; opacity: 0.8;
 }
 .point-body { flex: 1; min-width: 0; }
@@ -784,7 +784,7 @@ button { font-family: inherit; }
 
 .plan-detail-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .plan-cancel-link {
-  border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 20px;
+  border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 14px;
   text-decoration: underline; cursor: pointer; padding: 6px 2px; flex: none;
 }
 
