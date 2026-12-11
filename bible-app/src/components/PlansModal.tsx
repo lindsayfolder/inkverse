@@ -230,7 +230,7 @@ export function PlansModal({
             </div>
             <button
               type="button"
-              className="goto-chapter-btn"
+              className="goto-chapter-btn plan-mark-complete-btn"
               disabled={dayAlreadyDone}
               onClick={() => {
                 onMarkDayComplete(plan.id, viewedDayIndex);
