@@ -332,9 +332,12 @@ button { font-family: inherit; }
    left edge rightward -- a reader wanted this line's text flush under the
    primary verse's text above it, same as the verse-num/verse-text split
    in .verse-row, not shifted further right by the label's width. */
-.verse-compare-row { position: relative; padding: 2px 6px 14px 44px; }
+/* 32px, not the old 44px -- this row now lives inside .verse-card's own
+   12px left padding (it didn't before), so it needs 12px less indent to
+   land in the same visual spot under .verse-text. */
+.verse-compare-row { position: relative; padding: 2px 6px 14px 32px; }
 .verse-compare-label {
-  position: absolute; left: 6px; top: 4px; width: 34px; text-align: right;
+  position: absolute; left: 0; top: 4px; width: 28px; text-align: right;
   font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gold-strong);
 }
 /* Same size/line-height/weight as .verse-text itself (and the same
@@ -353,7 +356,9 @@ button { font-family: inherit; }
    size. 1 (its default and the settings slider's minimum) renders exactly
    as before -- the (var(--xref-scale, 1) - 1) padding terms are 0 at that
    value, so the tap target only grows once a reader actually turns it up. */
-.xref-row { display: flex; flex-wrap: wrap; gap: calc(2px * var(--xref-scale, 1)) calc(8px * var(--xref-scale, 1)); align-items: baseline; padding: 1px 6px 8px 44px; }
+/* 32px, not 44px, same reasoning as .verse-compare-row above -- this row
+   now lives inside .verse-card's own 12px left padding. */
+.xref-row { display: flex; flex-wrap: wrap; gap: calc(2px * var(--xref-scale, 1)) calc(8px * var(--xref-scale, 1)); align-items: baseline; padding: 1px 6px 8px 32px; }
 .xref-label { flex: none; font-size: calc(10px * var(--xref-scale, 1)); font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-faint); margin-right: 2px; }
 .xref-tag {
   font-size: calc(11.5px * var(--xref-scale, 1)); font-weight: 500; color: var(--ink-faint); background: none; border: none;
@@ -493,7 +498,21 @@ button { font-family: inherit; }
 }
 .select-toggle-btn { position: relative; }
 .select-toggle-btn.active { background: var(--gold); color: #1c1207; opacity: 1; }
-.chapter-head { padding: 6px 2px 14px; border-bottom: 3px solid var(--ink); margin-bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+/* Contents (ContentsModal) only -- the main reading view's own book-title
+   row was dropped in an earlier header redesign, leaving this as a plain
+   underlined label; wrapped into a card with an icon to match the rest of
+   that page's redesigned look. */
+.chapter-head {
+  display: flex; align-items: center; gap: 12px; border: 2px solid var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, white 14%, var(--paper-panel)), var(--paper-panel));
+  border-radius: 16px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.chapter-head-icon {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--gold) 20%, var(--paper-panel)); color: var(--gold-strong);
+  display: flex; align-items: center; justify-content: center;
+}
+.chapter-head-icon svg { width: 19px; height: 19px; }
 /* font-size: 15px is the max; the same fit effect shrinks this down to as
    little as 10px, only as much as actually needed, for a long book name
    that would otherwise truncate once the icons claim their space. */
@@ -502,7 +521,7 @@ button { font-family: inherit; }
   flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   border-right: 1.5px solid var(--hairline); padding-right: 8px;
 }
-.chapter-title { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", system-ui, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0; margin: 3px 0 5px; color: var(--ink); }
+.chapter-title { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", system-ui, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0; margin: 0; color: var(--ink); flex: 1; min-width: 0; }
 .chapter-sub { font-size: 17.5px; color: var(--ink-soft); line-height: 1.5; }
 .chapter-head-actions { flex: none; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
 .map-btn { flex: none; display: flex; align-items: center; gap: 5px; border: 2.5px solid var(--ink); background: var(--paper-panel); border-radius: 20px; padding: 6px 12px 6px 10px; font-weight: 800; font-size: 16.5px; color: var(--ink); cursor: pointer; }
@@ -532,7 +551,16 @@ button { font-family: inherit; }
 .verse-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 10px; }
 /* Gap trimmed from 10px to 6px -- same reasoning as .view-scroll's
    padding cut: a bit more width back for the actual verse text. */
-.verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 10px; padding: 3px 6px; margin: -3px -6px; transition: background 0.6s ease; }
+/* Each verse (plus its optional compare-row/xref-row siblings) wrapped in
+   its own card -- border + a subtle tint, deliberately no box-shadow,
+   which stress-tested at 176 cards (Psalm 119, the Bible's longest
+   chapter) painted in ~70ms; adding one would multiply that by however
+   much a shadow costs the compositor per element, for a chapter-length
+   list where previously .verse-row had no visual box of its own at all. */
+/* .verse-list's own 11px gap (below) already spaces these apart, so no
+   margin here -- adding one would double up with that gap. */
+.verse-card { border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--paper-panel)), var(--paper-panel)); border-radius: 14px; padding: 10px 12px; }
+.verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 8px; transition: background 0.6s ease; }
 .verse-row.highlighted { background: var(--highlight-overlay); }
 /* --highlight-text/--highlight-redletter-text are plain no-ops in every
    theme now (each is just var(--ink)/var(--red-letter), the verse-text
@@ -658,38 +686,41 @@ button { font-family: inherit; }
 .point-card:active { transform: translateY(1px) scale(0.99); }
 .point-num { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #1c1207; display: flex; align-items: center; justify-content: center; font-family: "Bangers", sans-serif; font-size: 19px; border: 2.5px solid var(--ink); }
 
-/* A reader was losing track of which plan(s) they'd already started among
-   a list of otherwise-identical rows -- these two states are deliberately
-   loud (colored border + wash + a different point-num emoji) so the
-   answer is visible without reading anything. */
-.point-card.plan-active { border-color: var(--gold); border-width: 2.5px; background: color-mix(in srgb, var(--gold) 10%, var(--paper-panel)); }
-.point-card.plan-done { border-color: #2f9e44; border-width: 2.5px; background: color-mix(in srgb, #2f9e44 10%, var(--paper-panel)); }
-.point-card.plan-active .point-num, .point-card.plan-done .point-num { background: var(--paper-panel); }
-.plan-list-progress { margin-top: 6px; }
-.plan-list-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; margin-bottom: 5px; }
-.plan-list-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-strong), var(--gold)); }
-.plan-list-fill.done { background: linear-gradient(90deg, #51cf66, #2f9e44); }
-.plan-list-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-/* 15.5px, not these rows' original 11.5px -- a reader found that too
-   tiny to read comfortably; matches the smallest real body text Settings
-   itself uses (.retention-detail-row), not scaled by font-scale since
-   Settings' own text isn't either. */
-.plan-list-pct { font-size: 15.5px; font-weight: 800; color: var(--gold-strong); }
-.plan-list-pct.done { color: #2f9e44; }
 .plan-list-streak { white-space: nowrap; }
-.plan-list-cancel {
-  flex: none; border: none; background: none; color: var(--red-letter); font-weight: 700; font-size: 11px;
-  text-decoration: underline; cursor: pointer; padding: 2px; opacity: 0.8;
-}
 .point-body { flex: 1; min-width: 0; }
 .point-title { font-weight: 800; font-size: calc(14.5px * var(--font-scale, 1)); color: var(--ink); margin: 0 0 2px; }
-/* Plans list only -- .point-title/.point-card are shared with the
-   Insights "points" list in App.tsx, so this needs its own class rather
-   than touching the shared rule above. A reader wanted these titles less
-   dark than the full --ink every other .point-title uses. */
-.point-title.plan-list-title { color: color-mix(in srgb, var(--ink) 50%, var(--ink-soft) 50%); font-size: calc(11.6px * var(--font-scale, 1)); }
 .point-teaser { font-size: calc(12px * var(--font-scale, 1)); color: var(--ink-soft); line-height: 1.4; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .point-arrow { flex: none; font-family: "Bangers", sans-serif; color: var(--azure); font-size: 18px; }
+
+/* Reading Plans list: grouped into In Progress / Completed / More Plans,
+   each plan wrapped in its own card -- replaces the old single flat list
+   of .point-card rows (still used by the Insights "points" list above,
+   untouched). */
+.plans-body { display: flex; flex-direction: column; gap: 10px; }
+.plans-group { display: flex; flex-direction: column; gap: 10px; }
+.plans-group-head { display: flex; align-items: center; gap: 10px; margin: 6px 2px 0; }
+.plans-group-head span { flex: none; font-weight: 800; font-size: 14.5px; letter-spacing: 0.04em; color: var(--ink-soft); }
+.plans-group-head .plans-group-line { flex: 1; height: 1.5px; background: var(--hairline); }
+
+.plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.plan-card:active { transform: translateY(1px) scale(0.99); }
+.plan-top { display: flex; align-items: center; gap: 12px; }
+.plan-badge { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 19px; background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
+.plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
+.plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
+.plan-title { flex: 1; min-width: 0; font-weight: 800; font-size: calc(15.5px * var(--font-scale, 1)); color: var(--ink); }
+.plan-chevron { flex: none; font-family: "Bangers", sans-serif; color: var(--ink-faint); font-size: 16px; }
+
+.plan-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; margin-top: 12px; }
+.plan-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-strong), var(--gold)); }
+.plan-bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-pct { font-size: calc(13.5px * var(--font-scale, 1)); font-weight: 800; color: var(--gold-strong); }
+.plan-done-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(13.5px * var(--font-scale, 1)); font-weight: 800; color: #2f9e44; }
+/* Small and off to the side on purpose -- the old full-width "Cancel"
+   button sat right where a thumb naturally lands, so a reader who meant
+   to open the plan kept canceling it by mistake instead. */
+.plan-trash { flex: none; width: 21px; height: 21px; border-radius: 7px; border: 1.5px solid var(--hairline); background: var(--paper); color: var(--red-letter); display: flex; align-items: center; justify-content: center; font-size: 9.5px; cursor: pointer; opacity: 0.85; }
+.plan-trash:active { transform: scale(0.92); }
 
 .explain-block { margin-top: 20px; padding-top: 18px; border-top: 3px solid var(--ink); }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -803,16 +834,51 @@ button { font-family: inherit; }
 /* menu / drawer / modals / search / settings — see full component styles */
 .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 20; }
 .scrim.open { opacity: 1; pointer-events: auto; }
-.drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 72%; max-width: 260px; background: var(--paper-panel); border-right: 2.5px solid var(--ink); transform: translateX(-100%); visibility: hidden; transition: transform 0.3s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.3s; z-index: 21; padding: max(calc(env(safe-area-inset-top) + 24px), 26px) 14px 26px; display: flex; flex-direction: column; gap: 3px; }
+.drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 76%; max-width: 280px; background: var(--paper-panel); border-right: 2.5px solid var(--ink); transform: translateX(-100%); visibility: hidden; transition: transform 0.3s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.3s; z-index: 21; padding: max(calc(env(safe-area-inset-top) + 24px), 26px) 14px 26px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
 .drawer.open { transform: translateX(0); visibility: visible; transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
-.drawer-brand { font-family: "Bangers", sans-serif; font-size: 19px; color: var(--ink); padding: 0 10px 16px; border-bottom: 3px solid var(--ink); margin-bottom: 10px; }
-.drawer-item { display: flex; align-items: center; gap: 12px; border: none; background: none; padding: 11px 10px; border-radius: 12px; font-weight: 800; font-size: 19.5px; color: var(--ink-soft); cursor: pointer; text-align: left; }
-.drawer-item.active { background: var(--gold); color: #1c1207; }
+.drawer-brand {
+  display: flex; align-items: center; gap: 10px; font-family: "Bangers", sans-serif; font-size: 20px; color: var(--ink);
+  padding: 0 4px 16px; border-bottom: 2.5px solid var(--ink); margin-bottom: 4px;
+}
+.drawer-brand-icon {
+  flex: none; width: 36px; height: 36px; border-radius: 11px; border: 2px solid var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.drawer-brand-icon svg { width: 18px; height: 18px; }
+.drawer-item {
+  display: flex; align-items: center; gap: 11px; border: 1.5px solid var(--hairline);
+  background: linear-gradient(180deg, color-mix(in srgb, white 12%, var(--paper-panel)), var(--paper-panel));
+  padding: 10px 12px; border-radius: 13px; font-weight: 800; font-size: 15.5px; color: var(--ink-soft); cursor: pointer;
+  text-align: left; box-shadow: 0 1px 3px var(--shadow); transition: transform 0.1s ease;
+}
+.drawer-item:active { transform: scale(0.98); }
+.drawer-item-icon { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; color: var(--gold-strong); }
+.drawer-item span { flex: 1; }
+.drawer-chevron { flex: none; color: var(--ink-faint); }
+.drawer-item.active {
+  border-color: var(--gold-strong); background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong));
+  color: #fff; box-shadow: 0 2px 6px rgba(168, 98, 10, 0.35);
+}
+.drawer-item.active .drawer-item-icon, .drawer-item.active .drawer-chevron { color: #fff; }
 
 .modal-screen { position: absolute; inset: 0; background: var(--paper); transform: translateY(100%); visibility: hidden; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; z-index: 15; display: flex; flex-direction: column; }
 .modal-screen.open { transform: translateY(0); visibility: visible; transition: transform 0.32s cubic-bezier(.2,.8,.2,1); }
-.modal-head { display: flex; align-items: center; justify-content: space-between; padding: max(calc(env(safe-area-inset-top) + 24px), 20px) 16px 12px; border-bottom: 3px solid var(--ink); flex: none; }
-.modal-head h2 { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 20px; font-weight: 400; margin: 0; color: var(--ink); }
+/* flex-start + gap, with margin-left:auto on .modal-close below, instead
+   of justify-content:space-between -- behaves identically for every
+   existing modal-head (just an h2 and the close button, so space-between
+   already put them at opposite edges), but also leaves room for an
+   optional .modal-head-icon as a new first child without that icon
+   getting shoved to the far edge the way space-between would spread a
+   3rd item. */
+.modal-head { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: max(calc(env(safe-area-inset-top) + 24px), 20px) 16px 12px; border-bottom: 3px solid var(--ink); flex: none; }
+.modal-head h2 { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 20px; font-weight: 400; margin: 0; color: var(--ink); flex: 1; min-width: 0; }
+.modal-head-icon {
+  flex: none; width: 42px; height: 42px; border-radius: 13px; border: 2px solid var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+}
+.modal-head-icon svg { width: 20px; height: 20px; }
 /* A reader wanted the Plans screen's title to scale alongside the
    scripture text size slider instead of staying fixed at the display
    font's own size -- same family and calc() as .verse-text, just bold
@@ -822,7 +888,7 @@ button { font-family: inherit; }
 .modal-close {
   width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--ink);
   background: var(--paper-panel); color: var(--ink); font-size: 19px; line-height: 1; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; flex: none;
+  display: flex; align-items: center; justify-content: center; flex: none; margin-left: auto;
   transition: transform 0.1s ease, background 0.1s ease;
 }
 .modal-close:active { background: var(--gold); transform: scale(0.94); }
@@ -834,22 +900,42 @@ button { font-family: inherit; }
 .modal-footer { flex: none; display: flex; justify-content: center; align-items: center; padding: 10px 14px max(env(safe-area-inset-bottom), 10px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
 .intro-nav-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 16px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
 
-.book-strip { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; background: var(--paper); border-bottom: 2px solid var(--hairline); }
-.book-chip { flex: none; border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 10px; padding: 6px 11px; font-weight: 800; font-size: 18px; color: var(--gold-strong); white-space: nowrap; cursor: pointer; transition: transform 0.1s ease, background 0.1s ease; }
-.book-chip.ot { background: var(--ot-panel); }
-.book-chip.nt { background: var(--nt-panel); color: var(--azure); }
+.book-strip { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; background: var(--paper); border-bottom: 1.5px solid var(--hairline); }
+.book-chip {
+  flex: none; position: relative; border: 1.5px solid var(--hairline); border-radius: 9px; padding: 5px 12px;
+  font-weight: 800; font-size: 16px; color: var(--gold-strong); white-space: nowrap; cursor: pointer;
+  box-shadow: 0 1px 2px var(--shadow); transition: transform 0.1s ease, background 0.1s ease;
+}
+.book-chip.ot { background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--ot-panel)), var(--ot-panel)); }
+.book-chip.nt { background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--nt-panel)), var(--nt-panel)); color: var(--azure); }
 .book-chip:active { background: var(--gold); color: #1c1207; transform: scale(0.94); }
+/* The currently-open book stays marked here (gold fill + underline), not
+   just on tap -- a reader asked to always see at a glance which book
+   they're in, separate from -- and not reset by -- browsing other books. */
+.book-chip.current { background: linear-gradient(180deg, color-mix(in srgb, white 20%, var(--gold)), var(--gold-strong)); color: #fff; border-color: var(--gold-strong); box-shadow: 0 2px 5px rgba(168, 98, 10, 0.35); }
+.book-chip.current::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -7px; height: 2.5px; border-radius: 2px; background: var(--gold-strong); }
 
-.book-rows { display: flex; flex-direction: column; gap: 8px; }
-.book-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.book-cell { border: 2.5px solid var(--ink); background: var(--paper-panel); border-radius: 12px; padding: 10px 4px; text-align: center; cursor: pointer; transition: transform 0.1s ease, background 0.1s ease; }
-.book-cell.ot { background: var(--ot-panel); }
-.book-cell.nt { background: var(--nt-panel); }
-.book-cell.nt .glyph { color: var(--azure); }
+.book-rows { display: flex; flex-direction: column; gap: 9px; }
+.book-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.book-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; border: 1.5px solid var(--hairline); border-radius: 14px;
+  padding: 9px 4px 8px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow);
+  transition: transform 0.1s ease, background 0.1s ease;
+}
+.book-cell.ot { background: linear-gradient(180deg, color-mix(in srgb, white 14%, var(--ot-panel)), var(--ot-panel)); }
+.book-cell.nt { background: linear-gradient(180deg, color-mix(in srgb, white 14%, var(--nt-panel)), var(--nt-panel)); }
+.book-cell.nt .glyph, .book-cell.nt .book-cell-icon { color: var(--azure); }
 .book-cell:active { background: var(--gold); transform: translateY(1px) scale(0.96); }
-.book-cell:active .glyph, .book-cell:active .code { color: #1c1207; }
-.book-cell .glyph { font-size: 17px; display: block; color: var(--gold-strong); }
-.book-cell .code { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 14.5px; font-weight: 700; color: var(--ink-faint); text-transform: uppercase; display: block; margin-top: 2px; }
+.book-cell:active .glyph, .book-cell:active .code, .book-cell:active .book-cell-icon { color: #1c1207; }
+.book-cell.current {
+  border-color: var(--gold); background: linear-gradient(180deg, color-mix(in srgb, white 25%, var(--gold)), var(--gold));
+  box-shadow: 0 2px 6px rgba(168, 98, 10, 0.3);
+}
+.book-cell.current .glyph, .book-cell.current .book-cell-icon { color: #fff; }
+.book-cell.current .code { color: rgba(255, 255, 255, 0.75); }
+.book-cell-icon { width: 17px; height: 17px; color: var(--gold-strong); opacity: 0.75; }
+.book-cell .glyph { font-size: 14.5px; display: block; color: var(--gold-strong); }
+.book-cell .code { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink-faint); text-transform: uppercase; display: block; font-style: italic; }
 /* Chinese book names (the "glyph" line) have no Bangers glyphs, so the
    English/WEB font swap above has no visible effect on them -- only the
    below "GEN"/"EXO" code line would visibly change font. Kept unswapped
@@ -952,11 +1038,20 @@ button { font-family: inherit; }
 
 .plan-day-chip.active { border-color: var(--gold); border-width: 2px; color: var(--ink); }
 
-.chapter-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
-.chapter-cell { border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 9px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 17.5px; color: var(--gold-strong); cursor: pointer; transition: transform 0.1s ease, background 0.1s ease; }
+.chapter-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.chapter-cell {
+  border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--paper-panel)), var(--paper-panel));
+  border-radius: 16px; padding: 10px 0; text-align: center; font-weight: 800; font-size: 16px; color: var(--gold-strong);
+  box-shadow: 0 1px 3px var(--shadow); cursor: pointer; transition: transform 0.1s ease, background 0.1s ease;
+}
 .chapter-cell:active { background: var(--gold); color: #1c1207; transform: scale(0.92); }
-.verse-cell { background: var(--azure-soft); border-color: var(--azure); color: var(--azure); }
+/* The chapter/verse you're actually on, shown solid-filled rather than
+   with the same soft gradient every other cell gets -- a reader wanted
+   to see at a glance which one that is while browsing the rest. */
+.chapter-cell.current { background: var(--gold-strong); border-color: var(--gold-strong); color: #fff; }
+.verse-cell { background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--azure-soft)), var(--azure-soft)); border-color: var(--azure); color: var(--azure); }
 .verse-cell:active { background: var(--azure); color: #fff; }
+.verse-cell.current { background: var(--azure); border-color: var(--azure); color: #fff; }
 
 .scope-row { display: flex; gap: 6px; margin-bottom: 10px; }
 .scope-btn { flex: 1; border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 10px; padding: 6px 4px; font-weight: 800; font-size: 16.5px; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
@@ -1009,15 +1104,27 @@ button { font-family: inherit; }
 .result-snippet[data-mark="blue"] { background: var(--mark-blue); }
 .result-snippet[data-mark="pink"] { background: var(--mark-pink); }
 
-.bookmark-row { display: flex; align-items: center; gap: 8px; }
-/* Column layout (not the default block stacking) so there's a guaranteed
-   gap between the reference label and the highlight box below it -- at a
-   large font-scale the box's own scaled padding/negative-margin would
-   otherwise reach up far enough to overlap the label above it. */
-.bookmark-row .result-item { flex: 1; display: flex; flex-direction: column; gap: calc(8px * var(--font-scale, 1)); }
+/* Each saved verse (Bookmarks, Highlights & Notes) is its own wrapped
+   card -- a header row (color dot or book icon, reference, delete button)
+   above the existing colored snippet box -- instead of the snippet
+   sitting bare in a hairline-bordered .result-item next to a floating
+   delete button. */
+.bookmark-row {
+  display: flex; flex-direction: column; gap: calc(9px * var(--font-scale, 1)); width: 100%; text-align: left; cursor: pointer;
+  font: inherit; color: inherit; border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 16px;
+  padding: 12px 14px 14px; margin-bottom: 12px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.bookmark-row:active { transform: translateY(1px) scale(0.99); }
+/* Bookmarks only -- they have no color of their own the way a
+   highlight/note does, so a gold left accent + book icon stands in for
+   the color dot, same role (a quiet "this one's saved" marker). */
+.bookmark-row.accent { border-left-width: 5px; border-left-color: var(--gold); }
+.bookmark-row-head { display: flex; align-items: center; gap: 8px; }
+.bookmark-row-head .result-ref { flex: 1; min-width: 0; }
+.bookmark-book-icon { flex: none; width: 16px; height: 16px; color: var(--gold-strong); }
 .bookmark-remove-btn {
-  flex: none; width: 36px; height: 36px; margin-bottom: 8px; border-radius: 50%; border: 1.5px solid var(--hairline);
-  background: var(--paper-panel); color: var(--ink-faint); font-size: 14px; cursor: pointer;
+  flex: none; width: 27px; height: 27px; border-radius: 50%; border: 1.5px solid var(--hairline);
+  background: var(--paper); color: var(--ink-faint); font-size: 11px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; transition: transform 0.1s ease;
 }
 .bookmark-remove-btn:active { transform: scale(0.9); background: var(--gold); color: #1c1207; }

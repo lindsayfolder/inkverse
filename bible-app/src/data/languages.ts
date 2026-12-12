@@ -75,6 +75,9 @@ export interface UiStrings {
   xrefRefRangeTpl: string;
   backToTpl: string;
   plansTitle: string;
+  plansInProgressGroupLabel: string;
+  plansCompletedGroupLabel: string;
+  plansMoreGroupLabel: string;
   planBackLabel: string;
   planStartButton: string;
   planResumeButton: string;
@@ -258,6 +261,9 @@ export const UI: Record<LangKey, UiStrings> = {
     xrefRefRangeTpl: "{book} {c}:{v}-{e}",
     backToTpl: "Back to {ref}",
     plansTitle: "Reading Plans",
+    plansInProgressGroupLabel: "In Progress",
+    plansCompletedGroupLabel: "Completed",
+    plansMoreGroupLabel: "More Plans",
     planBackLabel: "Plans",
     planStartButton: "Start Plan",
     planResumeButton: "Resume",
@@ -439,6 +445,9 @@ export const UI: Record<LangKey, UiStrings> = {
     xrefRefRangeTpl: "{book} {c}:{v}-{e}",
     backToTpl: "Back to {ref}",
     plansTitle: "Reading Plans",
+    plansInProgressGroupLabel: "In Progress",
+    plansCompletedGroupLabel: "Completed",
+    plansMoreGroupLabel: "More Plans",
     planBackLabel: "Plans",
     planStartButton: "Start Plan",
     planResumeButton: "Resume",
@@ -620,6 +629,9 @@ export const UI: Record<LangKey, UiStrings> = {
     xrefRefRangeTpl: "{book} {c}:{v}-{e}",
     backToTpl: "返回{ref}",
     plansTitle: "讀經計畫",
+    plansInProgressGroupLabel: "進行中",
+    plansCompletedGroupLabel: "已完成",
+    plansMoreGroupLabel: "更多計畫",
     planBackLabel: "讀經計畫",
     planStartButton: "開始計畫",
     planResumeButton: "繼續",
@@ -801,6 +813,9 @@ export const UI: Record<LangKey, UiStrings> = {
     xrefRefRangeTpl: "{book} {c}:{v}-{e}",
     backToTpl: "返回{ref}",
     plansTitle: "读经计划",
+    plansInProgressGroupLabel: "进行中",
+    plansCompletedGroupLabel: "已完成",
+    plansMoreGroupLabel: "更多计划",
     planBackLabel: "读经计划",
     planStartButton: "开始计划",
     planResumeButton: "继续",

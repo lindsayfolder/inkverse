@@ -49,6 +49,19 @@ export function PlansModal({
   }, [selectedPlanId, progress?.startedAt]);
 
   if (!plan) {
+    const rows = READING_PLANS.map((p) => {
+      const prog = getProgress(plans, p.id);
+      const total = p.days.length;
+      const done = prog?.completedDays.length ?? 0;
+      const isDone = !!prog?.completedAt;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const streak = computeStreak(prog);
+      return { p, prog, total, done, isDone, pct, streak };
+    });
+    const inProgressRows = rows.filter((r) => r.prog && !r.isDone);
+    const completedRows = rows.filter((r) => r.isDone);
+    const moreRows = rows.filter((r) => !r.prog);
+
     return (
       <div className={`modal-screen${open ? " open" : ""}`}>
         <div className="modal-head">
@@ -57,65 +70,112 @@ export function PlansModal({
             &#10005;
           </button>
         </div>
-        <div className="modal-body">
-          {READING_PLANS.map((p) => {
-            const prog = getProgress(plans, p.id);
-            const total = p.days.length;
-            const done = prog?.completedDays.length ?? 0;
-            const isDone = !!prog?.completedAt;
-            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-            const streak = computeStreak(prog);
-            const icon = isDone ? "🏆" : prog ? "🔥" : "📖";
-            return (
-              <div
-                key={p.id}
-                role="button"
-                tabIndex={0}
-                className={`point-card${isDone ? " plan-done" : prog ? " plan-active" : ""}`}
-                onClick={() => setSelectedPlanId(p.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setSelectedPlanId(p.id);
-                }}
-              >
-                <div className="point-num">{icon}</div>
-                <div className="point-body">
-                  <p className="point-title plan-list-title">{p.title[lang]}</p>
-                  {prog && (
-                    <div className="plan-list-progress">
-                      <div className="plan-list-bar">
-                        <div className={`plan-list-fill${isDone ? " done" : ""}`} style={{ width: `${pct}%` }} />
-                      </div>
-                      <div className="plan-list-bottom-row">
-                        {isDone ? (
-                          <span className="plan-list-pct done">🎉 {t.planCompletedLabel}</span>
-                        ) : (
-                          <span className="plan-list-pct">
-                            {fmt(t.planProgressTpl, { done, total })} · {pct}%
-                            {streak > 0 && <span className="plan-list-streak"> 🔥 {streak}</span>}
-                          </span>
-                        )}
-                        {!isDone && (
-                          <button
-                            type="button"
-                            className="plan-list-cancel"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onCancel(p.id);
-                            }}
-                          >
-                            {t.planCancelShortButton}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
+        <div className="modal-body plans-body">
+          {inProgressRows.length > 0 && (
+            <div className="plans-group">
+              <div className="plans-group-head"><span>{t.plansInProgressGroupLabel}</span><div className="plans-group-line" /></div>
+              {inProgressRows.map(({ p, done, total, pct, streak }) => (
+                <div
+                  key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  className="plan-card"
+                  onClick={() => setSelectedPlanId(p.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") setSelectedPlanId(p.id);
+                  }}
+                >
+                  <div className="plan-top">
+                    <div className="plan-badge">🔥</div>
+                    <div className="plan-title">{p.title[lang]}</div>
+                    <div className="plan-chevron"><ArrowIcon dir="right" /></div>
+                  </div>
+                  <div className="plan-bar">
+                    <div className="plan-fill" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="plan-bottom">
+                    <span className="plan-pct">
+                      {fmt(t.planProgressTpl, { done, total })} · {pct}%
+                      {streak > 0 && <span className="plan-list-streak"> 🔥 {streak}</span>}
+                    </span>
+                    <button
+                      type="button"
+                      className="plan-trash"
+                      aria-label={t.planCancelShortButton}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onCancel(p.id);
+                      }}
+                    >
+                      🗑
+                    </button>
+                  </div>
                 </div>
-                <div className="point-arrow">
-                  <ArrowIcon dir="right" />
+              ))}
+            </div>
+          )}
+
+          {completedRows.length > 0 && (
+            <div className="plans-group">
+              <div className="plans-group-head"><span>{t.plansCompletedGroupLabel}</span><div className="plans-group-line" /></div>
+              {completedRows.map(({ p }) => (
+                <div
+                  key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  className="plan-card"
+                  onClick={() => setSelectedPlanId(p.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") setSelectedPlanId(p.id);
+                  }}
+                >
+                  <div className="plan-top">
+                    <div className="plan-badge done">🏆</div>
+                    <div className="plan-title">{p.title[lang]}</div>
+                    <div className="plan-chevron"><ArrowIcon dir="right" /></div>
+                  </div>
+                  <div className="plan-done-row">
+                    <span>🎉 {t.planCompletedLabel}</span>
+                    <button
+                      type="button"
+                      className="plan-trash"
+                      aria-label={t.planCancelShortButton}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onCancel(p.id);
+                      }}
+                    >
+                      🗑
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          )}
+
+          {moreRows.length > 0 && (
+            <div className="plans-group">
+              <div className="plans-group-head"><span>{t.plansMoreGroupLabel}</span><div className="plans-group-line" /></div>
+              {moreRows.map(({ p }) => (
+                <div
+                  key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  className="plan-card plan-card--more"
+                  onClick={() => setSelectedPlanId(p.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") setSelectedPlanId(p.id);
+                  }}
+                >
+                  <div className="plan-top">
+                    <div className="plan-badge book">📖</div>
+                    <div className="plan-title">{p.title[lang]}</div>
+                    <div className="plan-chevron"><ArrowIcon dir="right" /></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );

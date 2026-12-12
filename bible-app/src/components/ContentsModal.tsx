@@ -14,14 +14,29 @@ function chunk(items: BookMeta[], size: number): BookMeta[][] {
 }
 const ROWS = chunk(BOOKS, COLUMNS);
 
+function BookCellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 6c-1.6-1.3-4-1.8-6-1.3v12.6c2-.5 4.4 0 6 1.3 1.6-1.3 4-1.8 6-1.3V4.7c-2-.5-4.4 0-6 1.3z" />
+      <path d="M12 6v12.6" />
+    </svg>
+  );
+}
+
 export function ContentsModal({
   open,
   onClose,
   onSelectChapter,
+  currentBookId,
+  currentChapter,
+  currentVerse,
 }: {
   open: boolean;
   onClose: () => void;
   onSelectChapter: (bookId: string, chapter: number, verse?: number) => void;
+  currentBookId: string;
+  currentChapter: number;
+  currentVerse: number | null;
 }) {
   const { lang } = useApp();
   const t = UI[lang];
@@ -61,6 +76,7 @@ export function ContentsModal({
   return (
     <div className={`modal-screen${open ? " open" : ""}`}>
       <div className="modal-head plain-title">
+        <span className="modal-head-icon"><BookCellIcon /></span>
         <h2>{t.contentsTitle}</h2>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           &#10005;
@@ -74,7 +90,7 @@ export function ContentsModal({
               <button
                 key={b.id}
                 type="button"
-                className={`book-chip ${b.testament === "OT" ? "ot" : "nt"}`}
+                className={`book-chip ${b.testament === "OT" ? "ot" : "nt"}${b.id === currentBookId ? " current" : ""}`}
                 onClick={() => openBook(b.id)}
               >
                 {bookAbbr(b, lang)}
@@ -93,9 +109,10 @@ export function ContentsModal({
                       type="button"
                       className={`book-cell ${b.testament === "OT" ? "ot" : "nt"}${
                         lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""
-                      }`}
+                      }${b.id === currentBookId ? " current" : ""}`}
                       onClick={() => openBook(b.id)}
                     >
+                      <span className="book-cell-icon"><BookCellIcon /></span>
                       <span className="glyph">{bookAbbr(b, lang)}</span>
                       <span className="code">{b.id.slice(0, 3).toUpperCase()}</span>
                     </button>
@@ -111,11 +128,17 @@ export function ContentsModal({
             <ArrowIcon dir="left" /> {t.contentsTitle}
           </button>
           <div className="chapter-head">
+            <span className="chapter-head-icon"><BookCellIcon /></span>
             <div className="chapter-title">{selectedBook.label[lang]}</div>
           </div>
           <div className="chapter-grid">
             {chapters.map((c) => (
-              <button key={c} type="button" className="chapter-cell" onClick={() => openChapter(c)}>
+              <button
+                key={c}
+                type="button"
+                className={`chapter-cell${selectedBookId === currentBookId && c === currentChapter ? " current" : ""}`}
+                onClick={() => openChapter(c)}
+              >
                 {c}
               </button>
             ))}
@@ -127,6 +150,7 @@ export function ContentsModal({
             <ArrowIcon dir="left" /> {selectedBook.label[lang]}
           </button>
           <div className="chapter-head">
+            <span className="chapter-head-icon"><BookCellIcon /></span>
             <div className="chapter-title">{fmt(t.chapterEyebrow, { book: selectedBook.label[lang], c: selectedChapter })}</div>
           </div>
           <button type="button" className="goto-chapter-btn" onClick={() => pick()}>
@@ -137,7 +161,14 @@ export function ContentsModal({
           ) : (
             <div className="chapter-grid">
               {verseNums.map((v) => (
-                <button key={v} type="button" className="chapter-cell verse-cell" onClick={() => pick(v)}>
+                <button
+                  key={v}
+                  type="button"
+                  className={`chapter-cell verse-cell${
+                    selectedBookId === currentBookId && selectedChapter === currentChapter && v === currentVerse ? " current" : ""
+                  }`}
+                  onClick={() => pick(v)}
+                >
                   {v}
                 </button>
               ))}

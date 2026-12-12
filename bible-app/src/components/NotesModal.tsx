@@ -58,6 +58,12 @@ export function NotesModal({
   return (
     <div className={`modal-screen${open ? " open" : ""}`}>
       <div className="modal-head">
+        <span className="modal-head-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+          </svg>
+        </span>
         <h2>{t.notesTitle}</h2>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           &#10005;
@@ -71,25 +77,41 @@ export function NotesModal({
             const book = BOOKS.find((bk) => bk.id === n.bookId);
             const key = noteKey(n);
             return (
-              <div className="bookmark-row" key={key}>
-                <button
-                  type="button"
-                  className="result-item"
-                  onClick={() => {
+              <div
+                key={key}
+                role="button"
+                tabIndex={0}
+                className="bookmark-row"
+                onClick={() => {
+                  onSelect(n.bookId, n.chapter, n.verse);
+                  onClose();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
                     onSelect(n.bookId, n.chapter, n.verse);
                     onClose();
-                  }}
-                >
+                  }
+                }}
+              >
+                <div className="bookmark-row-head">
                   <span className="result-ref">
                     {n.color && <span className={`note-dot ${n.color}`} aria-hidden="true" />}
                     {book ? bookAbbr(book, lang) : n.bookId} {n.chapter}:{n.verse}
                   </span>
-                  <div className="result-snippet" data-mark={n.color}>{snippets[key] ?? "…"}</div>
-                  {n.text && <div className="note-list-text">{n.text}</div>}
-                </button>
-                <button type="button" className="bookmark-remove-btn" aria-label={t.noteDeleteLabel} onClick={() => onRemove(n)}>
-                  &#10005;
-                </button>
+                  <button
+                    type="button"
+                    className="bookmark-remove-btn"
+                    aria-label={t.noteDeleteLabel}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemove(n);
+                    }}
+                  >
+                    &#10005;
+                  </button>
+                </div>
+                <div className="result-snippet" data-mark={n.color}>{snippets[key] ?? "…"}</div>
+                {n.text && <div className="note-list-text">{n.text}</div>}
               </div>
             );
           })

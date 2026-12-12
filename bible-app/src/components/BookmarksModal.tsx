@@ -60,6 +60,11 @@ export function BookmarksModal({
   return (
     <div className={`modal-screen${open ? " open" : ""}`}>
       <div className="modal-head">
+        <span className="modal-head-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3h12v18l-6-4-6 4z" />
+          </svg>
+        </span>
         <h2>{t.bookmarksTitle}</h2>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           &#10005;
@@ -73,28 +78,43 @@ export function BookmarksModal({
             const book = BOOKS.find((bk) => bk.id === b.bookId);
             const key = bookmarkKey(b);
             return (
-              <div className="bookmark-row" key={key}>
-                <button
-                  type="button"
-                  className="result-item"
-                  onClick={() => {
+              <div
+                key={key}
+                role="button"
+                tabIndex={0}
+                className="bookmark-row accent"
+                onClick={() => {
+                  onSelect(b.bookId, b.chapter, b.verse);
+                  onClose();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
                     onSelect(b.bookId, b.chapter, b.verse);
                     onClose();
-                  }}
-                >
+                  }
+                }}
+              >
+                <div className="bookmark-row-head">
+                  <svg className="bookmark-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 6c-1.6-1.3-4-1.8-6-1.3v12.6c2-.5 4.4 0 6 1.3 1.6-1.3 4-1.8 6-1.3V4.7c-2-.5-4.4 0-6 1.3z" />
+                    <path d="M12 6v12.6" />
+                  </svg>
                   <span className="result-ref">
                     {book ? bookAbbr(book, lang) : b.bookId} {b.chapter}:{b.verse}
                   </span>
-                  <div className="result-snippet bookmark-highlight">{snippets[key] ?? "…"}</div>
-                </button>
-                <button
-                  type="button"
-                  className="bookmark-remove-btn"
-                  aria-label={t.unbookmarkLabel}
-                  onClick={() => onRemove(b)}
-                >
-                  &#10005;
-                </button>
+                  <button
+                    type="button"
+                    className="bookmark-remove-btn"
+                    aria-label={t.unbookmarkLabel}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemove(b);
+                    }}
+                  >
+                    &#10005;
+                  </button>
+                </div>
+                <div className="result-snippet bookmark-highlight">{snippets[key] ?? "…"}</div>
               </div>
             );
           })

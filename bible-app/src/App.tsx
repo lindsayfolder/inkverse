@@ -205,6 +205,7 @@ export default function App() {
   const book = BOOKS.find((b) => b.id === bookId)!;
   const listScrollRef = useRef<HTMLDivElement>(null);
   const [pendingVerse, setPendingVerse] = useState<number | null>(null);
+  const [currentVerse, setCurrentVerse] = useState<number | null>(null);
   const restoredRef = useRef(false);
   const readingServiceActiveRef = useRef(false);
 
@@ -268,6 +269,33 @@ export default function App() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verses, pendingVerse]);
+
+  // Which verse is nearest the top of the scripture view, purely to show
+  // a "you are here" highlight in Contents' verse grid -- computed once
+  // when Contents actually opens, not tracked continuously on every
+  // scroll event, which would re-render the whole app while scrolling
+  // just to feed a highlight in a modal that's closed most of the time.
+  useEffect(() => {
+    if (modal !== "contents") return;
+    const container = listScrollRef.current;
+    if (!container) {
+      setCurrentVerse(null);
+      return;
+    }
+    const rows = Array.from(container.querySelectorAll<HTMLElement>("[data-verse]"));
+    const containerTop = container.getBoundingClientRect().top;
+    let best: HTMLElement | null = null;
+    let bestDist = Infinity;
+    for (const row of rows) {
+      const dist = Math.abs(row.getBoundingClientRect().top - containerTop - 40);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = row;
+      }
+    }
+    const n = best ? Number(best.dataset.verse) : NaN;
+    setCurrentVerse(Number.isFinite(n) ? n : null);
+  }, [modal]);
 
   // Chapter player: gently scrolls to keep whichever verse is currently
   // being read in view as playback moves through the chapter, rolling
@@ -1299,7 +1327,7 @@ export default function App() {
                     const compareText = compareLang ? compareVerses?.find((cv) => cv.n === v.n)?.t : undefined;
                     const strongsTags = chapterStrongsTags[String(v.n)];
                     return (
-                    <div key={v.n}>
+                    <div key={v.n} className="verse-card">
                     <div
                       className={`verse-row${v.n === pendingVerse ? " jump-target" : ""}${v.n === spokenVerseNum ? " highlighted" : ""}`}
                       data-verse={v.n}
@@ -1628,6 +1656,9 @@ export default function App() {
             open={modal === "contents"}
             onClose={() => setModal(null)}
             onSelectChapter={(bId, c, verse) => goToChapter(bId, c, verse)}
+            currentBookId={bookId}
+            currentChapter={chapter}
+            currentVerse={currentVerse}
           />
         )}
 
