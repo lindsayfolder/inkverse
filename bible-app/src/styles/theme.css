@@ -42,20 +42,20 @@
 }
 @font-face {
   font-family: "Playfair Display";
-  src: url("../fonts/playfair-display-500.woff2") format("woff2");
-  font-weight: 500;
+  src: url("../fonts/playfair-display-450.woff2") format("woff2");
+  font-weight: 450;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  /* Darkened twice now: #e8dcc3/#f2e7d3/#d0c2a1 -> #d8cdb5/#e1d7c4/#c1b496
-     (~7%) -> this, another ~7% on top (#c9bfa8/#d1c8b6/#b3a78c) -- a
-     reader found the light theme too bright/washed-out; these three are
-     the base background tokens used all over the app, not just one
-     screen. */
-  --paper: #c9bfa8;
-  --paper-panel: #d1c8b6;
+  /* Darkened a third time now: #e8dcc3/#f2e7d3/#d0c2a1 ->
+     #d8cdb5/#e1d7c4/#c1b496 -> #c9bfa8/#d1c8b6/#b3a78c -> this
+     (#bbb29c/#c2baa9/#a69b82), each pass another ~7% -- a reader found
+     the light theme too bright/washed-out; these three are the base
+     background tokens used all over the app, not just one screen. */
+  --paper: #bbb29c;
+  --paper-panel: #c2baa9;
   --ink: #1c1a17;
   --ink-soft: #55503f;
   --ink-faint: #8a8367;
@@ -65,7 +65,7 @@
   --azure-soft: #dce8ec;
   --hairline: rgba(28, 26, 23, 0.14);
   --shadow: rgba(28, 26, 23, 0.22);
-  --page-bg: #b3a78c;
+  --page-bg: #a69b82;
   --ot-panel: #eedfc1;
   --nt-panel: #dae2e7;
   --mark-yellow: #f3e08f;
@@ -858,7 +858,7 @@ button { font-family: inherit; }
 .devotional-flourish svg { width: 20px; height: 20px; color: var(--gold-strong); flex: none; transform: rotate(50deg); }
 .devotional-para {
   font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
-  font-weight: 500; font-size: calc(13.2px * var(--font-scale, 1)); line-height: 1.8; color: var(--ink); margin: 0 0 16px;
+  font-weight: 450; font-size: calc(13.2px * var(--font-scale, 1)); line-height: 1.8; color: var(--ink); margin: 0 0 16px;
 }
 .devotional-para:last-child { margin-bottom: 0; }
 
