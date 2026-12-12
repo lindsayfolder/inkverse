@@ -712,7 +712,7 @@ button { font-family: inherit; }
 
 .plan-list-streak { white-space: nowrap; }
 .point-body { flex: 1; min-width: 0; }
-.point-title { font-weight: 800; font-size: calc(14.5px * var(--font-scale, 1)); color: var(--ink); margin: 0 0 2px; }
+.point-title { font-weight: 500; font-size: calc(14.5px * var(--font-scale, 1)); color: var(--ink); margin: 0 0 2px; }
 .point-teaser { font-size: calc(12px * var(--font-scale, 1)); color: var(--ink-soft); line-height: 1.4; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .point-arrow {
   flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--azure-soft); color: var(--azure);
