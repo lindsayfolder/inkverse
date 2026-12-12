@@ -24,8 +24,11 @@
 }
 
 :root {
-  --paper: #e8dcc3;
-  --paper-panel: #f2e7d3;
+  /* ~7% darker than the original #e8dcc3/#f2e7d3/#d0c2a1 -- a reader found
+     the light theme too bright/washed-out; these three are the base
+     background tokens used all over the app, not just one screen. */
+  --paper: #d8cdb5;
+  --paper-panel: #e1d7c4;
   --ink: #1c1a17;
   --ink-soft: #55503f;
   --ink-faint: #8a8367;
@@ -35,7 +38,7 @@
   --azure-soft: #dce8ec;
   --hairline: rgba(28, 26, 23, 0.14);
   --shadow: rgba(28, 26, 23, 0.22);
-  --page-bg: #d0c2a1;
+  --page-bg: #c1b496;
   --ot-panel: #eedfc1;
   --nt-panel: #dae2e7;
   --mark-yellow: #f3e08f;
@@ -749,7 +752,7 @@ button { font-family: inherit; }
 
 .explain-block { margin-top: 20px; padding-top: 18px; border-top: 1.5px solid var(--hairline); }
 .explain-head { display: flex; align-items: center; gap: 7px; margin: 4px 2px 10px; color: var(--azure); }
-.explain-head span { font-weight: 800; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
+.explain-head span { font-weight: 800; font-size: 12.9px; letter-spacing: 0.08em; text-transform: uppercase; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .theme-tag { font-size: 13.5px; font-weight: 800; color: var(--azure); background: var(--azure-soft); border-radius: 20px; padding: 4px 11px; }
 .verse-tag { font-size: 13.5px; font-weight: 800; color: var(--gold-strong); background: var(--paper-panel); border: 2px solid var(--ink); border-radius: 20px; padding: 3px 10px; font-variant-numeric: tabular-nums; cursor: pointer; }
