@@ -90,7 +90,9 @@ export function ContentsModal({
               <button
                 key={b.id}
                 type="button"
-                className={`book-chip ${b.testament === "OT" ? "ot" : "nt"}${b.id === currentBookId ? " current" : ""}`}
+                className={`book-chip ${b.testament === "OT" ? "ot" : "nt"}${
+                  lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""
+                }${b.id === currentBookId ? " current" : ""}`}
                 onClick={() => openBook(b.id)}
               >
                 {bookAbbr(b, lang)}

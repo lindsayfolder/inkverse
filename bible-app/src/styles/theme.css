@@ -861,6 +861,11 @@ button { font-family: inherit; }
   color: #fff; box-shadow: 0 2px 6px rgba(168, 98, 10, 0.35);
 }
 .drawer-item.active .drawer-item-icon, .drawer-item.active .drawer-chevron { color: #fff; }
+/* Chinese nav labels read smaller than the Latin ones at an equal pixel
+   size, same reasoning as .book-chip.zh above. 20% up from the 15.5px
+   base -- the "Inkverse" wordmark stays English-only, so this only
+   touches the nav items, not .drawer-brand. */
+.drawer.zh .drawer-item { font-size: 18.6px; }
 
 .modal-screen { position: absolute; inset: 0; background: var(--paper); transform: translateY(100%); visibility: hidden; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; z-index: 15; display: flex; flex-direction: column; }
 .modal-screen.open { transform: translateY(0); visibility: visible; transition: transform 0.32s cubic-bezier(.2,.8,.2,1); }
@@ -914,6 +919,10 @@ button { font-family: inherit; }
    they're in, separate from -- and not reset by -- browsing other books. */
 .book-chip.current { background: linear-gradient(180deg, color-mix(in srgb, white 20%, var(--gold)), var(--gold-strong)); color: #fff; border-color: var(--gold-strong); box-shadow: 0 2px 5px rgba(168, 98, 10, 0.35); }
 .book-chip.current::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -7px; height: 2.5px; border-radius: 2px; background: var(--gold-strong); }
+/* Chinese book abbreviations (一字/两字 names like 创/出/利) read smaller
+   than the Latin ones at an equal pixel size -- same reasoning as
+   .settings-body.zh .settings-label. 20% up from the 16px base. */
+.book-chip.zh { font-size: 19.2px; }
 
 .book-rows { display: flex; flex-direction: column; gap: 9px; }
 .book-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
@@ -940,7 +949,7 @@ button { font-family: inherit; }
    English/WEB font swap above has no visible effect on them -- only the
    below "GEN"/"EXO" code line would visibly change font. Kept unswapped
    for zh-hant/zh-hans, matching the original pre-swap look. */
-.book-cell.zh .glyph { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; }
+.book-cell.zh .glyph { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 17.4px; }
 .book-cell.zh .code { font-family: inherit; }
 .contents-hint { font-size: 16.5px; color: var(--ink-faint); line-height: 1.5; margin-bottom: 12px; }
 
