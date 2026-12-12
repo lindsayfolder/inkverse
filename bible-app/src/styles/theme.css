@@ -40,6 +40,13 @@
   font-style: italic;
   font-display: swap;
 }
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../fonts/playfair-display-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* ~7% darker than the original #e8dcc3/#f2e7d3/#d0c2a1 -- a reader found
@@ -849,7 +856,7 @@ button { font-family: inherit; }
 .devotional-flourish svg { width: 20px; height: 20px; color: var(--gold-strong); flex: none; transform: rotate(50deg); }
 .devotional-para {
   font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
-  font-size: calc(15.5px * var(--font-scale, 1)); line-height: 1.8; color: var(--ink); margin: 0 0 16px;
+  font-weight: 400; font-size: calc(15.5px * var(--font-scale, 1)); line-height: 1.8; color: var(--ink); margin: 0 0 16px;
 }
 .devotional-para:last-child { margin-bottom: 0; }
 
