@@ -126,6 +126,9 @@ export interface UiStrings {
   themeLight: string;
   themeDark: string;
   themeAuto: string;
+  settingsDisplayGroupLabel: string;
+  settingsReadingGroupLabel: string;
+  settingsAppInfoGroupLabel: string;
   aboutLabel: string;
   versionLabel: string;
   creditsButtonLabel: string;
@@ -306,6 +309,9 @@ export const UI: Record<LangKey, UiStrings> = {
     themeLight: "Light",
     themeDark: "Dark",
     themeAuto: "Auto",
+    settingsDisplayGroupLabel: "Display",
+    settingsReadingGroupLabel: "Reading",
+    settingsAppInfoGroupLabel: "App Info",
     aboutLabel: "About",
     versionLabel: "Version",
     creditsButtonLabel: "Credits",
@@ -484,6 +490,9 @@ export const UI: Record<LangKey, UiStrings> = {
     themeLight: "Light",
     themeDark: "Dark",
     themeAuto: "Auto",
+    settingsDisplayGroupLabel: "Display",
+    settingsReadingGroupLabel: "Reading",
+    settingsAppInfoGroupLabel: "App Info",
     aboutLabel: "About",
     versionLabel: "Version",
     creditsButtonLabel: "Credits",
@@ -662,6 +671,9 @@ export const UI: Record<LangKey, UiStrings> = {
     themeLight: "淺色",
     themeDark: "深色",
     themeAuto: "自動",
+    settingsDisplayGroupLabel: "顯示",
+    settingsReadingGroupLabel: "閱讀",
+    settingsAppInfoGroupLabel: "關於程式",
     aboutLabel: "關於",
     versionLabel: "版本",
     creditsButtonLabel: "版本來源",
@@ -840,6 +852,9 @@ export const UI: Record<LangKey, UiStrings> = {
     themeLight: "浅色",
     themeDark: "深色",
     themeAuto: "自动",
+    settingsDisplayGroupLabel: "显示",
+    settingsReadingGroupLabel: "阅读",
+    settingsAppInfoGroupLabel: "关于程式",
     aboutLabel: "关于",
     versionLabel: "版本",
     creditsButtonLabel: "版本来源",
