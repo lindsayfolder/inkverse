@@ -326,6 +326,10 @@ export default function App() {
     document.documentElement.style.setProperty("--xref-scale", String(settings.xrefScale));
   }, [settings.xrefScale]);
 
+  useEffect(() => {
+    tts.setRate(settings.speechRate);
+  }, [settings.speechRate]);
+
   // Daily reading-plan reminder (native only -- see lib/planReminder.ts,
   // which itself no-ops on the PWA). Re-scheduling on every toggle/time
   // change is cheap (it's just telling the OS "fire here daily"), so this

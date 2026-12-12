@@ -56,6 +56,12 @@ const ICONS = {
       <path d="M12 17.5V21M9 21h6" />
     </svg>
   ),
+  speed: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  ),
   offline: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
       <path d="M7 17a4 4 0 01-.6-7.96A5 5 0 0116.9 8.6 3.6 3.6 0 0116.5 17H7z" />
@@ -273,6 +279,28 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
             ) : (
               <div className="empty-note">{t.voiceNoneLabel}</div>
             )}
+          </div>
+
+          <div className="settings-item">
+            <div className="settings-row1">
+              <Badge variant="blue">{ICONS.speed}</Badge>
+              <div className="settings-text-col"><div className="settings-title">{t.speechRateLabel}</div></div>
+              <div className="settings-right"><span className="speech-rate-value">{settings.speechRate.toFixed(2)}x</span></div>
+            </div>
+            <input
+              className="settings-slider"
+              type="range"
+              min={0.2}
+              max={2}
+              step={0.05}
+              value={settings.speechRate}
+              onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}
+            />
+            <div className="speech-rate-labels">
+              <span>{t.speechRateSlowerLabel}</span>
+              <span>{t.speechRateNormalLabel}</span>
+              <span>{t.speechRateFasterLabel}</span>
+            </div>
           </div>
         </div>
 

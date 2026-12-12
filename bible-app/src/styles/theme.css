@@ -1159,6 +1159,8 @@ button { font-family: inherit; }
    read var(--font-scale) the way .caption-box does. */
 .credits-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
 .settings-slider { flex: 1; accent-color: var(--gold); width: 100%; margin-top: 12px; }
+.speech-rate-value { font-weight: 800; font-size: 14px; color: var(--gold-strong); background: var(--paper); border: 1.5px solid var(--hairline); border-radius: 8px; padding: 3px 10px; }
+.speech-rate-labels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); font-weight: 700; margin-top: 2px; }
 
 /* Card-grouped Settings layout: a .settings-group (optional header) holds
    one .settings-card, whose .settings-item rows are divided by hairlines

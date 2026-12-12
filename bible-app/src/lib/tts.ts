@@ -223,6 +223,15 @@ class TtsController {
   // so a caller can advance to the next chapter) vs. "error" or "stopped"
   // (interrupted — don't advance).
   private activeOnEnd: ((reason: EndReason) => void) | null = null;
+  // Read from Settings (see lib/db.ts's speechRate) and kept in sync by
+  // App.tsx; applied to each utterance as it's spoken, so a rate change
+  // mid-chapter takes effect from the next verse rather than needing
+  // playback restarted.
+  private rate = 0.95;
+
+  setRate(rate: number) {
+    this.rate = rate;
+  }
 
   // Native-only state. The plugin has no pause/resume of its own (iOS's
   // AVSpeechSynthesizer and Android's TextToSpeech both can pause mid-
@@ -495,7 +504,7 @@ class TtsController {
       await TextToSpeech.speak({
         text: items[index],
         lang: this.nativeLangCode,
-        rate: 0.95,
+        rate: this.rate,
         // this.nativeVoice was matched against this.nativeVoicesCache in
         // speak(), so its index there is what the plugin expects — it
         // takes a position in its own voice list, not a voiceURI.
@@ -576,7 +585,7 @@ class TtsController {
     const utter = new SpeechSynthesisUtterance(chunks[index]);
     utter.lang = langCode;
     if (voice) utter.voice = voice;
-    utter.rate = 0.95;
+    utter.rate = this.rate;
     utter.onend = () => this.speakQueue(id, chunks, chunkItemIndex, index + 1, langCode, voice, onItemStart);
     utter.onerror = () => this.finish(id, "error");
     this.synth.speak(utter);

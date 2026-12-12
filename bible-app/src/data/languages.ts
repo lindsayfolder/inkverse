@@ -185,6 +185,10 @@ export interface UiStrings {
   voiceLabel: string;
   voiceAutoLabel: string;
   voicePreviewLabel: string;
+  speechRateLabel: string;
+  speechRateSlowerLabel: string;
+  speechRateNormalLabel: string;
+  speechRateFasterLabel: string;
   voiceNoneLabel: string;
   voiceNativeHintLabel: string;
   peopleInChapterLabel: string;
@@ -371,6 +375,10 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceLabel: "Voice",
     voiceAutoLabel: "Automatic (recommended)",
     voicePreviewLabel: "Preview",
+    speechRateLabel: "Playback Speed",
+    speechRateSlowerLabel: "Slower",
+    speechRateNormalLabel: "Normal",
+    speechRateFasterLabel: "Faster",
     voiceNoneLabel: "No voices found for this language on this device.",
     voiceNativeHintLabel: "Showing up to 5 of your device's best-sounding voices. Download more in your phone's voice settings to add options here.",
     peopleInChapterLabel: "People in this chapter",
@@ -555,6 +563,10 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceLabel: "Voice",
     voiceAutoLabel: "Automatic (recommended)",
     voicePreviewLabel: "Preview",
+    speechRateLabel: "Playback Speed",
+    speechRateSlowerLabel: "Slower",
+    speechRateNormalLabel: "Normal",
+    speechRateFasterLabel: "Faster",
     voiceNoneLabel: "No voices found for this language on this device.",
     voiceNativeHintLabel: "Showing up to 5 of your device's best-sounding voices. Download more in your phone's voice settings to add options here.",
     peopleInChapterLabel: "People in this chapter",
@@ -739,6 +751,10 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceLabel: "語音",
     voiceAutoLabel: "自動（建議）",
     voicePreviewLabel: "試聽",
+    speechRateLabel: "播放速度",
+    speechRateSlowerLabel: "較慢",
+    speechRateNormalLabel: "正常",
+    speechRateFasterLabel: "較快",
     voiceNoneLabel: "此裝置上找不到這個語言的語音。",
     voiceNativeHintLabel: "顯示裝置上最多 5 個音質較佳的語音。可在手機的語音設定中下載更多語音加入此清單。",
     peopleInChapterLabel: "本章人物",
@@ -923,6 +939,10 @@ export const UI: Record<LangKey, UiStrings> = {
     voiceLabel: "语音",
     voiceAutoLabel: "自动（建议）",
     voicePreviewLabel: "试听",
+    speechRateLabel: "播放速度",
+    speechRateSlowerLabel: "较慢",
+    speechRateNormalLabel: "正常",
+    speechRateFasterLabel: "较快",
     voiceNoneLabel: "此设备上找不到这个语言的语音。",
     voiceNativeHintLabel: "显示设备上最多 5 个音质较好的语音。可在手机的语音设置中下载更多语音加入此列表。",
     peopleInChapterLabel: "本章人物",

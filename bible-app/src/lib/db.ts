@@ -139,6 +139,11 @@ export interface AppSettings {
   // picked one in Settings — see lib/tts.ts. Unset means "let the browser
   // pick automatically."
   voiceByLang: Partial<Record<LangKey, string>>;
+  // Read-aloud playback rate (see lib/tts.ts), same unit SpeechSynthesisUtterance.rate
+  // and the native plugin's own rate both use (1 = that voice's normal
+  // speed). 0.95 matches the fixed rate every voice used before this was
+  // adjustable, so nothing changes for a reader who's never opened this.
+  speechRate: number;
   // Real search history, most-recent-first, per version searched (see
   // components/SearchModal.tsx) — kept separate per language the same way
   // voiceByLang is, since a recent query in one version isn't necessarily
@@ -216,6 +221,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lastBookId: "gen",
   lastChapter: 1,
   voiceByLang: {},
+  speechRate: 0.95,
   recentSearches: {},
   bookmarks: [],
   seenBookmarkHint: false,
