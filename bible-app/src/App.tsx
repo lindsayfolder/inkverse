@@ -1471,17 +1471,26 @@ export default function App() {
             <div>
               {devotional ? (
                 <div className="devotional-block">
-                  <h3 className="devotional-title">
-                    {devotional.title.split(/(\d+)/).map((part, i) =>
-                      /^\d+$/.test(part) ? (
-                        <span key={i} className="devotional-title-num">
-                          {part}
-                        </span>
-                      ) : (
-                        part
-                      )
-                    )}
-                  </h3>
+                  <div className="devotional-title-wrap">
+                    <div className="devotional-title-row">
+                      <h3 className="devotional-title-book">{book.label[lang]}</h3>
+                      <span className="devotional-title-divider" />
+                      <span className="devotional-title-chapter">
+                        <span className="devotional-title-chapter-label">{t.devotionalChapterPrefixLabel}</span>
+                        <span className="devotional-title-num">{chapter}</span>
+                        <span className="devotional-title-chapter-label">{t.devotionalChapterSuffixLabel}</span>
+                      </span>
+                    </div>
+                    <div className="devotional-flourish">
+                      <span className="line" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 20V9" />
+                        <path d="M12 14c-1.5-3.5-4-5-7.5-5.2C5.3 12.8 7.7 15 12 14z" />
+                        <path d="M12 10c1.5-3.5 4-5 7.5-5.2C18.7 8.8 16.3 11 12 10z" />
+                      </svg>
+                      <span className="line right" />
+                    </div>
+                  </div>
                   {devotional.body.map((p, i) => (
                     <p key={i} className="devotional-para">
                       {p}

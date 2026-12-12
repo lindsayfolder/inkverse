@@ -13,6 +13,8 @@ export interface UiStrings {
   tabInsights: string;
   tabDevotional: string;
   devotionalEmptyLabel: string;
+  devotionalChapterPrefixLabel: string;
+  devotionalChapterSuffixLabel: string;
   sectionLeft: string;
   sectionRight: string;
   aiTag: string;
@@ -203,6 +205,8 @@ export const UI: Record<LangKey, UiStrings> = {
     tabInsights: "Insights",
     tabDevotional: "Devotional",
     devotionalEmptyLabel: "A devotional for this chapter is coming soon.",
+    devotionalChapterPrefixLabel: "Chapter",
+    devotionalChapterSuffixLabel: "",
     sectionLeft: "3 Main Points",
     sectionRight: "AI-drawn",
     aiTag: "AI deep dive",
@@ -391,6 +395,8 @@ export const UI: Record<LangKey, UiStrings> = {
     tabInsights: "Insights",
     tabDevotional: "Devotional",
     devotionalEmptyLabel: "A devotional for this chapter is coming soon.",
+    devotionalChapterPrefixLabel: "Chapter",
+    devotionalChapterSuffixLabel: "",
     sectionLeft: "3 Main Points",
     sectionRight: "AI-drawn",
     aiTag: "AI deep dive",
@@ -579,6 +585,8 @@ export const UI: Record<LangKey, UiStrings> = {
     tabInsights: "洞見",
     tabDevotional: "靈修",
     devotionalEmptyLabel: "本章的靈修內容即將推出。",
+    devotionalChapterPrefixLabel: "第",
+    devotionalChapterSuffixLabel: "章",
     sectionLeft: "三個要點",
     sectionRight: "AI 生成",
     aiTag: "AI 深度解析",
@@ -767,6 +775,8 @@ export const UI: Record<LangKey, UiStrings> = {
     tabInsights: "洞见",
     tabDevotional: "灵修",
     devotionalEmptyLabel: "本章的灵修内容即将推出。",
+    devotionalChapterPrefixLabel: "第",
+    devotionalChapterSuffixLabel: "章",
     sectionLeft: "三个要点",
     sectionRight: "AI 生成",
     aiTag: "AI 深度解析",

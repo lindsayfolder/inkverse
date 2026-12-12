@@ -22,6 +22,24 @@
   font-weight: 800;
   font-display: swap;
 }
+/* Devotional tab only -- a calmer, non-comic voice for reflective reading,
+   deliberately different from Bangers everywhere else in the app. Only the
+   Latin subset is bundled: Chinese text in this same element falls back to
+   PingFang/Heiti, same as Bangers already does for CJK titles elsewhere. */
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../fonts/playfair-display-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../fonts/playfair-display-700italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
 
 :root {
   /* ~7% darker than the original #e8dcc3/#f2e7d3/#d0c2a1 -- a reader found
@@ -804,17 +822,35 @@ button { font-family: inherit; }
    roomier line-height and a dedicated title treatment rather than reusing
    .caption-box's compact note styling. */
 .devotional-block { padding: 2px 16px 4px; }
-.devotional-title {
-  font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif;
-  font-size: 22px; font-weight: 400; letter-spacing: 0.02em; color: var(--ink); margin: 0 0 16px;
+.devotional-title-wrap { text-align: center; margin: 8px 0 18px; }
+.devotional-title-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.devotional-title-book {
+  font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
+  font-size: 22px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink-soft); margin: 0;
 }
-/* Bangers has no CJK glyphs (Chinese titles correctly fall back to PingFang)
-   but does have digit glyphs, so a chapter number mid-title rendered in two
-   visibly different typefaces side by side. Pulling just the digits out of
-   Bangers and into the surrounding font removes that clash; the gold tint
-   keeps it reading as a deliberate accent instead of a plain number. */
-.devotional-title-num { font-family: "Nunito", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", sans-serif; color: var(--gold-strong); font-weight: 800; }
-.devotional-para { font-size: calc(14px * var(--font-scale, 1)); line-height: 1.85; color: var(--ink); margin: 0 0 16px; }
+.devotional-title-divider {
+  width: 1.5px; align-self: stretch; min-height: 28px;
+  background: linear-gradient(180deg, transparent, var(--hairline) 30%, var(--hairline) 70%, transparent);
+}
+.devotional-title-chapter { display: flex; align-items: baseline; gap: 4px; }
+.devotional-title-chapter-label { font-family: "Nunito", "PingFang SC", "PingFang TC", sans-serif; font-size: 15px; font-weight: 600; color: var(--ink-faint); }
+/* Bangers has no CJK glyphs (Chinese titles correctly fall back to PingFang);
+   Playfair Display is the same story here -- its italic numeral is the
+   whole point of this redesign, and Chinese book names simply fall back
+   to PingFang/Heiti on .devotional-title-book above, same mechanism. */
+.devotional-title-num {
+  font-family: "Playfair Display", serif; font-style: italic; font-weight: 700;
+  font-size: 44px; color: var(--gold-strong); line-height: 1; padding: 0 1px;
+  text-shadow: 0 1px 2px rgba(28, 26, 23, 0.1);
+}
+.devotional-flourish { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 12px; }
+.devotional-flourish .line { height: 1.5px; width: 46px; background: linear-gradient(90deg, transparent, var(--hairline)); }
+.devotional-flourish .line.right { background: linear-gradient(90deg, var(--hairline), transparent); }
+.devotional-flourish svg { width: 20px; height: 20px; color: var(--gold-strong); flex: none; transform: rotate(50deg); }
+.devotional-para {
+  font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
+  font-size: calc(15.5px * var(--font-scale, 1)); line-height: 1.8; color: var(--ink); margin: 0 0 16px;
+}
 .devotional-para:last-child { margin-bottom: 0; }
 
 .chapter-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
