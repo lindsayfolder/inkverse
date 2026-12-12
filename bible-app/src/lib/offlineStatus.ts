@@ -13,7 +13,7 @@
 // there instead, since it also includes however many character bios exist.
 
 const CONTENT_CACHE_NAMES = [
-  "bible-text-v13",
+  "bible-text-v14",
   "bible-insights-v7",
   "bible-explain-v5",
   "bible-devotional-v2",
@@ -22,7 +22,7 @@ const CONTENT_CACHE_NAMES = [
   "bible-strongs-v2",
   "bible-book-intro-v2",
   "bible-maps-v5",
-  "bible-search-index-v9",
+  "bible-search-index-v10",
 ];
 
 export async function getCachedEntryCount(): Promise<number> {
@@ -61,6 +61,7 @@ const RETIRED_CACHE_NAMES = [
   "bible-text-v10",
   "bible-text-v11",
   "bible-text-v12",
+  "bible-text-v13",
   "bible-search-index",
   "bible-search-index-v2",
   "bible-search-index-v3",
@@ -69,6 +70,7 @@ const RETIRED_CACHE_NAMES = [
   "bible-search-index-v6",
   "bible-search-index-v7",
   "bible-search-index-v8",
+  "bible-search-index-v9",
   "bible-explain",
   "bible-explain-v2",
   "bible-explain-v3",

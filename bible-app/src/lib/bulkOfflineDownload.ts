@@ -33,7 +33,7 @@ function buildFixedManifest(base: string): Task[] {
       // One task per part for the ~15 largest books (see bookSplits.ts),
       // one task (same as always) for everything else.
       for (const stem of splitFileStems(book.id)) {
-        tasks.push({ url: `${base}bible/${v}/${stem}.json`, cacheName: "bible-text-v13" });
+        tasks.push({ url: `${base}bible/${v}/${stem}.json`, cacheName: "bible-text-v14" });
       }
     }
     for (const l of INSIGHT_LANGS) {
@@ -78,7 +78,7 @@ function buildFixedManifest(base: string): Task[] {
   // SearchModal.tsx). Same cache name search's own runtime-caching rule
   // reads from (see vite.config.ts), same as every other track here.
   for (const v of BIBLE_VERSIONS) {
-    tasks.push({ url: `${base}search-index/${v}.json`, cacheName: "bible-search-index-v9" });
+    tasks.push({ url: `${base}search-index/${v}.json`, cacheName: "bible-search-index-v10" });
   }
   // The Strong's lexicon (lib/strongs.ts) is one small shared dictionary,
   // not per-book or per-language -- a single extra task, like bookintro's
@@ -281,7 +281,7 @@ function waitForVisible(): Promise<void> {
 async function countCachedEntries(): Promise<number> {
   let total = 0;
   for (const name of [
-    "bible-text-v13",
+    "bible-text-v14",
     "bible-insights-v7",
     "bible-explain-v5",
     "bible-devotional-v2",
@@ -290,7 +290,7 @@ async function countCachedEntries(): Promise<number> {
     "bible-strongs-v2",
     "bible-book-intro-v2",
     "bible-maps-v5",
-    "bible-search-index-v9",
+    "bible-search-index-v10",
   ]) {
     try {
       const cache = await caches.open(name);

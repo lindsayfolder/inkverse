@@ -118,7 +118,10 @@ export default defineConfig({
               // translators' vocalization choice vs. the one most readers
               // of this app already know from the Chinese 耶和華
               // tradition). Public-domain text, by request.
-              cacheName: "bible-text-v13",
+              // Bumped again to v14: 1 Kings 9:24 (zh-hans/zh-hant) used
+              // the wrong pronoun -- 他 (him) where the subject is
+              // Pharaoh's daughter, should be 她 (her).
+              cacheName: "bible-text-v14",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -224,7 +227,8 @@ export default defineConfig({
               // Bumped again to v7 alongside bible-text-v8.
               // Bumped again to v8 alongside bible-text-v9.
               // Bumped again to v9 alongside bible-text-v10 and -v11.
-              cacheName: "bible-search-index-v9",
+              // Bumped again to v10 alongside bible-text-v14.
+              cacheName: "bible-search-index-v10",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
