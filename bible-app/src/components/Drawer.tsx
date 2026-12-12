@@ -38,7 +38,7 @@ export function Drawer({
   return (
     <>
       <div className={`scrim${open ? " open" : ""}`} onClick={() => go("home")} />
-      <nav className={`drawer${open ? " open" : ""}${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>
+      <nav className={`drawer${open ? " open" : ""}`}>
         <div className="drawer-brand">
           <span className="drawer-brand-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">

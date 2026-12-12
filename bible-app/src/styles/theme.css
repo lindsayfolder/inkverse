@@ -849,7 +849,11 @@ button { font-family: inherit; }
 .drawer-item {
   display: flex; align-items: center; gap: 11px; border: 1.5px solid var(--hairline);
   background: linear-gradient(180deg, color-mix(in srgb, white 12%, var(--paper-panel)), var(--paper-panel));
-  padding: 10px 12px; border-radius: 13px; font-weight: 800; font-size: 15.5px; color: var(--ink-soft); cursor: pointer;
+  /* 18.6px, not the original 15.5px -- a reader found the nav labels too
+     small at that size, in every language (this used to be a Chinese-only
+     bump; now it's across the board, the "Inkverse" wordmark in
+     .drawer-brand aside). */
+  padding: 10px 12px; border-radius: 13px; font-weight: 800; font-size: 18.6px; color: var(--ink-soft); cursor: pointer;
   text-align: left; box-shadow: 0 1px 3px var(--shadow); transition: transform 0.1s ease;
 }
 .drawer-item:active { transform: scale(0.98); }
@@ -861,11 +865,6 @@ button { font-family: inherit; }
   color: #fff; box-shadow: 0 2px 6px rgba(168, 98, 10, 0.35);
 }
 .drawer-item.active .drawer-item-icon, .drawer-item.active .drawer-chevron { color: #fff; }
-/* Chinese nav labels read smaller than the Latin ones at an equal pixel
-   size, same reasoning as .book-chip.zh above. 20% up from the 15.5px
-   base -- the "Inkverse" wordmark stays English-only, so this only
-   touches the nav items, not .drawer-brand. */
-.drawer.zh .drawer-item { font-size: 18.6px; }
 
 .modal-screen { position: absolute; inset: 0; background: var(--paper); transform: translateY(100%); visibility: hidden; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; z-index: 15; display: flex; flex-direction: column; }
 .modal-screen.open { transform: translateY(0); visibility: visible; transition: transform 0.32s cubic-bezier(.2,.8,.2,1); }
