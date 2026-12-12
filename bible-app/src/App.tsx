@@ -28,6 +28,15 @@ import { scheduleReminder, cancelReminder } from "./lib/planReminder";
 import { ArrowIcon } from "./components/ArrowIcon";
 import { BookIcon } from "./components/BookIcon";
 
+function SparkleIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" />
+      <path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z" />
+    </svg>
+  );
+}
+
 // Save Image only renders on Android (lib/share.ts's saveVerseImage is a
 // no-op anywhere else): iOS's own Share sheet already offers "Save Image"
 // once it's handed an actual file, so a separate button there would just
@@ -1486,8 +1495,11 @@ export default function App() {
           ) : (
             <div>
               <div className="section-label">
-                <span>{t.sectionLeft}</span>
-                <span>{t.sectionRight}</span>
+                <div className="section-label-left">
+                  <span className="section-bar" />
+                  <span>{t.sectionLeft}</span>
+                </div>
+                <span className="ai-tag"><SparkleIcon /> {t.sectionRight}</span>
               </div>
               {points ? (
                 <div className="point-list">
@@ -1509,7 +1521,8 @@ export default function App() {
               )}
               {explain && (
                 <div className="explain-block">
-                  <div className="section-label">
+                  <div className="explain-head">
+                    <BookIcon size={16} />
                     <span>{t.explainSectionLabel}</span>
                   </div>
                   <div className="caption-box">{explain.summary}</div>

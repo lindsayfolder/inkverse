@@ -8,6 +8,36 @@ import { getProgress, nextIncompleteDay, computeStreak, daysBehind, groupReading
 import { ArrowIcon } from "./ArrowIcon";
 import { BookIcon } from "./BookIcon";
 
+function Chevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+function FlameIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2c1 3-2 4-2 7a3 3 0 006 0c2 2 2 5 0 8a6 6 0 01-10-4c0-4 3-6 6-11z" />
+    </svg>
+  );
+}
+function CalendarIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M3 9h18M8 2v4M16 2v4" />
+    </svg>
+  );
+}
+function CheckIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+
 export function PlansModal({
   open,
   plans,
@@ -194,6 +224,7 @@ export function PlansModal({
   return (
     <div className={`modal-screen${open ? " open" : ""}`}>
       <div className="modal-head">
+        <div className="modal-head-icon"><BookIcon /></div>
         <h2 className="plan-modal-title">{plan.title[lang]}</h2>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           &#10005;
@@ -217,18 +248,32 @@ export function PlansModal({
             </button>
           )}
         </div>
-        <div className="caption-box">{plan.description[lang]}</div>
+        <div className="plan-desc-card">
+          <div className="plan-desc-icon"><BookIcon size={22} /></div>
+          <div className="plan-desc-text">{plan.description[lang]}</div>
+        </div>
 
         {progress && (
           <>
             <div className="plan-progress-bar">
               <div className="plan-progress-fill" style={{ width: `${pct}%` }} />
             </div>
-            <div className="section-label">
+            <div className="plan-progress-row">
               <span>{fmt(t.planProgressTpl, { done, total })}</span>
-              <span>{pct}%</span>
+              <b>{pct}%</b>
             </div>
-            {streak > 0 && <div className="plan-streak-row">🔥 {fmt(t.todayStreakTpl, { n: streak })}</div>}
+            <div className="plan-pill-row">
+              {streak > 0 && (
+                <div className="plan-streak-pill">
+                  <FlameIcon /> {fmt(t.todayStreakTpl, { n: streak })}
+                </div>
+              )}
+              {!isCompleted && (
+                <div className="plan-day-pill">
+                  <CalendarIcon /> {fmt(t.planDayTpl, { d: viewedDayIndex + 1, total })}
+                </div>
+              )}
+            </div>
             {behind > 0 && (
               <button type="button" className="plan-catchup-btn" onClick={() => onCatchUp(plan.id)}>
                 {fmt(t.todayBehindTpl, { n: behind })} · {t.todayCatchUpButton}
@@ -250,12 +295,9 @@ export function PlansModal({
           </>
         ) : (
           <>
-            <div className="section-label">
-              <span>
-                {fmt(t.planDayTpl, { d: viewedDayIndex + 1, total })}
-                {dayGroups.length > 1 && ` · ${fmt(t.planPassagesCountTpl, { n: dayGroups.length })}`}
-              </span>
-            </div>
+            {dayGroups.length > 1 && (
+              <div className="plan-passages-label">{fmt(t.planPassagesCountTpl, { n: dayGroups.length })}</div>
+            )}
             <div className="plan-reading-list">
               {dayGroups.map((g, i) => {
                 const book = BOOKS.find((b) => b.id === g.bookId);
@@ -271,7 +313,7 @@ export function PlansModal({
                       onClose();
                     }}
                   >
-                    <span className="plan-reading-icon"><BookIcon /></span>
+                    <span className="plan-reading-icon"><BookIcon size={20} /></span>
                     <span className="plan-reading-ref">
                       {label} {isRange ? `${g.startChapter}–${g.endChapter}` : g.startChapter}
                     </span>
@@ -280,6 +322,7 @@ export function PlansModal({
                         {fmt(t.planChaptersCountTpl, { n: g.endChapter - g.startChapter + 1 })}
                       </span>
                     )}
+                    <span className="plan-reading-chev"><Chevron /></span>
                   </button>
                 );
               })}
@@ -307,7 +350,7 @@ export function PlansModal({
                 if (next !== -1) setViewedDayIndex(next);
               }}
             >
-              {dayAlreadyDone ? t.planMarkedCompleteLabel : t.planMarkCompleteButton}
+              <CheckIcon /> {dayAlreadyDone ? t.planMarkedCompleteLabel : t.planMarkCompleteButton}
             </button>
           </>
         )}
@@ -315,8 +358,9 @@ export function PlansModal({
         {progress && (
           <div className="plan-jump-wrap">
             <button type="button" className="plan-jump-row" onClick={() => setDayGridOpen((v) => !v)}>
+              <span className="plan-jump-icon"><CalendarIcon /></span>
               <span className="plan-jump-label">{t.planJumpToDayLabel}</span>
-              <span className={`plan-jump-chevron${dayGridOpen ? " open" : ""}`}>▾</span>
+              <span className={`plan-jump-chevron${dayGridOpen ? " open" : ""}`}><Chevron /></span>
             </button>
             {dayGridOpen && (
               <div className="plan-day-grid">
