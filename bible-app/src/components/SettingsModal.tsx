@@ -291,7 +291,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
               className="settings-slider"
               type="range"
               min={0.2}
-              max={2}
+              max={1.2}
               step={0.05}
               value={settings.speechRate}
               onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}
