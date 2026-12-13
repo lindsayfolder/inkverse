@@ -1470,7 +1470,7 @@ export default function App() {
           ) : tab === "devotional" ? (
             <div>
               {devotional ? (
-                <div className="devotional-block">
+                <div className={`devotional-block${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>
                   <div className="devotional-title-wrap">
                     <div className="devotional-title-row">
                       <h3 className="devotional-title-book">{book.label[lang]}</h3>

@@ -47,6 +47,24 @@
   font-style: normal;
   font-display: swap;
 }
+/* English-only Devotional treatment -- Playfair Display above still
+   covers Chinese (.devotional-block.zh) until a Chinese script-font
+   choice is settled; see the .zh overrides after .devotional-para. */
+@font-face {
+  font-family: "Great Vibes";
+  src: url("../fonts/great-vibes-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Dancing Script";
+  src: url("../fonts/dancing-script-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Darkened a third time now: #e8dcc3/#f2e7d3/#d0c2a1 ->
      #d8cdb5/#e1d7c4/#c1b496 -> #c9bfa8/#d1c8b6/#b3a78c -> this
@@ -886,23 +904,28 @@ button { font-family: inherit; }
 .devotional-block { padding: 2px 16px 4px; }
 .devotional-title-wrap { text-align: center; margin: 8px 0 18px; }
 .devotional-title-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+/* English default: a flowing script treatment (Great Vibes for the
+   title, Dancing Script for the body below). Chinese keeps the earlier
+   Playfair Display treatment for now -- see the .zh overrides after
+   .devotional-para -- pending a Chinese script-font decision (the one
+   requested, LXGW WenKai, is ~4.6MB per weight and only ships a
+   Traditional-Chinese build on Google Fonts, no Simplified variant). */
 .devotional-title-book {
-  font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
-  font-size: 22px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink-soft); margin: 0;
+  font-family: "Great Vibes", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
+  font-size: 32px; font-weight: 400; letter-spacing: 0.01em; color: var(--ink-soft); margin: 0;
 }
 .devotional-title-divider {
   width: 1.5px; align-self: stretch; min-height: 28px;
   background: linear-gradient(180deg, transparent, var(--hairline) 30%, var(--hairline) 70%, transparent);
 }
 .devotional-title-chapter { display: flex; align-items: baseline; gap: 4px; }
-.devotional-title-chapter-label { font-family: "Nunito", "PingFang SC", "PingFang TC", sans-serif; font-size: 15px; font-weight: 600; color: var(--ink-faint); }
-/* Bangers has no CJK glyphs (Chinese titles correctly fall back to PingFang);
-   Playfair Display is the same story here -- its italic numeral is the
-   whole point of this redesign, and Chinese book names simply fall back
-   to PingFang/Heiti on .devotional-title-book above, same mechanism. */
+.devotional-title-chapter-label {
+  font-family: "Great Vibes", "PingFang SC", "PingFang TC", sans-serif;
+  font-size: 22px; font-weight: 400; color: var(--ink-faint);
+}
 .devotional-title-num {
-  font-family: "Playfair Display", serif; font-style: italic; font-weight: 700;
-  font-size: 44px; color: var(--gold-strong); line-height: 1; padding: 0 1px;
+  font-family: "Great Vibes", serif; font-weight: 400;
+  font-size: 48px; color: var(--gold-strong); line-height: 1; padding: 0 1px;
   text-shadow: 0 1px 2px rgba(28, 26, 23, 0.1);
 }
 .devotional-flourish { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 12px; }
@@ -910,10 +933,28 @@ button { font-family: inherit; }
 .devotional-flourish .line.right { background: linear-gradient(90deg, var(--hairline), transparent); }
 .devotional-flourish svg { width: 20px; height: 20px; color: var(--gold-strong); flex: none; transform: rotate(50deg); }
 .devotional-para {
-  font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
-  font-weight: 450; font-size: calc(13.2px * var(--font-scale, 1)); line-height: 1.8; color: var(--ink); margin: 0 0 16px;
+  font-family: "Dancing Script", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", cursive;
+  font-weight: 500; font-size: calc(27px * var(--font-scale, 1)); line-height: 1.65; letter-spacing: 0.2px; color: var(--ink); margin: 0 0 16px;
 }
 .devotional-para:last-child { margin-bottom: 0; }
+
+/* Chinese keeps the earlier Playfair Display treatment -- see the
+   comment on the Great Vibes/Dancing Script @font-faces above for why
+   this isn't the same script-font swap as the English rules. */
+.devotional-block.zh .devotional-title-book {
+  font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
+  font-size: 22px; font-weight: 700; letter-spacing: 0.01em;
+}
+.devotional-block.zh .devotional-title-chapter-label {
+  font-family: "Nunito", "PingFang SC", "PingFang TC", sans-serif; font-size: 15px; font-weight: 600;
+}
+.devotional-block.zh .devotional-title-num {
+  font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 44px;
+}
+.devotional-block.zh .devotional-para {
+  font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
+  font-weight: 450; font-size: calc(13.2px * var(--font-scale, 1)); line-height: 1.8; letter-spacing: normal;
+}
 
 .chapter-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
 .select-share-bar {
