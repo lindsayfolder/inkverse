@@ -844,16 +844,18 @@ button { font-family: inherit; }
    Insights/Devotional active tab both blend --ink with --gold-strong,
    a formula tuned for light mode's near-black --ink -- in dark mode
    where --ink is light, that blend comes out white/cream instead of
-   the intended dark-brown. Locked to the same warm/muted off-white used
-   above, rather than trying to retune the blend for both themes. */
+   the intended dark-brown. First tried #E6E1D9 (the same off-white used
+   for text), but as a solid fill covering a whole pill that still read
+   as near-white -- switched to --ink-soft (#c9c2ab), the dark theme's
+   own dimmer, more muted tone one step down from --ink. */
 :root[data-theme="dark"] .lang-row:not(.compare-row) .lang-pill.active,
 :root[data-theme="dark"] .tab-btn.active {
-  background: #E6E1D9;
+  background: var(--ink-soft);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lang-row:not(.compare-row) .lang-pill.active,
   :root:not([data-theme="light"]) .tab-btn.active {
-    background: #E6E1D9;
+    background: var(--ink-soft);
   }
 }
 
@@ -1383,6 +1385,27 @@ button { font-family: inherit; }
    read var(--font-scale) the way .caption-box does. */
 .credits-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
 .settings-slider { flex: 1; accent-color: var(--gold); width: 100%; margin-top: 12px; }
+/* Dark mode only: accent-color recolors the slider's filled track, but
+   WebKit (Safari) always draws the draggable thumb in plain white
+   regardless of accent-color -- styled directly instead, scoped to the
+   thumb alone (not the whole control) so the native track/fill behavior
+   this relies on is untouched. */
+:root[data-theme="dark"] .settings-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background-color: var(--ink-soft);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background-color: var(--ink-soft);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+}
 .speech-rate-value { font-weight: 800; font-size: 14px; color: var(--gold-strong); background: var(--paper); border: 1.5px solid var(--hairline); border-radius: 8px; padding: 3px 10px; }
 .speech-rate-labels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); font-weight: 700; margin-top: 2px; }
 
@@ -1480,10 +1503,13 @@ button { font-family: inherit; }
 /* Higher specificity than the dark-mode reset just above (two classes,
    not one), so this wins back for the selected pill -- without it, the
    reset's --ink text landed on .seg-btn.active's own --ink background
-   (cream on cream), making the selected choice's label invisible. */
-:root[data-theme="dark"] .seg-btn.active { color: var(--paper); }
+   (cream on cream), making the selected choice's label invisible. Also
+   swaps the background from --ink to the dimmer --ink-soft, same
+   reasoning as the version-picker/tab active-pill fix above -- a solid
+   --ink fill still read as near-white. */
+:root[data-theme="dark"] .seg-btn.active { background: var(--ink-soft); color: var(--paper); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .seg-btn.active { color: var(--paper); }
+  :root:not([data-theme="light"]) .seg-btn.active { background: var(--ink-soft); color: var(--paper); }
 }
 /* Same specificity as the dark-mode reset just above, so source order
    decides -- this comes after, keeping the "update available" row gold
