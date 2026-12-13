@@ -833,12 +833,12 @@ button { font-family: inherit; }
 .person-tag.more { color: var(--azure); border-color: var(--azure); background: var(--azure-soft); }
 .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
 /* Dark mode only: the muted-brown text above is a literal light-mode
-   color and reads as muddy/low-contrast on a near-black pill -- a reader
-   called the previous gold-on-dark look here "perfect," so dark mode
-   keeps that instead of following light mode's brown. */
-:root[data-theme="dark"] .person-tag { color: var(--gold-strong); }
+   color and reads as muddy/low-contrast on a near-black pill -- switched
+   to a literal off-white at a reader's request (replaces the earlier
+   gold-on-dark look). */
+:root[data-theme="dark"] .person-tag { color: #F4F0E9; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .person-tag { color: var(--gold-strong); }
+  :root:not([data-theme="light"]) .person-tag { color: #F4F0E9; }
 }
 
 .bio-box h3 { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 0.02em; color: var(--ink); margin: 14px 0 6px; }
@@ -1440,6 +1440,34 @@ button { font-family: inherit; }
 .retention-unit-select { flex: none; width: auto; }
 .voice-select { flex: 1; min-width: 0; border: 1px solid var(--hairline); background: var(--paper); border-radius: 10px; padding: 9px 10px; font-family: inherit; font-size: 15px; font-weight: 700; color: #35291F; /* espresso */ }
 .voice-preview-btn { flex: none; border: 1px solid var(--hairline); background: var(--gold); border-radius: 10px; padding: 9px 14px; font-weight: 800; font-size: 15px; color: #1c1207; cursor: pointer; }
+/* Dark mode only: the literal espresso color above (.plan-title,
+   .settings-title, .settings-secondary-btn, .seg-btn, .voice-select) is
+   a light-mode-only brown and reads as near-invisible on these dark
+   panels -- reverted to the theme-aware --ink (light cream in dark
+   mode) instead. */
+:root[data-theme="dark"] .plan-title,
+:root[data-theme="dark"] .settings-title,
+:root[data-theme="dark"] .settings-secondary-btn,
+:root[data-theme="dark"] .seg-btn,
+:root[data-theme="dark"] .voice-select {
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plan-title,
+  :root:not([data-theme="light"]) .settings-title,
+  :root:not([data-theme="light"]) .settings-secondary-btn,
+  :root:not([data-theme="light"]) .seg-btn,
+  :root:not([data-theme="light"]) .voice-select {
+    color: var(--ink);
+  }
+}
+/* Same specificity as the dark-mode reset just above, so source order
+   decides -- this comes after, keeping the "update available" row gold
+   in dark mode instead of falling back to plain ink. */
+:root[data-theme="dark"] .settings-update-row.available .settings-title { color: var(--gold-strong); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-update-row.available .settings-title { color: var(--gold-strong); }
+}
 
 .note-verse-ref { font-size: 15.5px; font-weight: 800; color: var(--azure); margin-bottom: 4px; }
 .note-verse-snippet { font-size: 18px; line-height: 1.5; color: var(--ink); background: var(--paper-panel); border: 1.5px solid var(--hairline); border-radius: 12px; padding: 10px 12px; margin-bottom: 18px; }
