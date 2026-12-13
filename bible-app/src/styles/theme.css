@@ -261,11 +261,11 @@ button { font-family: inherit; }
   /* Margin matches the tabbar's own inset (view-scroll's 6px padding +
      its 2px margin = 8px) so the two rows line up edge to edge, and the
      bottom margin matches the ~14px rhythm used through this whole
-     header block. Border thinned to 1.5px, same lighter weight as
-     everything else here. */
-  background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 16px;
+     header block. Border thinned again to a soft 1px hairline, matching
+     a reader's reference screenshot. */
+  background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px;
   padding: 4px; margin: 0 8px 14px; gap: 2px; flex-wrap: nowrap;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16);
 }
 .lang-row:not(.compare-row) .lang-pill,
 .lang-row:not(.compare-row) .compare-toggle-btn {
@@ -276,7 +276,9 @@ button { font-family: inherit; }
   color: var(--ink-soft); transition: background 0.15s ease;
 }
 .lang-row:not(.compare-row) .lang-pill.active {
-  background: linear-gradient(180deg, color-mix(in srgb, white 14%, var(--ink)), var(--ink));
+  /* Warmed from a near-black ink fill to a dark-brown ink/gold-strong
+     blend, matching a reader's reference screenshot. */
+  background: linear-gradient(180deg, color-mix(in srgb, white 10%, color-mix(in srgb, var(--ink) 72%, var(--gold-strong) 28%)), color-mix(in srgb, var(--ink) 72%, var(--gold-strong) 28%));
   color: var(--paper); box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.35);
 }
 /* Hairline divider between adjacent inactive pills -- a pseudo-element,
@@ -551,7 +553,7 @@ button { font-family: inherit; }
    little as 10px, only as much as actually needed, for a long book name
    that would otherwise truncate once the icons claim their space. */
 .chapter-eyebrow {
-  font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-strong);
+  font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #a76524; /* bronze */
   flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   border-right: 1.5px solid var(--hairline); padding-right: 8px;
 }
@@ -816,7 +818,27 @@ button { font-family: inherit; }
 
 .back-tab { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--azure); background: var(--azure-soft); border-radius: 20px; font-weight: 800; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--azure); padding: 9px 16px; margin-bottom: 14px; cursor: pointer; }
 .back-tab:active { transform: translateY(1px) scale(0.97); }
+/* Insights point-detail page only -- a neutral outlined pill instead of
+   .back-tab's azure one, matching a reader's reference screenshot.
+   Scoped to its own class rather than touching .back-tab itself, which
+   is shared with Plans/Contents/other back buttons elsewhere. */
+.point-back-tab {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hairline); background: var(--paper-panel);
+  border-radius: 20px; font-weight: 800; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ink); padding: 9px 16px; margin-bottom: 14px; cursor: pointer;
+}
+.point-back-tab:active { transform: translateY(1px) scale(0.97); }
 .splash-banner { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--gold); color: #1c1207; box-shadow: 3px 3px 0 var(--hairline); margin-bottom: 16px; }
+/* Point-detail banner only (the character-bio page keeps plain
+   .splash-banner above, unscoped) -- a gradient fill and thin border
+   instead of the flat-gold/hard-comic-shadow look, matching a reader's
+   reference screenshot. */
+.splash-banner.point-banner {
+  border: 1px solid rgba(28, 26, 23, 0.1);
+  background: linear-gradient(135deg, color-mix(in srgb, white 10%, var(--gold)), var(--gold-strong));
+  box-shadow: 0 4px 14px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.splash-banner.point-banner .point-num { border: 1px solid var(--hairline); }
 .splash-banner .point-num { background: var(--paper-panel); }
 .splash-title { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 19px; letter-spacing: 0.02em; line-height: 1.2; }
 

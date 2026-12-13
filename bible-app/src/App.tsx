@@ -1571,10 +1571,10 @@ export default function App() {
           <div className="view-scroll">
           {point && (
             <>
-              <button type="button" className="back-tab" onClick={closeDetail}>
+              <button type="button" className="point-back-tab" onClick={closeDetail}>
                 <ArrowIcon dir="left" /> {t.backTab}
               </button>
-              <div className="splash-banner">
+              <div className="splash-banner point-banner">
                 <div className="point-num">{(openPointIndex ?? 0) + 1}</div>
                 <div className="splash-title">{point.title}</div>
               </div>
