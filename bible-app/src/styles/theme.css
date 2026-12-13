@@ -98,7 +98,7 @@
 :root[data-theme="dark"] {
   --paper: #1b1a22;
   --paper-panel: #232230;
-  --ink: #f3ede0;
+  --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
   --ink-soft: #c9c2ab;
   --ink-faint: #837c66;
   --gold: #e8a13f;
@@ -136,7 +136,7 @@
   :root:not([data-theme="light"]) {
     --paper: #1b1a22;
     --paper-panel: #232230;
-    --ink: #f3ede0;
+    --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
     --ink-soft: #c9c2ab;
     --ink-faint: #837c66;
     --gold: #e8a13f;
@@ -834,11 +834,27 @@ button { font-family: inherit; }
 .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
 /* Dark mode only: the muted-brown text above is a literal light-mode
    color and reads as muddy/low-contrast on a near-black pill -- switched
-   to a literal off-white at a reader's request (replaces the earlier
-   gold-on-dark look). */
-:root[data-theme="dark"] .person-tag { color: #F4F0E9; }
+   to a literal warm/muted off-white at a reader's request (replaces the
+   earlier gold-on-dark look, then a brighter #F4F0E9). */
+:root[data-theme="dark"] .person-tag { color: #E6E1D9; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .person-tag { color: #F4F0E9; }
+  :root:not([data-theme="light"]) .person-tag { color: #E6E1D9; }
+}
+/* Dark mode only: the version-picker's active pill and the Scripture/
+   Insights/Devotional active tab both blend --ink with --gold-strong,
+   a formula tuned for light mode's near-black --ink -- in dark mode
+   where --ink is light, that blend comes out white/cream instead of
+   the intended dark-brown. Locked to the same warm/muted off-white used
+   above, rather than trying to retune the blend for both themes. */
+:root[data-theme="dark"] .lang-row:not(.compare-row) .lang-pill.active,
+:root[data-theme="dark"] .tab-btn.active {
+  background: #E6E1D9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lang-row:not(.compare-row) .lang-pill.active,
+  :root:not([data-theme="light"]) .tab-btn.active {
+    background: #E6E1D9;
+  }
 }
 
 .bio-box h3 { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 0.02em; color: var(--ink); margin: 14px 0 6px; }
