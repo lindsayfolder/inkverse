@@ -934,7 +934,7 @@ button { font-family: inherit; }
 .devotional-flourish svg { width: 20px; height: 20px; color: var(--gold-strong); flex: none; transform: rotate(50deg); }
 .devotional-para {
   font-family: "Dancing Script", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", cursive;
-  font-weight: 500; font-size: calc(27px * var(--font-scale, 1)); line-height: 1.65; letter-spacing: 0.2px; color: var(--ink); margin: 0 0 16px;
+  font-weight: 500; font-size: calc(17.55px * var(--font-scale, 1)); /* reduced 35% at a reader's request */ line-height: 1.65; letter-spacing: 0.2px; color: var(--ink); margin: 0 0 16px;
 }
 .devotional-para:last-child { margin-bottom: 0; }
 
