@@ -1340,9 +1340,9 @@ export default function App() {
                     const compareText = compareLang ? compareVerses?.find((cv) => cv.n === v.n)?.t : undefined;
                     const strongsTags = chapterStrongsTags[String(v.n)];
                     return (
-                    <div key={v.n} className="verse-card">
+                    <div key={v.n} className={`verse-card${v.n === pendingVerse ? " jump-target" : ""}${v.n === spokenVerseNum ? " highlighted" : ""}`} data-mark={note?.color}>
                     <div
-                      className={`verse-row${v.n === pendingVerse ? " jump-target" : ""}${v.n === spokenVerseNum ? " highlighted" : ""}`}
+                      className="verse-row"
                       data-verse={v.n}
                     >
                       <button
@@ -1594,10 +1594,10 @@ export default function App() {
           )}
           {character && (
             <>
-              <button type="button" className="back-tab" onClick={closeCharacter}>
+              <button type="button" className="back-tab character-back-tab" onClick={closeCharacter}>
                 <ArrowIcon dir="left" /> {t.backTab}
               </button>
-              <div className="splash-banner">
+              <div className="splash-banner character-banner">
                 <div className="splash-title">{character.name}</div>
               </div>
               <div className="caption-box bio-box" dangerouslySetInnerHTML={{ __html: renderBioHtml(character.bio) }} />

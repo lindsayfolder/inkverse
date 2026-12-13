@@ -74,7 +74,7 @@ export function ContentsModal({
   }
 
   return (
-    <div className={`modal-screen${open ? " open" : ""}`}>
+    <div className={`modal-screen contents-modal${open ? " open" : ""}`}>
       <div className="modal-head plain-title">
         <span className="modal-head-icon"><BookCellIcon /></span>
         <h2>{t.contentsTitle}</h2>

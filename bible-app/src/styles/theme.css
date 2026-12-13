@@ -47,7 +47,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 :root {
   /* Darkened a third time now: #e8dcc3/#f2e7d3/#d0c2a1 ->
      #d8cdb5/#e1d7c4/#c1b496 -> #c9bfa8/#d1c8b6/#b3a78c -> this
@@ -101,7 +100,7 @@
   /* This went through several rounds: a full-strength filled "pill" (an
      earlier color-mix toward transparent at 40%) read as too striking/
      glowing against a dark page on its own. A border (see the
-     .verse-row.highlighted rule below) plus just a faint wash here --
+     .verse-card.highlighted rule below) plus just a faint wash here --
      nowhere near the old fill's strength -- reads as a calmer "currently
      speaking" cursor instead, with the border rule's own soft box-shadow
      providing the actual glow. At this lightness the page's own default
@@ -410,8 +409,8 @@ button { font-family: inherit; }
    compare-toggle-btn) -- a reader found the original (~30px) too small. */
 .return-to-chip {
   flex: none; display: flex; align-items: center; gap: 6px; margin: 0 18px 8px; align-self: flex-start;
-  min-height: 42px; font-size: 14px; font-weight: 700; color: var(--azure); background: var(--azure-soft);
-  border: 1.5px solid var(--azure); border-radius: 21px; padding: 6px 16px; cursor: pointer;
+  min-height: 42px; font-size: 14px; font-weight: 700; color: #6b4e34; /* muted brown, matching a reader's request */
+  background: #CDBBAA; border: 1px solid var(--hairline); border-radius: 21px; padding: 6px 16px; cursor: pointer;
 }
 .return-to-chip:active { background: var(--azure); color: var(--paper-panel); }
 
@@ -539,7 +538,7 @@ button { font-family: inherit; }
    underlined label; wrapped into a card with an icon to match the rest of
    that page's redesigned look. */
 .chapter-head {
-  display: flex; align-items: center; gap: 12px; border: 2px solid var(--ink);
+  display: flex; align-items: center; gap: 12px; border: 1px solid var(--hairline);
   background: linear-gradient(180deg, color-mix(in srgb, white 14%, var(--paper-panel)), var(--paper-panel));
   border-radius: 16px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -571,10 +570,14 @@ button { font-family: inherit; }
 /* Top margin trimmed to 2px -- chapter-bar's own padding-bottom (6px) and
    view-scroll's padding-top (4px) already account for most of the ~14px
    rhythm this whole header block uses, so this doesn't need to add much
-   more on top. Border thinned to 1.5px, matching the rest of the block. */
-.tabbar { display: flex; gap: 6px; margin: 2px 2px 16px; background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 14px; padding: 4px; }
-.tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 10px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
-.tab-btn.active { background: var(--ink); color: var(--paper); }
+   more on top. Border thinned to a 1px hairline and a soft shadow added,
+   same recipe as the version-picker row above, so the two segmented
+   controls read as one family. */
+.tabbar { display: flex; gap: 2px; margin: 2px 2px 16px; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 4px; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16); }
+.tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 12px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
+/* Warmed from a flat ink fill to the version-picker's dark-brown
+   ink/gold-strong gradient, matching it exactly. */
+.tab-btn.active { background: linear-gradient(180deg, color-mix(in srgb, white 10%, color-mix(in srgb, var(--ink) 72%, var(--gold-strong) 28%)), color-mix(in srgb, var(--ink) 72%, var(--gold-strong) 28%)); color: var(--paper); box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.35); }
 /* Hairline divider between adjacent inactive tabs, same pseudo-element
    technique as the version row (a real border would follow the rounded
    corner and draw a curve instead of a straight line). */
@@ -595,17 +598,29 @@ button { font-family: inherit; }
    list where previously .verse-row had no visual box of its own at all. */
 /* .verse-list's own 11px gap (below) already spaces these apart, so no
    margin here -- adding one would double up with that gap. */
-.verse-card { border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--paper-panel)), var(--paper-panel)); border-radius: 14px; padding: 10px 12px; }
-.verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 8px; transition: background 0.6s ease; }
-.verse-row.highlighted { background: var(--highlight-overlay); }
+.verse-card { border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--paper-panel)), var(--paper-panel)); border-radius: 14px; padding: 10px 12px; transition: background 0.6s ease; }
+/* A saved color mark (note editor's highlighter) now tints the whole
+   card, moved up from just .verse-text -- its "See also" chips and
+   compare row read as part of the same marked block instead of sitting
+   on the plain card background outside it. */
+.verse-card[data-mark="yellow"] { background: var(--mark-yellow); }
+.verse-card[data-mark="green"] { background: var(--mark-green); }
+.verse-card[data-mark="blue"] { background: var(--mark-blue); }
+.verse-card[data-mark="pink"] { background: var(--mark-pink); }
+.verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 8px; }
+/* Highlighted/jump-target now tint the whole card (moved up from just
+   .verse-row), so a verse's "See also" cross-reference chips and compare
+   row -- siblings of .verse-row inside the same card -- read as part of
+   the same highlighted block instead of sitting outside it untinted. */
+.verse-card.highlighted { background: var(--highlight-overlay); }
 /* --highlight-text/--highlight-redletter-text are plain no-ops in every
    theme now (each is just var(--ink)/var(--red-letter), the verse-text
    defaults already) -- kept as their own variables rather than removed
    outright, since the border treatment just below is theme-specific and a
    future theme could still need its own text-contrast override here the
    same way an earlier, filled version of this highlight once did. */
-.verse-row.highlighted .verse-text:not([data-redletter="true"]) { color: var(--highlight-text); }
-.verse-row.highlighted .verse-text[data-redletter="true"] { color: var(--highlight-redletter-text); }
+.verse-card.highlighted .verse-text:not([data-redletter="true"]) { color: var(--highlight-text); }
+.verse-card.highlighted .verse-text[data-redletter="true"] { color: var(--highlight-redletter-text); }
 /* Dark mode only: a reader found the filled gold "pill" too striking
    against a dark page -- a border plus --highlight-overlay's own faint
    wash (see its definition) reads as a calmer "currently speaking" cursor
@@ -613,12 +628,12 @@ button { font-family: inherit; }
    rather than leaving it a flat, slightly floating-looking outline; a
    reader compared both and preferred the glow. Light mode keeps the
    original filled look unchanged. */
-:root[data-theme="dark"] .verse-row.highlighted {
+:root[data-theme="dark"] .verse-card.highlighted {
   border: 1.5px solid var(--speaking-highlight);
   box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .verse-row.highlighted {
+  :root:not([data-theme="light"]) .verse-card.highlighted {
     border: 1.5px solid var(--speaking-highlight);
     box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
   }
@@ -632,25 +647,23 @@ button { font-family: inherit; }
    an intentional exception below: a reader asked for it to match the same
    grey border as .highlighted there, accepting the two no longer being
    visually distinct in that theme specifically. */
-/* Solid --azure-soft, not a transparent mix: mixing azure's dark teal at low
-   opacity into the warm paper came out a muddy gray, unrecognizable as
-   "blue" -- the same solid azure-soft/azure pairing already used for
-   .return-to-chip etc. reads clearly as blue in both themes, and ink/
-   red-letter text already contrasts fine against it (checked both themes). */
-.verse-row.jump-target { background: var(--azure-soft); animation: verse-jump-ring 1.1s ease-out 2; }
+/* Switched from the solid --azure-soft/--azure pairing (still used
+   elsewhere, e.g. .return-to-chip) to a literal soft-copper color at a
+   reader's request, so this highlight specifically. */
+.verse-card.jump-target { background: #CDBBAA; animation: verse-jump-ring 1.1s ease-out 2; }
 @keyframes verse-jump-ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--azure) 75%, transparent); }
-  70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--azure) 0%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--azure) 0%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, #CDBBAA 75%, transparent); }
+  70% { box-shadow: 0 0 0 14px color-mix(in srgb, #CDBBAA 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, #CDBBAA 0%, transparent); }
 }
-:root[data-theme="dark"] .verse-row.jump-target {
+:root[data-theme="dark"] .verse-card.jump-target {
   background: transparent;
   animation: none;
   border: 1.5px solid var(--speaking-highlight);
   box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .verse-row.jump-target {
+  :root:not([data-theme="light"]) .verse-card.jump-target {
     background: transparent;
     animation: none;
     border: 1.5px solid var(--speaking-highlight);
@@ -659,18 +672,21 @@ button { font-family: inherit; }
 }
 .verse-num {
   flex: none; width: 28px; height: 28px; border-radius: 50%; border: none; padding: 0;
-  background: var(--azure-soft); color: var(--azure); display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--paper-panel), var(--ink) 12%); color: #6b4e34; /* muted brown, matching a reader's sample */
+  display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 15px; margin-top: 2px; font-variant-numeric: tabular-nums; cursor: pointer;
-  /* A faint dashed ring, not a filled icon, so it reads as "this is
-     tappable" without adding visible clutter down a long chapter of
-     otherwise-identical circles — removed once bookmarked, since the
-     solid gold fill below already signals "saved" on its own. */
-  outline: 1.5px dashed var(--ink-faint);
-  outline-offset: 2px;
-  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, outline-color 0.15s ease;
+  /* Scalloped/stamp-edge badge, matching a reader's reference screenshot --
+     a true alpha mask (not a painted ring or color trick), so the cut edge
+     stays pixel-accurate against .verse-card's gradient background no
+     matter where in the chapter a verse falls. Replaces the old floating
+     dashed outline, which this now does the job of on its own. */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='white'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='black' stroke-width='3' stroke-dasharray='1.4 4.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='white'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='black' stroke-width='3' stroke-dasharray='1.4 4.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-size: cover; mask-size: cover; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
 }
 .verse-num:active { transform: scale(0.88); }
-.verse-num.bookmarked { background: var(--gold); color: #1c1207; outline: none; }
+.verse-num.bookmarked { background: var(--gold); color: #1c1207; }
 .verse-text {
   font-size: calc(14px * var(--font-scale, 1)); line-height: 1.75; color: var(--ink); flex: 1;
   display: block; text-align: left; border: none; background: none;
@@ -682,10 +698,6 @@ button { font-family: inherit; }
   margin: calc(-4px * var(--font-scale, 1)) calc(-8px * var(--font-scale, 1));
   border-radius: calc(6px * var(--font-scale, 1)); font-family: inherit; cursor: pointer; transition: background 0.15s ease;
 }
-.verse-text[data-mark="yellow"] { background: var(--mark-yellow); }
-.verse-text[data-mark="green"] { background: var(--mark-green); }
-.verse-text[data-mark="blue"] { background: var(--mark-blue); }
-.verse-text[data-mark="pink"] { background: var(--mark-pink); }
 .verse-text[data-redletter="true"] { color: var(--red-letter); }
 .note-indicator {
   display: inline-block; width: 7px; height: 7px; margin-left: 5px; margin-bottom: 1px; border-radius: 50%;
@@ -744,7 +756,7 @@ button { font-family: inherit; }
 .point-title { font-weight: 500; font-size: calc(14.5px * var(--font-scale, 1)); color: var(--ink); margin: 0 0 2px; }
 .point-teaser { font-size: calc(12px * var(--font-scale, 1)); color: var(--ink-soft); line-height: 1.4; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .point-arrow {
-  flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--azure-soft); color: var(--azure);
+  flex: none; width: 30px; height: 30px; border-radius: 50%; background: #B8BABC; /* reader-specified gray, matching .ai-tag */ color: var(--azure);
   display: flex; align-items: center; justify-content: center;
 }
 .point-arrow svg { width: 15px; height: 15px; }
@@ -759,13 +771,13 @@ button { font-family: inherit; }
 .plans-group-head span { flex: none; font-weight: 800; font-size: 14.5px; letter-spacing: 0.04em; color: var(--ink-soft); }
 .plans-group-head .plans-group-line { flex: 1; height: 1.5px; background: var(--hairline); }
 
-.plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 .plan-card:active { transform: translateY(1px) scale(0.99); }
 .plan-top { display: flex; align-items: center; gap: 12px; }
 .plan-badge { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 19px; background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
 .plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
 .plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
-.plan-title { flex: 1; min-width: 0; font-weight: 800; font-size: calc(15.5px * var(--font-scale, 1)); color: var(--ink); }
+.plan-title { flex: 1; min-width: 0; font-weight: 800; font-size: calc(15.5px * var(--font-scale, 1)); color: #35291F; /* espresso */ }
 .plan-chevron { flex: none; font-family: "Bangers", sans-serif; color: var(--ink-faint); font-size: 16px; }
 
 .plan-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; margin-top: 12px; }
@@ -783,7 +795,7 @@ button { font-family: inherit; }
 .explain-head { display: flex; align-items: center; gap: 7px; margin: 4px 2px 10px; color: var(--azure); }
 .explain-head span { font-weight: 800; font-size: 14.8px; letter-spacing: 0.08em; text-transform: uppercase; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.theme-tag { font-size: 13.5px; font-weight: 800; color: var(--azure); background: var(--azure-soft); border-radius: 20px; padding: 4px 11px; }
+.theme-tag { font-size: 13.5px; font-weight: 800; color: var(--azure); background: #B8BABC; /* reader-specified gray */ border-radius: 20px; padding: 4px 11px; }
 .verse-tag { font-size: 13.5px; font-weight: 800; color: var(--gold-strong); background: var(--paper-panel); border: 2px solid var(--ink); border-radius: 20px; padding: 3px 10px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .verse-tag:active { transform: translateY(1px) scale(0.96); }
 .explain-points { margin: 10px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 9px; }
@@ -794,10 +806,22 @@ button { font-family: inherit; }
 .people-row .tag-row { gap: 9px; }
 /* font-weight lightened from 800 to 600 -- a reader found the names too
    heavy/bulky against their already-bordered pill. */
-.person-tag { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(12px * var(--font-scale, 1)); font-weight: 600; color: var(--gold-strong); background: var(--paper-panel); border: 1.5px solid var(--ink); border-radius: 16px; padding: 5px 11px; cursor: pointer; }
+/* Neutral muted-tan pill with a thin hairline border and muted-brown
+   text, matching a reader's reference screenshot -- replaces the gold
+   text/thick-black-border look. .person-tag.more (the azure "+N" overflow
+   chip below) is intentionally left as its own distinct color. */
+.person-tag { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(12px * var(--font-scale, 1)); font-weight: 600; color: #6b4e34; background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); border: 1px solid var(--hairline); border-radius: 16px; padding: 5px 11px; cursor: pointer; }
 .person-tag:active { background: var(--gold); color: #1c1207; }
 .person-tag.more { color: var(--azure); border-color: var(--azure); background: var(--azure-soft); }
 .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
+/* Dark mode only: the muted-brown text above is a literal light-mode
+   color and reads as muddy/low-contrast on a near-black pill -- a reader
+   called the previous gold-on-dark look here "perfect," so dark mode
+   keeps that instead of following light mode's brown. */
+:root[data-theme="dark"] .person-tag { color: var(--gold-strong); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .person-tag { color: var(--gold-strong); }
+}
 
 .bio-box h3 { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 0.02em; color: var(--ink); margin: 14px 0 6px; }
 .bio-box h3:first-child { margin-top: 0; }
@@ -818,6 +842,10 @@ button { font-family: inherit; }
 
 .back-tab { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--azure); background: var(--azure-soft); border-radius: 20px; font-weight: 800; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--azure); padding: 9px 16px; margin-bottom: 14px; cursor: pointer; }
 .back-tab:active { transform: translateY(1px) scale(0.97); }
+/* Contents modal and the character-bio detail page -- thinned to a
+   hairline border at a reader's request, scoped so Plans' own .back-tab
+   is unaffected. */
+.contents-modal .back-tab, .character-back-tab { border: 1px solid var(--hairline); }
 /* Insights point-detail page only -- a neutral outlined pill instead of
    .back-tab's azure one, matching a reader's reference screenshot.
    Scoped to its own class rather than touching .back-tab itself, which
@@ -829,6 +857,9 @@ button { font-family: inherit; }
 }
 .point-back-tab:active { transform: translateY(1px) scale(0.97); }
 .splash-banner { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--gold); color: #1c1207; box-shadow: 3px 3px 0 var(--hairline); margin-bottom: 16px; }
+/* Character-bio banner -- border thinned to a hairline at a reader's
+   request, keeping the rest of the flat-gold/hard-comic-shadow look. */
+.splash-banner.character-banner { border: 1px solid var(--hairline); }
 /* Point-detail banner only (the character-bio page keeps plain
    .splash-banner above, unscoped) -- a gradient fill and thin border
    instead of the flat-gold/hard-comic-shadow look, matching a reader's
@@ -842,7 +873,7 @@ button { font-family: inherit; }
 .splash-banner .point-num { background: var(--paper-panel); }
 .splash-title { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 19px; letter-spacing: 0.02em; line-height: 1.2; }
 
-.ai-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--azure); background: var(--azure-soft); border-radius: 20px; padding: 4px 10px; margin-bottom: 12px; }
+.ai-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--azure); background: #B8BABC; /* reader-specified gray */ border-radius: 20px; padding: 4px 10px; margin-bottom: 12px; }
 .ai-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--azure); }
 
 .caption-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
@@ -1064,6 +1095,10 @@ button { font-family: inherit; }
   transition: transform 0.1s ease;
 }
 .goto-chapter-btn:active { transform: scale(0.97); }
+/* Contents modal only -- thinned to a hairline border at a reader's
+   request, scoped so Plans' own "I've read today's chapters"/Start/
+   Restart buttons (also .goto-chapter-btn) are unaffected. */
+.contents-modal .goto-chapter-btn { border: 1px solid var(--hairline); }
 /* "I've Read Today's Chapters" only -- .goto-chapter-btn is shared with
    Start Plan/Restart here and ContentsModal's own button, so this needs
    its own class rather than bumping the shared rule's 17px for everyone. */
@@ -1175,7 +1210,7 @@ button { font-family: inherit; }
 
 .chapter-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .chapter-cell {
-  border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--paper-panel)), var(--paper-panel));
+  border: 1px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--paper-panel)), var(--paper-panel));
   border-radius: 16px; padding: 10px 0; text-align: center; font-weight: 800; font-size: 16px; color: var(--gold-strong);
   box-shadow: 0 1px 3px var(--shadow); cursor: pointer; transition: transform 0.1s ease, background 0.1s ease;
 }
@@ -1184,7 +1219,7 @@ button { font-family: inherit; }
    with the same soft gradient every other cell gets -- a reader wanted
    to see at a glance which one that is while browsing the rest. */
 .chapter-cell.current { background: var(--gold-strong); border-color: var(--gold-strong); color: #fff; }
-.verse-cell { background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--azure-soft)), var(--azure-soft)); border-color: var(--azure); color: var(--azure); }
+.verse-cell { background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--azure-soft)), var(--azure-soft)); border-color: var(--hairline); color: var(--azure); }
 .verse-cell:active { background: var(--azure); color: #fff; }
 .verse-cell.current { background: var(--azure); border-color: var(--azure); color: #fff; }
 
@@ -1225,7 +1260,7 @@ button { font-family: inherit; }
   margin: calc(-5px * var(--font-scale, 1)) calc(-9px * var(--font-scale, 1));
 }
 /* Same --mark-* colors the main reading view uses for a highlighted verse
-   (see .verse-text[data-mark] below) -- deliberately the same subtlety,
+   (see .verse-card[data-mark] above) -- deliberately the same subtlety,
    not the bright/candy version an earlier draft of this tried, which read
    as too loud for a whole page of saved verses. */
 .result-snippet[data-mark="yellow"], .result-snippet[data-mark="green"],
@@ -1248,6 +1283,12 @@ button { font-family: inherit; }
   display: flex; flex-direction: column; gap: calc(9px * var(--font-scale, 1)); width: 100%; text-align: left; cursor: pointer;
   font: inherit; color: inherit; border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 16px;
   padding: 12px 14px 14px; margin-bottom: 12px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* The highlight/mark snippet below uses a negative margin (see
+     .result-snippet.bookmark-highlight and [data-mark]) so its own
+     rounded corners sat close enough to this card's to visibly poke past
+     the card's border at the bottom corners -- clipped to this card's
+     own rounding instead, at a reader's request. */
+  overflow: hidden;
 }
 .bookmark-row:active { transform: translateY(1px) scale(0.99); }
 /* Bookmarks only -- they have no color of their own the way a
