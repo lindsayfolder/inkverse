@@ -280,9 +280,16 @@ button { font-family: inherit; }
      bottom margin matches the ~14px rhythm used through this whole
      header block. Border thinned again to a soft 1px hairline, matching
      a reader's reference screenshot. */
-  background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px;
+  background: var(--paper-panel); border: 1px solid #35291F; /* espresso, at a reader's request -- not the shared --azure token, so links/buttons elsewhere stay azure */ border-radius: 16px;
   padding: 4px; margin: 0 8px 14px; gap: 2px; flex-wrap: nowrap;
   box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16);
+}
+/* Dark mode only: the literal espresso border above is nearly invisible
+   on the dark panel background -- kept as the existing neutral hairline
+   there instead, at a reader's request. */
+:root[data-theme="dark"] .lang-row:not(.compare-row) { border-color: var(--hairline); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { border-color: var(--hairline); }
 }
 .lang-row:not(.compare-row) .lang-pill,
 .lang-row:not(.compare-row) .compare-toggle-btn {
@@ -870,7 +877,7 @@ button { font-family: inherit; }
    chip below) is intentionally left as its own distinct color. */
 .person-tag { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(12px * var(--font-scale, 1)); font-weight: 600; color: #6b4e34; background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); border: 1px solid var(--hairline); border-radius: 16px; padding: 5px 11px; cursor: pointer; }
 .person-tag:active { background: var(--gold); color: #1c1207; }
-.person-tag.more { color: var(--azure); border-color: var(--azure); background: var(--azure-soft); }
+.person-tag.more { color: var(--azure); border-color: var(--hairline); background: var(--azure-soft); }
 .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
 /* Dark mode only: the muted-brown text above is a literal light-mode
    color and reads as muddy/low-contrast on a near-black pill -- switched
