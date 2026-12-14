@@ -121,7 +121,16 @@ export default defineConfig({
               // Bumped again to v14: 1 Kings 9:24 (zh-hans/zh-hant) used
               // the wrong pronoun -- 他 (him) where the subject is
               // Pharaoh's daughter, should be 她 (her).
-              cacheName: "bible-text-v14",
+              // Bumped again to v15: two garbled-duplication typos found in
+              // a routine audit -- 1 Kings 14:5 had "此此如此" (should be
+              // "如此如此", matching KJV "thus and thus shalt thou say"),
+              // and 1 John 4:2 had a duplicated 的/的 ("...神的的；" should
+              // be "...肉身來的，就是出於神的；", matching KJV "is come in
+              // the flesh is of God"). Both zh-hans and zh-hant.
+              // Bumped again to v16: Revelation 3:20 had "我與他他與我一同
+              // 坐席" (duplicated 他) -- should be "我與他，他也與我一同坐
+              // 席", matching KJV "I will sup with him, and he with me".
+              cacheName: "bible-text-v16",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -152,7 +161,12 @@ export default defineConfig({
               // 於, 系 for 繫) in a handful of zh-hant insights files
               // (gen, exo, num, 1ch) and 於 instead of 于 in a few
               // zh-hans ones (psa, pro, lev, mar).
-              cacheName: "bible-insights-v7",
+              // Bumped again to v8: Revelation's and Job's commentary each
+              // quoted a verse with a duplicated character ("他他") --
+              // see bible-text-v16's note for the Revelation 3:20 case,
+              // which this insights entry quotes directly; Job ch.37
+              // point 4 had its own separate "與他他處" typo.
+              cacheName: "bible-insights-v8",
               // 66 books x 3 languages = 198 — maxEntries was also 200,
               // leaving almost no headroom before LRU eviction started
               // dropping already-cached books. Bumped for breathing room.
