@@ -431,6 +431,14 @@ button { font-family: inherit; }
   background: #CDBBAA; border: 1px solid var(--hairline); border-radius: 21px; padding: 6px 16px; cursor: pointer;
 }
 .return-to-chip:active { background: var(--azure); color: var(--paper-panel); }
+/* Dark mode only: the literal light-mode tan background/brown text above
+   reads as an out-of-place bright patch on a near-black page -- switched
+   to the same theme-aware dark pill look as .person-tag (which mixes in
+   --paper-panel, so it's dark here) at a reader's request. */
+:root[data-theme="dark"] .return-to-chip { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: #E6E1D9; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .return-to-chip { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: #E6E1D9; }
+}
 
 /* Strong's word-study prototype (App.tsx's renderStrongsVerse + lib/strongs.ts).
    A dotted underline, not a solid pill, so a chapter full of tagged words
@@ -704,6 +712,14 @@ button { font-family: inherit; }
   transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
 }
 .verse-num:active { transform: scale(0.88); }
+/* Dark mode only: the muted-brown number above is a literal light-mode
+   color and is nearly invisible on the badge's near-black dark-mode
+   background -- switched to white at a reader's request, then to the
+   same --ink-soft tone as the body text for consistency between the two. */
+:root[data-theme="dark"] .verse-num:not(.bookmarked) { color: var(--ink-soft); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-num:not(.bookmarked) { color: var(--ink-soft); }
+}
 .verse-num.bookmarked { background: var(--gold); color: #1c1207; }
 .verse-text {
   font-size: calc(14px * var(--font-scale, 1)); line-height: 1.75; color: var(--ink); flex: 1;
@@ -717,6 +733,14 @@ button { font-family: inherit; }
   border-radius: calc(6px * var(--font-scale, 1)); font-family: inherit; cursor: pointer; transition: background 0.15s ease;
 }
 .verse-text[data-redletter="true"] { color: var(--red-letter); }
+/* Dark mode only: body/verse text switched to the same muted tone as the
+   active version-pill/tab backgrounds (--ink-soft, #c9c2ab) at a reader's
+   request -- the plain --ink off-white read as too bright. Red-letter
+   text is excluded so Jesus's words stay red. */
+:root[data-theme="dark"] .verse-text:not([data-redletter="true"]) { color: var(--ink-soft); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-text:not([data-redletter="true"]) { color: var(--ink-soft); }
+}
 .note-indicator {
   display: inline-block; width: 7px; height: 7px; margin-left: 5px; margin-bottom: 1px; border-radius: 50%;
   background: var(--azure); vertical-align: middle;
@@ -778,6 +802,14 @@ button { font-family: inherit; }
   display: flex; align-items: center; justify-content: center;
 }
 .point-arrow svg { width: 15px; height: 15px; }
+/* Dark mode only: the flat gray background/azure arrow above reads as an
+   out-of-place bright patch on a near-black page -- switched to the same
+   dark pill look as .person-tag (the Scripture page's name pills) and
+   the --ink-soft arrow color, at a reader's request. */
+:root[data-theme="dark"] .point-arrow { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .point-arrow { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+}
 
 /* Reading Plans list: grouped into In Progress / Completed / More Plans,
    each plan wrapped in its own card -- replaces the old single flat list
@@ -814,6 +846,14 @@ button { font-family: inherit; }
 .explain-head span { font-weight: 800; font-size: 14.8px; letter-spacing: 0.08em; text-transform: uppercase; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .theme-tag { font-size: 13.5px; font-weight: 800; color: var(--azure); background: #B8BABC; /* reader-specified gray */ border-radius: 20px; padding: 4px 11px; }
+/* Dark mode only: the flat gray background/azure text above reads as an
+   out-of-place bright patch on a near-black page -- switched to the same
+   dark pill look as .person-tag (the Scripture page's name pills) and
+   the --ink-soft text color, at a reader's request. */
+:root[data-theme="dark"] .theme-tag { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-tag { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+}
 .verse-tag { font-size: 13.5px; font-weight: 800; color: var(--gold-strong); background: var(--paper-panel); border: 2px solid var(--ink); border-radius: 20px; padding: 3px 10px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .verse-tag:active { transform: translateY(1px) scale(0.96); }
 .explain-points { margin: 10px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 9px; }
@@ -882,6 +922,10 @@ button { font-family: inherit; }
    hairline border at a reader's request, scoped so Plans' own .back-tab
    is unaffected. */
 .contents-modal .back-tab, .character-back-tab { border: 1px solid var(--hairline); }
+/* Reading-plan detail page's own back button -- same hairline treatment,
+   scoped to its head-row wrapper so other .back-tab instances (e.g. the
+   plan list's own back button) are unaffected. */
+.plan-detail-head-row .back-tab { border: 1px solid var(--hairline); }
 /* Insights point-detail page only -- a neutral outlined pill instead of
    .back-tab's azure one, matching a reader's reference screenshot.
    Scoped to its own class rather than touching .back-tab itself, which
@@ -911,6 +955,14 @@ button { font-family: inherit; }
 
 .ai-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--azure); background: #B8BABC; /* reader-specified gray */ border-radius: 20px; padding: 4px 10px; margin-bottom: 12px; }
 .ai-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--azure); }
+/* Dark mode only: the flat gray background above reads as an
+   out-of-place bright patch on a near-black page -- switched to the same
+   dark pill look as .person-tag (the Scripture page's name pills) and
+   the --ink-soft text color, at a reader's request. */
+:root[data-theme="dark"] .ai-tag { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ai-tag { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+}
 
 .caption-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
 .caption-box b { color: var(--ink); }
@@ -972,6 +1024,13 @@ button { font-family: inherit; }
 .devotional-block.zh .devotional-para {
   font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
   font-weight: 450; font-size: calc(13.2px * var(--font-scale, 1)); line-height: 1.8; letter-spacing: normal;
+}
+/* Dark mode only, Chinese devotional body text -- switched to the same
+   --ink-soft tone as the Scripture page's body text/verse numbers at a
+   reader's request. English .devotional-para is unaffected. */
+:root[data-theme="dark"] .devotional-block.zh .devotional-para { color: var(--ink-soft); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .devotional-block.zh .devotional-para { color: var(--ink-soft); }
 }
 
 .chapter-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
@@ -1161,7 +1220,7 @@ button { font-family: inherit; }
 /* "I've Read Today's Chapters" only -- .goto-chapter-btn is shared with
    Start Plan/Restart here and ContentsModal's own button, so this needs
    its own class rather than bumping the shared rule's 17px for everyone. */
-.goto-chapter-btn.plan-mark-complete-btn { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; }
+.goto-chapter-btn.plan-mark-complete-btn { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; border: 1px solid var(--hairline); }
 .goto-chapter-btn:disabled { opacity: 0.5; cursor: default; }
 
 .plan-progress-mini { font-size: 12px; font-weight: 800; color: var(--azure); margin: 2px 0 0; }
@@ -1200,7 +1259,7 @@ button { font-family: inherit; }
    "Mark 1-8", not eight. */
 .plan-reading-group {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
-  border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 16px;
+  border: 1px solid var(--hairline); background: var(--paper-panel); border-radius: 16px;
   padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
   box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.12);
 }
@@ -1228,7 +1287,7 @@ button { font-family: inherit; }
 .plan-jump-wrap { margin-top: 10px; }
 .plan-jump-row {
   display: flex; align-items: center; gap: 8px; width: 100%;
-  border: 1.5px solid var(--hairline); background: var(--paper-panel); border-radius: 14px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--hairline); background: var(--paper-panel); border-radius: 14px; padding: 12px 14px; cursor: pointer;
 }
 .plan-jump-icon { flex: none; color: var(--ink-faint); display: flex; }
 .plan-jump-label { flex: 1; font-weight: 700; font-size: 14.5px; color: var(--ink-soft); }
