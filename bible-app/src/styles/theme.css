@@ -896,8 +896,17 @@ button { font-family: inherit; }
    chip below) is intentionally left as its own distinct color. */
 .person-tag { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(12px * var(--font-scale, 1)); font-weight: 600; color: #6b4e34; background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); border: 1px solid var(--hairline); border-radius: 16px; padding: 5px 11px; cursor: pointer; }
 .person-tag:active { background: var(--gold); color: #1c1207; }
-.person-tag.more { color: var(--azure); border-color: var(--hairline); background: var(--azure-soft); }
-.person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
+/* Light mode: matches the regular .person-tag color combo at a reader's
+   request, with its background a further 5% darker. Dark mode keeps its
+   original azure look below, unchanged. */
+.person-tag.more { color: #6b4e34; border-color: var(--hairline); background: color-mix(in srgb, black 5%, color-mix(in srgb, var(--paper-panel), var(--ink) 6%)); }
+.person-tag.more:active { background: var(--gold); color: #1c1207; }
+:root[data-theme="dark"] .person-tag.more { color: var(--azure); background: var(--azure-soft); }
+:root[data-theme="dark"] .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .person-tag.more { color: var(--azure); background: var(--azure-soft); }
+  :root:not([data-theme="light"]) .person-tag.more:active { background: var(--azure); color: var(--paper-panel); }
+}
 /* Dark mode only: the muted-brown text above is a literal light-mode
    color and reads as muddy/low-contrast on a near-black pill -- switched
    to a literal warm/muted off-white at a reader's request (replaces the
