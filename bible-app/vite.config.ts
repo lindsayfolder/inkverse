@@ -331,7 +331,14 @@ export default defineConfig({
               //
               // Bumped to v8: a routine audit found stray 于 instead of 於
               // in 3 zh-hant bios (moab, benammi, david).
-              cacheName: "bible-characters-v8",
+              //
+              // Bumped to v9: 3 bios' own name field/bio text didn't match
+              // how scripture spells the same person -- Ephron (zh-hant
+              // only: 以弗侖 -> 以弗崙), Damaris (both languages: 大馬里/
+              // 大马里 -> 大馬哩/大马哩), and both Alexanders (both
+              // languages: 亞歷山大/亚历山大 -> 亞力山大/亚力山大, matching
+              // Acts 19 and 1-2 Timothy).
+              cacheName: "bible-characters-v9",
               expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
