@@ -366,7 +366,14 @@ export default defineConfig({
               // 亚比利, Romans 16:10), Junia (猶妮亞/犹妮亚 -> 猶尼亞/
               // 犹尼亚, Romans 16:7), Patrobas (帕羅巴/帕罗巴 -> 八羅巴/
               // 八罗巴, Romans 16:14).
-              cacheName: "bible-characters-v10",
+              //
+              // Bumped to v11: 5 more bios had the same name-vs-scripture
+              // mismatch -- Hermogenes (基模根 -> 黑摩其尼, 2 Tim 1:15),
+              // Jambres (姜伯利 -> 佯庇, 2 Tim 3:8), Tertullus (帖土羅/
+              // 帖土罗 -> 帖士羅/帖士罗, a single-character 土/士 typo,
+              // Acts 24:1), Artemas (亞帕底/亚帕底 -> 亞提馬/亚提马,
+              // Titus 3:12), Blastus (巴斯都 -> 伯拉斯都, Acts 12:20).
+              cacheName: "bible-characters-v11",
               expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
