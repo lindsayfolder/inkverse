@@ -20,12 +20,19 @@ async function loadPlugin() {
   return LocalNotifications;
 }
 
-export async function scheduleReminder(time: string, title: string, body: string): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+// "granted" actually scheduled it; "denied" means the OS-level notification
+// permission isn't there (the toggle itself gives no sign of this, since it's
+// just a stored preference, so the caller needs this to warn the reader
+// instead of leaving a reminder that silently never fires); "unavailable"
+// covers the PWA and any other case where there's nothing to schedule.
+export type ScheduleResult = "granted" | "denied" | "unavailable";
+
+export async function scheduleReminder(time: string, title: string, body: string): Promise<ScheduleResult> {
+  if (!Capacitor.isNativePlatform()) return "unavailable";
   try {
     const LocalNotifications = await loadPlugin();
     const perm = await LocalNotifications.requestPermissions();
-    if (perm.display !== "granted") return;
+    if (perm.display !== "granted") return "denied";
     const [hour, minute] = time.split(":").map(Number);
     await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
     await LocalNotifications.schedule({
@@ -41,9 +48,11 @@ export async function scheduleReminder(time: string, title: string, body: string
         },
       ],
     });
+    return "granted";
   } catch {
-    // Permission denied, or the native plugin genuinely isn't available --
-    // either way, reading plans still work fine without the reminder.
+    // The native plugin genuinely isn't available -- reading plans still
+    // work fine without the reminder.
+    return "unavailable";
   }
 }
 

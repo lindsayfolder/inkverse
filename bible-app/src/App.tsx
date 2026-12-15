@@ -345,7 +345,12 @@ export default function App() {
   // doesn't try to diff against what's currently scheduled.
   useEffect(() => {
     if (settings.planReminderEnabled) {
-      scheduleReminder(settings.planReminderTime, t.plansTitle, t.planReminderNotificationBody);
+      scheduleReminder(settings.planReminderTime, t.plansTitle, t.planReminderNotificationBody).then((result) => {
+        // The toggle is just a stored preference, so a denied OS permission
+        // would otherwise leave it switched on while never actually firing --
+        // surfaced here rather than left silent (see lib/planReminder.ts).
+        if (result === "denied") toast(t.planReminderPermissionDeniedToast);
+      });
     } else {
       cancelReminder();
     }
