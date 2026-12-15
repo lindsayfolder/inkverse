@@ -459,9 +459,9 @@ button { font-family: inherit; }
    reads as an out-of-place bright patch on a near-black page -- switched
    to the same theme-aware dark pill look as .person-tag (which mixes in
    --paper-panel, so it's dark here) at a reader's request. */
-:root[data-theme="dark"] .return-to-chip { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: #E6E1D9; }
+:root[data-theme="dark"] .return-to-chip { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: #E6E1D9; border-width: 2px; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .return-to-chip { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: #E6E1D9; }
+  :root:not([data-theme="light"]) .return-to-chip { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: #E6E1D9; border-width: 2px; }
 }
 
 /* Strong's word-study prototype (App.tsx's renderStrongsVerse + lib/strongs.ts).
