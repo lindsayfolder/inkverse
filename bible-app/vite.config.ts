@@ -130,7 +130,12 @@ export default defineConfig({
               // Bumped again to v16: Revelation 3:20 had "我與他他與我一同
               // 坐席" (duplicated 他) -- should be "我與他，他也與我一同坐
               // 席", matching KJV "I will sup with him, and he with me".
-              cacheName: "bible-text-v16",
+              // Bumped again to v17: Acts 8:27's "埃提阿伯" (archaic 1919
+              // CUV transliteration of Ethiopia) updated to the modern
+              // standard term -- 埃塞俄比亚 (zh-hans, Mainland standard) /
+              // 衣索匹亞 (zh-hant, Taiwan standard), matching 和合本2010
+              // (RCUV) and every other current Bible translation/app.
+              cacheName: "bible-text-v17",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
