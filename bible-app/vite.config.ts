@@ -166,7 +166,10 @@ export default defineConfig({
               // see bible-text-v16's note for the Revelation 3:20 case,
               // which this insights entry quotes directly; Job ch.37
               // point 4 had its own separate "與他他處" typo.
-              cacheName: "bible-insights-v8",
+              // Bumped again to v9: 42 insights files used 西奈 for Mount
+              // Sinai while scripture consistently uses 西乃 -- see
+              // bible-book-intro-v3's note for the full cross-track count.
+              cacheName: "bible-insights-v9",
               // 66 books x 3 languages = 198 — maxEntries was also 200,
               // leaving almost no headroom before LRU eviction started
               // dropping already-cached books. Bumped for breathing room.
@@ -218,7 +221,14 @@ export default defineConfig({
               // any of the affected spellings, so this bump turned out to
               // be unneeded. Left as v2 rather than reverted, since
               // reverting now would just be a second unnecessary bump.
-              cacheName: "bible-book-intro-v2",
+              // Bumped again to v3: a place-name consistency audit found
+              // 西奈 used for Mount Sinai across 54 files total (both
+              // languages) in insights/explain/devotional/bookintro, where
+              // scripture consistently uses 西乃 -- fixed to match
+              // scripture, same approach as the character-bio fixes above.
+              // bible-insights-v9, bible-explain-v6, bible-devotional-v3
+              // bumped alongside this for the same reason.
+              cacheName: "bible-book-intro-v3",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -262,7 +272,10 @@ export default defineConfig({
               // Bumped again to v3 alongside bible-insights-v3.
               // Bumped again to v5: a routine audit found a stray 于
               // instead of 於 in one zh-hant file (exo).
-              cacheName: "bible-explain-v5",
+              // Bumped again to v6: 8 files used 西奈 for Mount Sinai
+              // where scripture uses 西乃 -- see bible-book-intro-v3's
+              // note for the full cross-track fix.
+              cacheName: "bible-explain-v6",
               expiration: { maxEntries: 260, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -277,7 +290,10 @@ export default defineConfig({
             options: {
               // Bumped to v2: a routine audit found a stray 於 instead of
               // 于 in one zh-hans file (gen, exo).
-              cacheName: "bible-devotional-v2",
+              // Bumped again to v3: 2 files used 西奈 for Mount Sinai
+              // where scripture uses 西乃 -- see bible-book-intro-v3's
+              // note for the full cross-track fix.
+              cacheName: "bible-devotional-v3",
               expiration: { maxEntries: 260, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -338,7 +354,14 @@ export default defineConfig({
               // 大马里 -> 大馬哩/大马哩), and both Alexanders (both
               // languages: 亞歷山大/亚历山大 -> 亞力山大/亚力山大, matching
               // Acts 19 and 1-2 Timothy).
-              cacheName: "bible-characters-v9",
+              //
+              // Bumped to v10: 4 more bios (both languages, 8 files) had
+              // the same name-vs-scripture mismatch -- Aeneas (埃尼亞/
+              // 埃尼亚 -> 以尼雅, Acts 9:32-35), Apelles (阿比利 -> 亞比利/
+              // 亚比利, Romans 16:10), Junia (猶妮亞/犹妮亚 -> 猶尼亞/
+              // 犹尼亚, Romans 16:7), Patrobas (帕羅巴/帕罗巴 -> 八羅巴/
+              // 八罗巴, Romans 16:14).
+              cacheName: "bible-characters-v10",
               expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
