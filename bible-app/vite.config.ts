@@ -135,7 +135,17 @@ export default defineConfig({
               // standard term -- 埃塞俄比亚 (zh-hans, Mainland standard) /
               // 衣索匹亞 (zh-hant, Taiwan standard), matching 和合本2010
               // (RCUV) and every other current Bible translation/app.
-              cacheName: "bible-text-v17",
+              // Bumped again to v18: "約但/约但" (archaic 1919 CUV
+              // transliteration of the Jordan river/region) updated to
+              // "約旦/约旦", the modern standard spelling adopted in the
+              // 1988 revision and retained by 和合本2010 (RCUV) -- 220
+              // occurrences per language across 30 scripture files each.
+              // Also in this bump: a bracket-balance audit found 23
+              // missing/stray full-width quotation marks (「」『』) across
+              // 8 files (luk-2, job, gen-3, jer-1, jer-2, est, ezr, joh),
+              // each verified against the file's own internal parallel
+              // structure before fixing. Both zh-hans and zh-hant.
+              cacheName: "bible-text-v18",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -373,7 +383,11 @@ export default defineConfig({
               // 帖土罗 -> 帖士羅/帖士罗, a single-character 土/士 typo,
               // Acts 24:1), Artemas (亞帕底/亚帕底 -> 亞提馬/亚提马,
               // Titus 3:12), Blastus (巴斯都 -> 伯拉斯都, Acts 12:20).
-              cacheName: "bible-characters-v11",
+              //
+              // Bumped to v12: 14 bios per language referenced "約但/约但"
+              // (archaic Jordan spelling) in their own bio text -- updated
+              // to "約旦/约旦" alongside bible-text-v18's scripture fix.
+              cacheName: "bible-characters-v12",
               expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
