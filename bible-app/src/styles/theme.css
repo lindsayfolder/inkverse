@@ -427,6 +427,12 @@ button { font-family: inherit; }
   text-underline-offset: 2px;
 }
 .xref-tag:active { color: var(--azure); }
+/* Light mode only: the cross-reference link text above reads a little
+   too faint at a reader's request -- darkened 10% by mixing in black. */
+:root[data-theme="light"] .xref-tag { color: color-mix(in srgb, black 10%, var(--ink-faint)); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .xref-tag { color: color-mix(in srgb, black 10%, var(--ink-faint)); }
+}
 /* The "Back to X" breadcrumb a key-verse/cross-reference jump leaves
    behind (see goToChapter's rememberFrom) -- sits right above the
    chapter-bar, same azure as the xref tags that most often create it.
