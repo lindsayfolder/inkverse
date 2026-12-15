@@ -90,7 +90,7 @@
   --mark-blue: #b7d6ec;
   --mark-pink: #f0c3d8;
   --red-letter: #a8391a;
-  --highlight-overlay: color-mix(in srgb, var(--gold) 28%, transparent);
+  --highlight-overlay: #CDBBAA; /* same tan as the cross-reference jump-target card, at a reader's request */
   --highlight-text: var(--ink);
   --highlight-redletter-text: var(--red-letter);
 }
@@ -441,7 +441,7 @@ button { font-family: inherit; }
 .return-to-chip {
   flex: none; display: flex; align-items: center; gap: 6px; margin: 0 18px 8px; align-self: flex-start;
   min-height: 42px; font-size: 14px; font-weight: 700; color: #6b4e34; /* muted brown, matching a reader's request */
-  background: #CDBBAA; border: 1px solid var(--hairline); border-radius: 21px; padding: 6px 16px; cursor: pointer;
+  background: color-mix(in srgb, black 10%, #CDBBAA); border: 1px solid var(--hairline); border-radius: 21px; padding: 6px 16px; cursor: pointer;
 }
 .return-to-chip:active { background: var(--azure); color: var(--paper-panel); }
 /* Dark mode only: the literal light-mode tan background/brown text above
