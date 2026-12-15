@@ -444,6 +444,17 @@ button { font-family: inherit; }
   background: color-mix(in srgb, black 10%, #CDBBAA); border: 1px solid var(--hairline); border-radius: 21px; padding: 6px 16px; cursor: pointer;
 }
 .return-to-chip:active { background: var(--azure); color: var(--paper-panel); }
+/* Light mode only: tested every value between 1px and 2px (1.05, 1.5,
+   1.9...) and all of them render identically to flat 1px in this
+   browser engine -- border-width below 2px only supports whole-pixel
+   steps here, confirmed by measuring actual rendered box dimensions,
+   not just the computed-style string. 2px is the smallest value that
+   actually renders thicker, so used that instead of the originally
+   requested 5%. Dark mode keeps the original 1px hairline. */
+:root[data-theme="light"] .return-to-chip { border-width: 2px; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .return-to-chip { border-width: 2px; }
+}
 /* Dark mode only: the literal light-mode tan background/brown text above
    reads as an out-of-place bright patch on a near-black page -- switched
    to the same theme-aware dark pill look as .person-tag (which mixes in
