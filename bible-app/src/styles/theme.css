@@ -632,6 +632,19 @@ button { font-family: inherit; }
 /* .verse-list's own 11px gap (below) already spaces these apart, so no
    margin here -- adding one would double up with that gap. */
 .verse-card { border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--paper-panel)), var(--paper-panel)); border-radius: 14px; padding: 10px 12px; transition: background 0.6s ease; }
+/* Dark mode only: the card background above reads as too bright/washed
+   out against the page at a reader's request -- darkened another 10% by
+   mixing in black (now ~19% darker than --paper-panel overall, after two
+   rounds), without touching the shared --paper-panel token (used
+   elsewhere for buttons/modals that weren't reported as too bright). */
+:root[data-theme="dark"] .verse-card:not([data-mark]) {
+  background: linear-gradient(180deg, color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, color-mix(in srgb, white 10%, var(--paper-panel)))), color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, var(--paper-panel))));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-card:not([data-mark]) {
+    background: linear-gradient(180deg, color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, color-mix(in srgb, white 10%, var(--paper-panel)))), color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, var(--paper-panel))));
+  }
+}
 /* A saved color mark (note editor's highlighter) now tints the whole
    card, moved up from just .verse-text -- its "See also" chips and
    compare row read as part of the same marked block instead of sitting
