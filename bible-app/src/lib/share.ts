@@ -318,6 +318,15 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper-panel").trim() || "#f2e7d3";
   const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1c1a17";
   const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#c97a12";
+  // Light mode only, at a reader's request: a brighter card background and
+  // espresso verse text instead of the theme's plain paper/ink -- dark
+  // mode keeps the theme-driven colors so contrast isn't broken on an
+  // already-dark card. Mirrors the :root[data-theme]/prefers-color-scheme
+  // logic used throughout theme.css, just evaluated once here in JS.
+  const themeAttr = document.documentElement.getAttribute("data-theme");
+  const isLight = themeAttr === "light" || (themeAttr !== "dark" && !window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const cardBg = isLight ? `color-mix(in srgb, white 15%, ${paper})` : paper;
+  const verseInk = isLight ? "#35291F" : ink;
   const margin = 96;
   const maxWidth = CARD_WIDTH - margin * 2;
 
@@ -343,7 +352,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     canvas.height = MIN_CARD_HEIGHT;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    paintFrame(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, paper, gold);
+    paintFrame(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, cardBg, gold);
     paintDateStamp(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, ink, input.lang);
 
     const lineHeight = fontSize * 1.5;
@@ -352,7 +361,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
 
     paintQuoteMark(ctx, y + 40, gold);
 
-    ctx.fillStyle = ink;
+    ctx.fillStyle = verseInk;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.font = `italic 600 ${fontSize}px Georgia, "Times New Roman", serif`;
@@ -397,7 +406,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   canvas.height = cardHeight;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  paintFrame(ctx, CARD_WIDTH, cardHeight, paper, gold);
+  paintFrame(ctx, CARD_WIDTH, cardHeight, cardBg, gold);
   paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink, input.lang);
 
   ctx.textBaseline = "alphabetic";
@@ -416,7 +425,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     ctx.textAlign = "center";
     fillWeightedText(ctx, block.num, margin + badgeRadius, badgeCenterY + fontSize * 0.3, fontSize * 0.85);
 
-    ctx.fillStyle = ink;
+    ctx.fillStyle = verseInk;
     ctx.font = `600 ${fontSize}px Georgia, "Times New Roman", serif`;
     ctx.textAlign = "left";
     for (const line of block.lines) {
