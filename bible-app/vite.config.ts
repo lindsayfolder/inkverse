@@ -145,7 +145,10 @@ export default defineConfig({
               // 8 files (luk-2, job, gen-3, jer-1, jer-2, est, ezr, joh),
               // each verified against the file's own internal parallel
               // structure before fixing. Both zh-hans and zh-hant.
-              cacheName: "bible-text-v18",
+              // Bumped again to v19: KJV Daniel 2:1 was missing a comma
+              // ("Nebuchadnezzar Nebuchadnezzar" -> "Nebuchadnezzar,
+              // Nebuchadnezzar"), confirmed against standard KJV editions.
+              cacheName: "bible-text-v19",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
