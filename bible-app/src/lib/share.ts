@@ -465,10 +465,11 @@ function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink
     : new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   ctx.save();
   ctx.globalAlpha = 0.3;
-  // Chinese: letter-spacing (the cursive stack's CJK fallback otherwise
-  // renders glyphs cramped together) and 5% darker ink, at a reader's
-  // request. Back to the shared cursive font stack for both languages.
-  ctx.fillStyle = isChinese ? `color-mix(in srgb, black 5%, ${ink})` : ink;
+  // Chinese: letter-spacing only (the cursive stack's CJK fallback
+  // otherwise renders glyphs cramped together) -- the earlier 5% darker
+  // ink was reverted back to the plain, nearly-transparent original
+  // color at a reader's request.
+  ctx.fillStyle = ink;
   if (isChinese) ctx.letterSpacing = "4px";
   ctx.font = `italic 32px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
   ctx.textAlign = "right";
