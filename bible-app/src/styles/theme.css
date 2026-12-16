@@ -993,18 +993,21 @@ button { font-family: inherit; }
   color: var(--ink); padding: 9px 16px; margin-bottom: 14px; cursor: pointer;
 }
 .point-back-tab:active { transform: translateY(1px) scale(0.97); }
-/* Light mode only, at a reader's request: character-bio and reading-plan
-   detail back buttons switched from .back-tab's shared azure look to the
-   same neutral cream/ink pill .point-back-tab already uses, matching a
-   reader's reference screenshot. .point-back-tab itself is untouched. */
+/* Light mode only, at a reader's request: character-bio, reading-plan
+   detail, and Contents' chapter-list back buttons switched from
+   .back-tab's shared azure look to the same neutral cream/ink pill
+   .point-back-tab already uses, matching a reader's reference screenshot.
+   .point-back-tab itself is untouched. */
 :root[data-theme="light"] .character-back-tab,
-:root[data-theme="light"] .plan-detail-head-row .back-tab {
+:root[data-theme="light"] .plan-detail-head-row .back-tab,
+:root[data-theme="light"] .contents-modal .back-tab {
   background: var(--paper-panel);
   color: var(--ink);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .character-back-tab,
-  :root:not([data-theme="dark"]) .plan-detail-head-row .back-tab {
+  :root:not([data-theme="dark"]) .plan-detail-head-row .back-tab,
+  :root:not([data-theme="dark"]) .contents-modal .back-tab {
     background: var(--paper-panel);
     color: var(--ink);
   }
