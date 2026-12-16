@@ -463,13 +463,15 @@ function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink
     : new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   ctx.save();
   ctx.globalAlpha = 0.3;
-  // Chinese: the cursive font stack's fallback renders CJK glyphs tightly
-  // packed with no natural letter-spacing (unlike the Latin script fonts
-  // it's meant for), so it needs an explicit gap; also 5% darker than the
-  // English stamp's plain ink, both at a reader's follow-up request.
+  // Chinese: the cursive font stack has no real script-font rendering for
+  // CJK glyphs, so it fell back to a cramped, hard-to-read look -- uses
+  // the card's own italic serif body font instead (no cursive at all),
+  // plus letter-spacing and 5% darker ink, all at a reader's request.
   ctx.fillStyle = isChinese ? `color-mix(in srgb, black 5%, ${ink})` : ink;
   if (isChinese) ctx.letterSpacing = "4px";
-  ctx.font = `italic 32px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
+  ctx.font = isChinese
+    ? `italic 32px Georgia, "Times New Roman", serif`
+    : `italic 32px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
   ctx.textAlign = "right";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(label, w - 56, h - 44);
