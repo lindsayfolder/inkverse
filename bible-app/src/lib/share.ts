@@ -318,16 +318,16 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper-panel").trim() || "#f2e7d3";
   const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1c1a17";
   const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#c97a12";
-  // Light mode only, at a reader's request: a brighter card background
-  // (stacked 15%+10%, ~24% total -- same nested color-mix technique as
-  // theme.css's "another N% darker/brighter" pattern elsewhere) and
-  // espresso verse text instead of the theme's plain paper/ink -- dark
-  // mode keeps the theme-driven colors so contrast isn't broken on an
-  // already-dark card. Mirrors the :root[data-theme]/prefers-color-scheme
-  // logic used throughout theme.css, just evaluated once here in JS.
+  // Light mode only, at a reader's request: a literal cream background
+  // (#f2e7d3, matching a reader's reference sample exactly -- replaces
+  // the earlier stacked-brightness approach) and espresso verse text
+  // instead of the theme's plain paper/ink -- dark mode keeps the
+  // theme-driven colors so contrast isn't broken on an already-dark card.
+  // Mirrors the :root[data-theme]/prefers-color-scheme logic used
+  // throughout theme.css, just evaluated once here in JS.
   const themeAttr = document.documentElement.getAttribute("data-theme");
   const isLight = themeAttr === "light" || (themeAttr !== "dark" && !window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const cardBg = isLight ? `color-mix(in srgb, white 10%, color-mix(in srgb, white 15%, ${paper}))` : paper;
+  const cardBg = isLight ? "#f2e7d3" : paper;
   const verseInk = isLight ? "#35291F" : ink;
   const margin = 96;
   const maxWidth = CARD_WIDTH - margin * 2;
