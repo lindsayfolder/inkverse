@@ -308,7 +308,16 @@ export default defineConfig({
               // Bumped again to v8 alongside bible-text-v9.
               // Bumped again to v9 alongside bible-text-v10 and -v11.
               // Bumped again to v10 alongside bible-text-v14.
-              cacheName: "bible-search-index-v10",
+              // Bumped again to v11 alongside bible-text-v22 -- this index
+              // had gone stale across every bible-text fix from v15 through
+              // v22 (nobody had re-run scripts/build-search-index.mjs since
+              // v14), so Search was serving pre-fix text (Daniel 2:1, the
+              // Chinese punctuation audit, the mojibake/Acts/Psalm fixes,
+              // and 甚么->什么) even though the book-reading view itself was
+              // already correct. Regenerated from the current source files;
+              // en/zh-hant/zh-hans changed, web didn't (nothing in web was
+              // touched across those fixes).
+              cacheName: "bible-search-index-v11",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
