@@ -44,6 +44,10 @@ export type ShareOutcome = "shared" | "copied" | "cancelled" | "unavailable" | "
 export interface ShareVersesInput {
   reference: string;
   verses: { n: number; text: string }[];
+  // Drives the share-card date stamp's locale (Chinese translations get a
+  // Chinese-formatted date, everything else stays English) -- optional
+  // since not every caller cares, and English is a reasonable default.
+  lang?: "en" | "web" | "zh-hant" | "zh-hans";
 }
 
 const isNative = Capacitor.isNativePlatform();
@@ -178,8 +182,8 @@ export async function shareVerses(input: ShareVersesInput): Promise<ShareOutcome
 // Kept as a thin single-verse convenience wrapper — same call shape every
 // existing call site already uses, unchanged output for the one-verse
 // case (buildShareText and renderVerseCard both special-case length 1).
-export function shareVerse(input: { reference: string; text: string }): Promise<ShareOutcome> {
-  return shareVerses({ reference: input.reference, verses: [{ n: 0, text: input.text }] });
+export function shareVerse(input: { reference: string; text: string; lang?: ShareVersesInput["lang"] }): Promise<ShareOutcome> {
+  return shareVerses({ reference: input.reference, verses: [{ n: 0, text: input.text }], lang: input.lang });
 }
 
 // Dedicated "Save Image" button (see App.tsx): Android-only. @capacitor/share's
@@ -340,7 +344,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     paintFrame(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, paper, gold);
-    paintDateStamp(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, ink);
+    paintDateStamp(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, ink, input.lang);
 
     const lineHeight = fontSize * 1.5;
     const totalHeight = lines.length * lineHeight;
@@ -394,7 +398,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   paintFrame(ctx, CARD_WIDTH, cardHeight, paper, gold);
-  paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink);
+  paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink, input.lang);
 
   ctx.textBaseline = "alphabetic";
   let y = (cardHeight - groupHeight) / 2 + fontSize;
@@ -440,8 +444,14 @@ function paintFrame(ctx: CanvasRenderingContext2D, w: number, h: number, paper: 
 // request -- a record of when the card was generated, not the verse's own
 // date (there isn't one). Deliberately today's date at render time, not
 // something passed in, since the point is "when this copy was shared".
-function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink: string): void {
-  const label = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+// Chinese translations get a Chinese-formatted date (e.g. "2026年12月15日"),
+// matching the reference text's own language -- everything else stays
+// English, at a reader's follow-up request.
+function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink: string, lang: ShareVersesInput["lang"]): void {
+  const isChinese = lang === "zh-hant" || lang === "zh-hans";
+  const label = isChinese
+    ? new Date().toLocaleDateString(lang === "zh-hant" ? "zh-TW" : "zh-CN", { year: "numeric", month: "long", day: "numeric" })
+    : new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   ctx.save();
   ctx.globalAlpha = 0.3;
   ctx.fillStyle = ink;

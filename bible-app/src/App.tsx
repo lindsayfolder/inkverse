@@ -785,7 +785,7 @@ export default function App() {
     if (!v) return;
     setSharingVerse(verse);
     const reference = `${book.label[lang]} ${chapter}:${verse}`;
-    const outcome = await shareVerse({ reference, text: v.t });
+    const outcome = await shareVerse({ reference, text: v.t, lang });
     setSharingVerse(null);
     if (outcome === "copied") toast(t.shareCopiedToast);
     else if (outcome === "failed" || outcome === "unavailable") toast(t.shareFailedToast);
@@ -797,7 +797,7 @@ export default function App() {
     if (!v) return;
     setSavingImageVerse(verse);
     const reference = `${book.label[lang]} ${chapter}:${verse}`;
-    const outcome = await saveVerseImage({ reference, verses: [{ n: 0, text: v.t }] });
+    const outcome = await saveVerseImage({ reference, verses: [{ n: 0, text: v.t }], lang });
     setSavingImageVerse(null);
     toast(outcome === "saved" ? t.imageSavedToast : t.imageSaveFailedToast);
   }
@@ -816,7 +816,7 @@ export default function App() {
       .filter((v) => selectedVerses.includes(v.n))
       .map((v) => ({ n: v.n, text: v.t }));
     const reference = `${book.label[lang]} ${chapter}:${formatVerseRange(selectedVerses)}`;
-    const outcome = await shareVerses({ reference, verses: chosen });
+    const outcome = await shareVerses({ reference, verses: chosen, lang });
     setSharingSelection(false);
     if (outcome === "copied") toast(t.shareCopiedToast);
     else if (outcome === "failed" || outcome === "unavailable") toast(t.shareFailedToast);
@@ -840,7 +840,7 @@ export default function App() {
       .filter((v) => selectedVerses.includes(v.n))
       .map((v) => ({ n: v.n, text: v.t }));
     const reference = `${book.label[lang]} ${chapter}:${formatVerseRange(selectedVerses)}`;
-    const outcome = await saveVerseImage({ reference, verses: chosen });
+    const outcome = await saveVerseImage({ reference, verses: chosen, lang });
     setSavingSelectionImage(false);
     toast(outcome === "saved" ? t.imageSavedToast : t.imageSaveFailedToast);
     if (outcome === "saved") {
