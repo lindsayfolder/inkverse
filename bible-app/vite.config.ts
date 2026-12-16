@@ -148,7 +148,26 @@ export default defineConfig({
               // Bumped again to v19: KJV Daniel 2:1 was missing a comma
               // ("Nebuchadnezzar Nebuchadnezzar" -> "Nebuchadnezzar,
               // Nebuchadnezzar"), confirmed against standard KJV editions.
-              cacheName: "bible-text-v19",
+              // Bumped again to v20: a full Chinese-punctuation audit (both
+              // zh-hant and zh-hans, cross-checked against the zh/cuv
+              // dataset in MaatheusGois/bible and against each other) found
+              // 77 genuine punctuation errors across 35 files -- half-width
+              // ASCII punctuation mixed into the full-width Chinese text
+              // (!?,), stray/duplicated ASCII periods left over from the
+              // data pipeline (e.g. "亞撒利雅.。" -> "亞撒利雅。"), a
+              // garbled "...." in Romans 8:34 corrected to the corpus's own
+              // "……" ellipsis convention, seven stray curly braces with no
+              // legitimate use anywhere in the corpus, a handful of
+              // stray/missing/mismatched full-width parentheses (incl. one
+              // "〉" angle bracket used where "）" was meant, in John 4:8),
+              // duplicated full-width marks ("：：", "，，"), a few odd
+              // adjacent-punctuation combinations ("？。", "；。"), and
+              // about 18 verses missing their sentence-final punctuation
+              // entirely, each confirmed against the verse's own clause
+              // structure and/or the standard CUV reading. Both zh-hans and
+              // zh-hant; none of this touched wording or the brackets fixed
+              // in v18's bracket-balance pass.
+              cacheName: "bible-text-v20",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
