@@ -982,6 +982,20 @@ button { font-family: inherit; }
   color: var(--ink); padding: 9px 16px; margin-bottom: 14px; cursor: pointer;
 }
 .point-back-tab:active { transform: translateY(1px) scale(0.97); }
+/* Light mode only, at a reader's request: character-bio back button
+   switched from .back-tab's shared azure look to the same neutral
+   cream/ink pill .point-back-tab already uses, matching a reader's
+   reference screenshot. .point-back-tab itself is untouched. */
+:root[data-theme="light"] .character-back-tab {
+  background: var(--paper-panel);
+  color: var(--ink);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .character-back-tab {
+    background: var(--paper-panel);
+    color: var(--ink);
+  }
+}
 .splash-banner { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--gold); color: #1c1207; box-shadow: 3px 3px 0 var(--hairline); margin-bottom: 16px; }
 /* Character-bio banner -- border thinned to a hairline at a reader's
    request, keeping the rest of the flat-gold/hard-comic-shadow look. */
@@ -1077,6 +1091,13 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .devotional-block.zh .devotional-para { color: var(--ink-soft); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .devotional-block.zh .devotional-para { color: var(--ink-soft); }
+}
+/* Light mode only, Chinese devotional body text -- switched to the same
+   literal espresso brown used elsewhere (.plan-title, .settings-title) at
+   a reader's request. English .devotional-para is unaffected. */
+:root[data-theme="light"] .devotional-block.zh .devotional-para { color: #35291F; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .devotional-block.zh .devotional-para { color: #35291F; }
 }
 
 .chapter-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
