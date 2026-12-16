@@ -117,7 +117,7 @@ export function PlansModal({
                 >
                   <div className="plan-top">
                     <div className="plan-badge">🔥</div>
-                    <div className="plan-title">{p.title[lang]}</div>
+                    <div className={`plan-title${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>{p.title[lang]}</div>
                     <div className="plan-chevron"><ArrowIcon dir="right" /></div>
                   </div>
                   <div className="plan-bar">
@@ -161,7 +161,7 @@ export function PlansModal({
                 >
                   <div className="plan-top">
                     <div className="plan-badge done">🏆</div>
-                    <div className="plan-title">{p.title[lang]}</div>
+                    <div className={`plan-title${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>{p.title[lang]}</div>
                     <div className="plan-chevron"><ArrowIcon dir="right" /></div>
                   </div>
                   <div className="plan-done-row">
@@ -199,7 +199,7 @@ export function PlansModal({
                 >
                   <div className="plan-top">
                     <div className="plan-badge book">📖</div>
-                    <div className="plan-title">{p.title[lang]}</div>
+                    <div className={`plan-title${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>{p.title[lang]}</div>
                     <div className="plan-chevron"><ArrowIcon dir="right" /></div>
                   </div>
                 </div>
