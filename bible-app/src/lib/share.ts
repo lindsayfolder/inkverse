@@ -318,14 +318,16 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper-panel").trim() || "#f2e7d3";
   const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1c1a17";
   const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#c97a12";
-  // Light mode only, at a reader's request: a brighter card background and
+  // Light mode only, at a reader's request: a brighter card background
+  // (stacked 15%+10%, ~24% total -- same nested color-mix technique as
+  // theme.css's "another N% darker/brighter" pattern elsewhere) and
   // espresso verse text instead of the theme's plain paper/ink -- dark
   // mode keeps the theme-driven colors so contrast isn't broken on an
   // already-dark card. Mirrors the :root[data-theme]/prefers-color-scheme
   // logic used throughout theme.css, just evaluated once here in JS.
   const themeAttr = document.documentElement.getAttribute("data-theme");
   const isLight = themeAttr === "light" || (themeAttr !== "dark" && !window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const cardBg = isLight ? `color-mix(in srgb, white 15%, ${paper})` : paper;
+  const cardBg = isLight ? `color-mix(in srgb, white 10%, color-mix(in srgb, white 15%, ${paper}))` : paper;
   const verseInk = isLight ? "#35291F" : ink;
   const margin = 96;
   const maxWidth = CARD_WIDTH - margin * 2;
@@ -463,15 +465,12 @@ function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink
     : new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   ctx.save();
   ctx.globalAlpha = 0.3;
-  // Chinese: the cursive font stack has no real script-font rendering for
-  // CJK glyphs, so it fell back to a cramped, hard-to-read look -- uses
-  // the card's own italic serif body font instead (no cursive at all),
-  // plus letter-spacing and 5% darker ink, all at a reader's request.
+  // Chinese: letter-spacing (the cursive stack's CJK fallback otherwise
+  // renders glyphs cramped together) and 5% darker ink, at a reader's
+  // request. Back to the shared cursive font stack for both languages.
   ctx.fillStyle = isChinese ? `color-mix(in srgb, black 5%, ${ink})` : ink;
   if (isChinese) ctx.letterSpacing = "4px";
-  ctx.font = isChinese
-    ? `italic 32px Georgia, "Times New Roman", serif`
-    : `italic 32px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
+  ctx.font = `italic 32px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
   ctx.textAlign = "right";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(label, w - 56, h - 44);

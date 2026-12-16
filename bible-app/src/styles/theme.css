@@ -1004,11 +1004,12 @@ button { font-family: inherit; }
   background: var(--paper-panel);
   color: var(--ink);
 }
-/* Reading-plan detail and Contents' back buttons specifically (not the
-   character-bio one) get literal espresso text instead of --ink, at a
-   follow-up request. */
+/* Reading-plan detail, Contents', and the Insights point-detail back
+   buttons (not the character-bio one) get literal espresso text instead
+   of --ink, at a follow-up request. */
 :root[data-theme="light"] .plan-detail-head-row .back-tab,
-:root[data-theme="light"] .contents-modal .back-tab {
+:root[data-theme="light"] .contents-modal .back-tab,
+:root[data-theme="light"] .point-back-tab {
   color: #35291F;
 }
 @media (prefers-color-scheme: light) {
@@ -1019,7 +1020,8 @@ button { font-family: inherit; }
     color: var(--ink);
   }
   :root:not([data-theme="dark"]) .plan-detail-head-row .back-tab,
-  :root:not([data-theme="dark"]) .contents-modal .back-tab {
+  :root:not([data-theme="dark"]) .contents-modal .back-tab,
+  :root:not([data-theme="dark"]) .point-back-tab {
     color: #35291F;
   }
 }
