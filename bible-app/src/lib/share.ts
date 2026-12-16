@@ -340,6 +340,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     paintFrame(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, paper, gold);
+    paintDateStamp(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, ink);
 
     const lineHeight = fontSize * 1.5;
     const totalHeight = lines.length * lineHeight;
@@ -393,6 +394,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   paintFrame(ctx, CARD_WIDTH, cardHeight, paper, gold);
+  paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink);
 
   ctx.textBaseline = "alphabetic";
   let y = (cardHeight - groupHeight) / 2 + fontSize;
@@ -432,6 +434,22 @@ function paintFrame(ctx: CanvasRenderingContext2D, w: number, h: number, paper: 
   ctx.fillStyle = gold;
   ctx.fillRect(0, 0, w, 14);
   ctx.fillRect(0, h - 14, w, 14);
+}
+
+// Faint "shared on" date stamp in the bottom-right corner, at a reader's
+// request -- a record of when the card was generated, not the verse's own
+// date (there isn't one). Deliberately today's date at render time, not
+// something passed in, since the point is "when this copy was shared".
+function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink: string): void {
+  const label = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = ink;
+  ctx.font = `italic 32px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(label, w - 56, h - 44);
+  ctx.restore();
 }
 
 // Faint decorative quotation mark behind the single-verse quote text.
