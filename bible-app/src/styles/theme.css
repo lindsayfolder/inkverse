@@ -833,6 +833,13 @@ button { font-family: inherit; }
 .plan-list-streak { white-space: nowrap; }
 .point-body { flex: 1; min-width: 0; }
 .point-title { font-weight: 500; font-size: calc(14.5px * var(--font-scale, 1)); color: var(--ink); margin: 0 0 2px; }
+/* Light mode only, at a reader's request: Insights' three-point titles
+   switched to the literal espresso brown used elsewhere (.plan-title,
+   .settings-title) instead of the theme's near-black --ink. */
+:root[data-theme="light"] .point-title { color: #35291F; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .point-title { color: #35291F; }
+}
 .point-teaser { font-size: calc(12px * var(--font-scale, 1)); color: var(--ink-soft); line-height: 1.4; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .point-arrow {
   flex: none; width: 30px; height: 30px; border-radius: 50%; background: #B8BABC; /* reader-specified gray, matching .ai-tag */ color: var(--azure);
