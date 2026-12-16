@@ -180,7 +180,13 @@ export default defineConfig({
               // string, matching the app's established convention (see
               // v10 above) for verses CUV's own versification merges
               // into a neighboring verse. Both zh-hans and zh-hant.
-              cacheName: "bible-text-v21",
+              // Bumped again to v22: zh-hans only -- 1057 occurrences of
+              // "甚么" (the naive, character-by-character OpenCC
+              // conversion of zh-hant's "甚麼") changed to "什么", the
+              // actual Mainland standard spelling for "what", across all
+              // 75 affected files. zh-hant's own "甚麼" is unchanged --
+              // it's the correct, established CUV wording there.
+              cacheName: "bible-text-v22",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
