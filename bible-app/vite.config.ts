@@ -167,7 +167,20 @@ export default defineConfig({
               // structure and/or the standard CUV reading. Both zh-hans and
               // zh-hant; none of this touched wording or the brackets fixed
               // in v18's bracket-balance pass.
-              cacheName: "bible-text-v20",
+              // Bumped again to v21: 6 lost-in-conversion mojibake "�"
+              // characters restored to the real word they replaced --
+              // Colossians 1:29, Jeremiah 29:6 (both "�" -> "裡"/"里",
+              // "within"), James 5:3 x2 and Matthew 6:19-20 x2 (all "�"
+              // -> "鏽"/"锈", "rust", matching the app's own existing
+              // usage elsewhere). Also: a stray Latin "s" removed from
+              // Acts 5:12 ("神蹟s奇事" -> "神蹟奇事"), Acts 21:29's
+              // missing trailing clause "進了殿/进了殿" restored (it
+              // ended bare on "帶他/带他"), and Psalm 63:6 changed from
+              // an editorial note ("合和譯本併入上一節") to the empty
+              // string, matching the app's established convention (see
+              // v10 above) for verses CUV's own versification merges
+              // into a neighboring verse. Both zh-hans and zh-hant.
+              cacheName: "bible-text-v21",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
