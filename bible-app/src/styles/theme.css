@@ -687,17 +687,19 @@ button { font-family: inherit; }
 /* Dark mode only: a reader found the filled gold "pill" too striking
    against a dark page. Settled on a plain hairline border -- the same
    var(--hairline) every other card already uses, no special color or
-   glow -- with the background darkened 15% instead to carry the "this
-   is the one being read" distinction, rather than the border doing it.
-   Light mode keeps the original filled look unchanged. */
+   glow -- with the background darkened 15%, then another 10% on top of
+   that (stacked, not summed -- same pattern as the verse-share card's
+   stacked brightening), to carry the "this is the one being read"
+   distinction, rather than the border doing it. Light mode keeps the
+   original filled look unchanged. */
 :root[data-theme="dark"] .verse-card.highlighted {
   border: 1.5px solid var(--hairline);
-  background: color-mix(in srgb, black 15%, var(--paper-panel));
+  background: color-mix(in srgb, black 10%, color-mix(in srgb, black 15%, var(--paper-panel)));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-card.highlighted {
     border: 1.5px solid var(--hairline);
-    background: color-mix(in srgb, black 15%, var(--paper-panel));
+    background: color-mix(in srgb, black 10%, color-mix(in srgb, black 15%, var(--paper-panel)));
   }
 }
 /* A jump landing here (cross-reference tag or search result), kept visually
