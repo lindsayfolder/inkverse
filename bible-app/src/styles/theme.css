@@ -685,20 +685,19 @@ button { font-family: inherit; }
 .verse-card.highlighted .verse-text:not([data-redletter="true"]) { color: var(--highlight-text); }
 .verse-card.highlighted .verse-text[data-redletter="true"] { color: var(--highlight-redletter-text); }
 /* Dark mode only: a reader found the filled gold "pill" too striking
-   against a dark page -- a border plus --highlight-overlay's own faint
-   wash (see its definition) reads as a calmer "currently speaking" cursor
-   instead. The box-shadow adds a soft ambient glow around that border
-   rather than leaving it a flat, slightly floating-looking outline; a
-   reader compared both and preferred the glow. Light mode keeps the
-   original filled look unchanged. */
+   against a dark page. Settled on a plain hairline border -- the same
+   var(--hairline) every other card already uses, no special color or
+   glow -- with the background darkened 15% instead to carry the "this
+   is the one being read" distinction, rather than the border doing it.
+   Light mode keeps the original filled look unchanged. */
 :root[data-theme="dark"] .verse-card.highlighted {
-  border: 1.5px solid var(--speaking-highlight);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
+  border: 1.5px solid var(--hairline);
+  background: color-mix(in srgb, black 15%, var(--paper-panel));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-card.highlighted {
-    border: 1.5px solid var(--speaking-highlight);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--speaking-highlight) 22%, transparent);
+    border: 1.5px solid var(--hairline);
+    background: color-mix(in srgb, black 15%, var(--paper-panel));
   }
 }
 /* A jump landing here (cross-reference tag or search result), kept visually
