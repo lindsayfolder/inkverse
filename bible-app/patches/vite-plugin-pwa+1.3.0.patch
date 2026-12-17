@@ -1,0 +1,13 @@
+diff --git a/node_modules/vite-plugin-pwa/dist/client/build/register.js b/node_modules/vite-plugin-pwa/dist/client/build/register.js
+index 3c7a978..aa8e273 100644
+--- a/node_modules/vite-plugin-pwa/dist/client/build/register.js
++++ b/node_modules/vite-plugin-pwa/dist/client/build/register.js
+@@ -25,7 +25,7 @@ function registerSW(options = {}) {
+   async function register() {
+     if ("serviceWorker" in navigator) {
+       wb = await import("workbox-window").then(({ Workbox }) => {
+-        return new Workbox("__SW__", { scope: "__SCOPE__", type: "__TYPE__" });
++        return new Workbox("__SW__", { scope: "__SCOPE__", type: "__TYPE__", updateViaCache: "none" });
+       }).catch((e) => {
+         onRegisterError?.(e);
+         return void 0;
