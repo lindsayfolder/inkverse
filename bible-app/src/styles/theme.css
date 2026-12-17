@@ -650,16 +650,21 @@ button { font-family: inherit; }
    margin here -- adding one would double up with that gap. */
 .verse-card { border: 1.5px solid var(--hairline); background: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--paper-panel)), var(--paper-panel)); border-radius: 14px; padding: 10px 12px; transition: background 0.6s ease; }
 /* Dark mode only: the card background above reads as too bright/washed
-   out against the page at a reader's request -- darkened another 10% by
-   mixing in black (now ~19% darker than --paper-panel overall, after two
-   rounds), without touching the shared --paper-panel token (used
-   elsewhere for buttons/modals that weren't reported as too bright). */
+   out against the page at a reader's request -- darkened 15% by mixing
+   in black, without touching the shared --paper-panel token (used
+   elsewhere for buttons/modals that weren't reported as too bright).
+   Replaces an earlier two-rounds-of-10%-stacked version with a single
+   clean 15% -- and not incidentally, this makes the gradient's bottom
+   stop literally the same expression .verse-card.highlighted's own
+   background starts from below, so "highlighted is 10% darker than a
+   regular card" is now a real, exact relationship rather than two
+   independently-tuned numbers that happened to read as close enough. */
 :root[data-theme="dark"] .verse-card:not([data-mark]) {
-  background: linear-gradient(180deg, color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, color-mix(in srgb, white 10%, var(--paper-panel)))), color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, var(--paper-panel))));
+  background: linear-gradient(180deg, color-mix(in srgb, black 15%, color-mix(in srgb, white 10%, var(--paper-panel))), color-mix(in srgb, black 15%, var(--paper-panel)));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-card:not([data-mark]) {
-    background: linear-gradient(180deg, color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, color-mix(in srgb, white 10%, var(--paper-panel)))), color-mix(in srgb, black 10%, color-mix(in srgb, black 10%, var(--paper-panel))));
+    background: linear-gradient(180deg, color-mix(in srgb, black 15%, color-mix(in srgb, white 10%, var(--paper-panel))), color-mix(in srgb, black 15%, var(--paper-panel)));
   }
 }
 /* A saved color mark (note editor's highlighter) now tints the whole
@@ -691,7 +696,12 @@ button { font-family: inherit; }
    that (stacked, not summed -- same pattern as the verse-share card's
    stacked brightening), to carry the "this is the one being read"
    distinction, rather than the border doing it. Light mode keeps the
-   original filled look unchanged. */
+   original filled look unchanged.
+   This inner color-mix (black 15% over --paper-panel) is deliberately
+   the exact same expression the regular .verse-card dark-mode rule
+   above now uses for its own gradient's bottom stop -- so this rule's
+   extra 10% is a real, exact 10%-darker-than-a-regular-card relationship,
+   not two independently-tuned numbers that happen to look close. */
 :root[data-theme="dark"] .verse-card.highlighted {
   border: 1.5px solid var(--hairline);
   background: color-mix(in srgb, black 10%, color-mix(in srgb, black 15%, var(--paper-panel)));
