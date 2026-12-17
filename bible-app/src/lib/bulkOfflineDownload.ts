@@ -33,19 +33,19 @@ function buildFixedManifest(base: string): Task[] {
       // One task per part for the ~15 largest books (see bookSplits.ts),
       // one task (same as always) for everything else.
       for (const stem of splitFileStems(book.id)) {
-        tasks.push({ url: `${base}bible/${v}/${stem}.json`, cacheName: "bible-text-v14" });
+        tasks.push({ url: `${base}bible/${v}/${stem}.json`, cacheName: "bible-text-v23" });
       }
     }
     for (const l of INSIGHT_LANGS) {
-      tasks.push({ url: `${base}insights/${l}/${book.id}.json`, cacheName: "bible-insights-v7" });
+      tasks.push({ url: `${base}insights/${l}/${book.id}.json`, cacheName: "bible-insights-v10" });
     }
     for (const l of EXPLAIN_LANGS) {
-      tasks.push({ url: `${base}explain/${l}/${book.id}.json`, cacheName: "bible-explain-v5" });
+      tasks.push({ url: `${base}explain/${l}/${book.id}.json`, cacheName: "bible-explain-v6" });
     }
     for (const l of DEVOTIONAL_LANGS) {
-      tasks.push({ url: `${base}devotional/${l}/${book.id}.json`, cacheName: "bible-devotional-v2" });
+      tasks.push({ url: `${base}devotional/${l}/${book.id}.json`, cacheName: "bible-devotional-v4" });
     }
-    tasks.push({ url: `${base}characters/appearances/${book.id}.json`, cacheName: "bible-characters-v8" });
+    tasks.push({ url: `${base}characters/appearances/${book.id}.json`, cacheName: "bible-characters-v13" });
     // Cross-references (lib/crossrefs.ts) are language-independent (verse
     // addresses, not prose) and book-enumerable like every track above --
     // one file per book. Every one of the 66 books has a file today (see
@@ -68,7 +68,7 @@ function buildFixedManifest(base: string): Task[] {
     }
   }
   for (const l of INTRO_LANGS) {
-    tasks.push({ url: `${base}bookintro/${l}.json`, cacheName: "bible-book-intro-v2" });
+    tasks.push({ url: `${base}bookintro/${l}.json`, cacheName: "bible-book-intro-v3" });
   }
   // One whole-Bible search index per version (lib/search.ts) -- without
   // this, Search only ever gets cached the first time a reader opens it
@@ -78,7 +78,7 @@ function buildFixedManifest(base: string): Task[] {
   // SearchModal.tsx). Same cache name search's own runtime-caching rule
   // reads from (see vite.config.ts), same as every other track here.
   for (const v of BIBLE_VERSIONS) {
-    tasks.push({ url: `${base}search-index/${v}.json`, cacheName: "bible-search-index-v10" });
+    tasks.push({ url: `${base}search-index/${v}.json`, cacheName: "bible-search-index-v11" });
   }
   // The Strong's lexicon (lib/strongs.ts) is one small shared dictionary,
   // not per-book or per-language -- a single extra task, like bookintro's
@@ -137,7 +137,7 @@ let running = false;
 // relaunches" approach rather than needing its own retry logic.
 async function discoverCharacterIds(base: string): Promise<Set<string>> {
   const ids = new Set<string>();
-  const cache = await caches.open("bible-characters-v8");
+  const cache = await caches.open("bible-characters-v13");
   // Batched at the same CONCURRENCY the main download loop uses below,
   // not one unthrottled Promise.all over all 66 books — on a cold cache
   // that used to fire 66 simultaneous fetches in one burst, right at the
@@ -209,7 +209,7 @@ export async function runBulkDownload(onProgress?: (done: number, total: number)
     const characterTasks: Task[] = [];
     for (const id of characterIds) {
       for (const lang of CHARACTER_LANGS) {
-        characterTasks.push({ url: `${base}characters/${lang}/${id}.json`, cacheName: "bible-characters-v8" });
+        characterTasks.push({ url: `${base}characters/${lang}/${id}.json`, cacheName: "bible-characters-v13" });
       }
     }
 
@@ -281,16 +281,16 @@ function waitForVisible(): Promise<void> {
 async function countCachedEntries(): Promise<number> {
   let total = 0;
   for (const name of [
-    "bible-text-v14",
-    "bible-insights-v7",
-    "bible-explain-v5",
-    "bible-devotional-v2",
-    "bible-characters-v8",
+    "bible-text-v23",
+    "bible-insights-v10",
+    "bible-explain-v6",
+    "bible-devotional-v4",
+    "bible-characters-v13",
     "bible-crossrefs-v1",
     "bible-strongs-v2",
-    "bible-book-intro-v2",
+    "bible-book-intro-v3",
     "bible-maps-v5",
-    "bible-search-index-v10",
+    "bible-search-index-v11",
   ]) {
     try {
       const cache = await caches.open(name);

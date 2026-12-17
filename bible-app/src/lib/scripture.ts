@@ -11,7 +11,19 @@ interface BookFile {
 const memCache = new Map<string, Promise<BookFile>>();
 
 // Must match vite.config.ts's bible-text runtime-caching rule's cacheName.
-const BIBLE_TEXT_CACHE = "bible-text-v14";
+//
+// This drifted for 9 content fixes (v15 through v22) without anyone
+// noticing, because a stale entry here still "worked" -- it just silently
+// served old text forever once cached, with no error of any kind. A
+// reader reported Genesis 3:13 zh-hans still showing "甚么" after a v22
+// AND v23 bump, a full Settings "check for update," and even a full
+// Safari "clear website data" -- none of which touch this cache, since
+// it's read/written directly via the Cache Storage API here, entirely
+// bypassing the service worker's own runtime-caching rule (see the
+// comment on fetchBookFile below for why it has to work this way).
+// Bumped to v23 to match, and to actually invalidate the real stale
+// entries this exact bug had been serving.
+const BIBLE_TEXT_CACHE = "bible-text-v23";
 
 // A cold-launched iOS home-screen app's service worker can take a moment
 // to actually take control of the page after boot. Until it does, a plain
