@@ -323,6 +323,26 @@ export default defineConfig({
             },
           },
           {
+            // Per-verse read-aloud-only pronunciation overrides (lib/
+            // speechOverrides.ts, scripts/generate-speech-overrides.py) --
+            // currently just 為/为 disambiguation for Chinese. Sparse (only
+            // zh-hant/zh-hans exist; en/web 404, handled gracefully there),
+            // fetched lazily the first time the chapter player actually
+            // starts reading a chapter, same lazy-CacheFirst pattern as the
+            // search index above -- and for the same reason that one needed
+            // its own cache name bumped independently of bible-text-vN: this
+            // file is generated FROM the scripture text but isn't the
+            // scripture text itself, so a future scripture fix won't
+            // automatically regenerate or re-cache it either.
+            urlPattern: /\/speech-text\/.*\.json$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "bible-speech-overrides-v1",
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Second AI-explanation track (lib/explain.ts), now covering all
             // 66 books in all 3 languages and included in the bulk offline
             // manifest (see lib/bulkOfflineDownload.ts).

@@ -18,6 +18,7 @@ import { StrongsSheet } from "./components/StrongsSheet";
 import { renderBioHtml, stripBioMarkdown } from "./lib/bioMarkdown";
 import { bookHasMap } from "./lib/maps";
 import { stripHtml, tts } from "./lib/tts";
+import { resolveChapterSpeechText } from "./lib/speechOverrides";
 import type { Bookmark, HighlightColor, VerseNote } from "./lib/db";
 import { markDayComplete, startOrRestartPlan, catchUpPlan, cancelPlan, getTodayEntries } from "./lib/readingPlans";
 import { Capacitor } from "@capacitor/core";
@@ -471,53 +472,64 @@ export default function App() {
     if (versesKeyRef.current !== `${bookId}/${chapter}`) return;
     if (spokenTokenRef.current === playToken) return;
     spokenTokenRef.current = playToken;
-    tts.speak("chapter-player", verses.map((v) => v.t), lang, settings.voiceByLang[lang], (reason) => {
-      if (reason !== "natural") {
-        resetPlayers();
-        return;
-      }
-      const next = adjacentChapter(1);
-      if (!next) {
-        resetPlayers();
-        toast(t.listenFinishedToast);
-        return;
-      }
-      const advance = () => {
-        setBookId(next.bookId);
-        setChapter(next.chapter);
-        setTab("scripture");
-        setOpenPointIndex(null);
-        setOpenCharacterId(null);
-        setPlayToken((v) => v + 1);
-      };
-      // Real speechSynthesis engines can fire an utterance's onend slightly
-      // before the hardware audio buffer has actually finished draining —
-      // queuing the next chapter's speech immediately then overlaps with
-      // the tail end of the chapter that just "finished", audible as the
-      // old chapter briefly repeating under the new one. A short pause
-      // here gives the engine time to fully settle before anything new is
-      // queued; the chapter flip (UI) and the next speak() both wait for
-      // it together so they stay in sync with each other.
-      window.setTimeout(() => {
-        // The natural end already happened, so by now tts's activeId is
-        // already null — a manual interrupt during this wait (tapping
-        // Contents, Search, prev/next, a detail card, etc.) has nothing
-        // live to stop and can't reach this closure, so it's handled by
-        // resetPlayers() in each of those handlers instead; the idle
-        // case here means one of those already fired and correctly wants
-        // no advance at all.
-        if (chapterPlayerStateRef.current === "playing") {
-          advance();
-        } else if (chapterPlayerStateRef.current === "paused") {
-          // The reader paused during this exact settling gap — nothing
-          // was actually playing yet for pause/resume to act on, so defer
-          // the advance itself until they resume (toggleChapterPlayer)
-          // instead of just dropping it, which used to leave the button
-          // showing "playing" with nothing queued and no way to progress.
-          pendingAdvanceRef.current = advance;
+    const thisBookId = bookId;
+    const thisChapter = chapter;
+    const thisVerses = verses;
+    // Overrides are fetched async (lib/speechOverrides.ts); re-check nothing
+    // moved on while that was in flight -- reader navigated away or paused
+    // before playback ever actually started -- rather than starting speech
+    // for a chapter that's no longer the one on screen.
+    resolveChapterSpeechText(lang, thisBookId, thisChapter, thisVerses).then((speechText) => {
+      if (versesKeyRef.current !== `${thisBookId}/${thisChapter}`) return;
+      if (chapterPlayerStateRef.current !== "playing") return;
+      tts.speak("chapter-player", speechText, lang, settings.voiceByLang[lang], (reason) => {
+        if (reason !== "natural") {
+          resetPlayers();
+          return;
         }
-      }, 400);
-    }, (itemIndex) => setSpokenVerseNum(verses[itemIndex].n));
+        const next = adjacentChapter(1);
+        if (!next) {
+          resetPlayers();
+          toast(t.listenFinishedToast);
+          return;
+        }
+        const advance = () => {
+          setBookId(next.bookId);
+          setChapter(next.chapter);
+          setTab("scripture");
+          setOpenPointIndex(null);
+          setOpenCharacterId(null);
+          setPlayToken((v) => v + 1);
+        };
+        // Real speechSynthesis engines can fire an utterance's onend slightly
+        // before the hardware audio buffer has actually finished draining —
+        // queuing the next chapter's speech immediately then overlaps with
+        // the tail end of the chapter that just "finished", audible as the
+        // old chapter briefly repeating under the new one. A short pause
+        // here gives the engine time to fully settle before anything new is
+        // queued; the chapter flip (UI) and the next speak() both wait for
+        // it together so they stay in sync with each other.
+        window.setTimeout(() => {
+          // The natural end already happened, so by now tts's activeId is
+          // already null — a manual interrupt during this wait (tapping
+          // Contents, Search, prev/next, a detail card, etc.) has nothing
+          // live to stop and can't reach this closure, so it's handled by
+          // resetPlayers() in each of those handlers instead; the idle
+          // case here means one of those already fired and correctly wants
+          // no advance at all.
+          if (chapterPlayerStateRef.current === "playing") {
+            advance();
+          } else if (chapterPlayerStateRef.current === "paused") {
+            // The reader paused during this exact settling gap — nothing
+            // was actually playing yet for pause/resume to act on, so defer
+            // the advance itself until they resume (toggleChapterPlayer)
+            // instead of just dropping it, which used to leave the button
+            // showing "playing" with nothing queued and no way to progress.
+            pendingAdvanceRef.current = advance;
+          }
+        }, 400);
+      }, (itemIndex) => setSpokenVerseNum(thisVerses[itemIndex].n));
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterPlayerState, verses, playToken]);
 
