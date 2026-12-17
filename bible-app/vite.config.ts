@@ -225,7 +225,15 @@ export default defineConfig({
               // Bumped again to v9: 42 insights files used 西奈 for Mount
               // Sinai while scripture consistently uses 西乃 -- see
               // bible-book-intro-v3's note for the full cross-track count.
-              cacheName: "bible-insights-v9",
+              // Bumped again to v10: 10 zh-hans insights files (41
+              // occurrences) still had "甚么" instead of the Mainland
+              // standard "什么" -- bible-text-v22's fix only touched
+              // scripture text, missing this same OpenCC leftover in the
+              // insights commentary. Reported by a reader after the
+              // scripture fix went out -- see bible-devotional-v4's and
+              // bible-characters-v13's notes for the same fix applied to
+              // those two tracks.
+              cacheName: "bible-insights-v10",
               // 66 books x 3 languages = 198 — maxEntries was also 200,
               // leaving almost no headroom before LRU eviction started
               // dropping already-cached books. Bumped for breathing room.
@@ -386,7 +394,9 @@ export default defineConfig({
               // Bumped again to v3: 2 files used 西奈 for Mount Sinai
               // where scripture uses 西乃 -- see bible-book-intro-v3's
               // note for the full cross-track fix.
-              cacheName: "bible-devotional-v3",
+              // Bumped again to v4: 1 zh-hans file (hag) still had "甚么"
+              // instead of "什么" -- see bible-insights-v10's note.
+              cacheName: "bible-devotional-v4",
               expiration: { maxEntries: 260, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -465,7 +475,10 @@ export default defineConfig({
               // Bumped to v12: 14 bios per language referenced "約但/约但"
               // (archaic Jordan spelling) in their own bio text -- updated
               // to "約旦/约旦" alongside bible-text-v18's scripture fix.
-              cacheName: "bible-characters-v12",
+              //
+              // Bumped to v13: 16 zh-hans bios (26 occurrences) still had
+              // "甚么" instead of "什么" -- see bible-insights-v10's note.
+              cacheName: "bible-characters-v13",
               expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
