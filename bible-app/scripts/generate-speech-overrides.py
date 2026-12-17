@@ -143,16 +143,52 @@ SUBS = {
 CHAR = {"zh-hant": "為", "zh-hans": "为"}
 
 
+# The ~15 largest books are split into 2-3 part files each (gen-1.json/
+# gen-2.json/gen-3.json instead of one gen.json -- see src/lib/bookSplits.ts
+# and scripts/build-search-index.mjs's own version of this same
+# concatenation). Each part file's own "chapters" array restarts at index 0,
+# NOT at that part's real starting chapter -- gen-2.json's index 0 is real
+# Genesis chapter 18, gen-3.json's index 0 is real chapter 35. An earlier
+# version of this script used each file's own ci+1 as the chapter number
+# directly, which silently collided: gen-3.json's real chapters 35-41
+# (mislabeled 1-7 by that bug) overwrote gen-1.json's real chapters 1-7's
+# entries outright, since both got filed under the same low chapter-number
+# keys in the same book's dict -- confirmed from a reader's own report of
+# wrong audio between Genesis 1:6 and 1:7 (real chapter 1, verse 7 has no
+# 為/为 at all and should have had no override; what actually played there
+# was really Genesis 35:7's wèi-classified "因為" instead, from gen-3.json
+# bleeding into the "7" key gen-1.json had never written an entry for).
+PART_FILE = re.compile(r"^(.+)-(\d+)$")
+
+
+def load_book_chapters(lang):
+    """Returns {bookId: [chapters...]}, each book's chapters concatenated in
+    part order regardless of how many files it's split across on disk."""
+    parts = {}  # bookId -> {partNumber: chapters[]}
+    singles = {}  # bookId -> chapters[]
+    for path in sorted(glob.glob(os.path.join(ROOT, "public", "bible", lang, "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        stem = os.path.basename(path)[: -len(".json")]
+        m = PART_FILE.match(stem)
+        if m:
+            book_id, part_number = m.group(1), int(m.group(2))
+            parts.setdefault(book_id, {})[part_number] = d["chapters"]
+        else:
+            singles[d["id"]] = d["chapters"]
+    books = dict(singles)
+    for book_id, part_map in parts.items():
+        books[book_id] = [chapter for n in sorted(part_map) for chapter in part_map[n]]
+    return books
+
+
 def process(lang):
     char = CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
     stats = {"wei2": 0, "wei4": 0, "verses_changed": 0}
-    for path in sorted(glob.glob(os.path.join(ROOT, "public", "bible", lang, "*.json"))):
-        with open(path, encoding="utf-8") as f:
-            d = json.load(f)
-        book = d["id"]
-        for ci, chapter in enumerate(d["chapters"]):
+    for book, chapters in load_book_chapters(lang).items():
+        for ci, chapter in enumerate(chapters):
             for v in chapter:
                 t = v["t"]
                 if char not in t:

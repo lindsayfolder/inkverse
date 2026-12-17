@@ -334,10 +334,18 @@ export default defineConfig({
             // file is generated FROM the scripture text but isn't the
             // scripture text itself, so a future scripture fix won't
             // automatically regenerate or re-cache it either.
+            // Bumped to v2: the generator wasn't handling the ~15 books
+            // split across 2-3 files (gen-1/2/3.json etc.) correctly -- each
+            // file's own chapter numbering restarted at 1 instead of
+            // continuing from where the previous part left off, so e.g.
+            // Genesis's real chapters 35-41 (from gen-3.json) silently
+            // overwrote its real chapters 1-7's entries. Reported by a
+            // reader as wrong audio between Genesis 1:6 and 1:7 -- see
+            // scripts/generate-speech-overrides.py's own comment on this.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v1",
+              cacheName: "bible-speech-overrides-v2",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
