@@ -161,6 +161,24 @@ function curateChineseVoices(usable: NativeVoice[]): VoiceInfo[] {
   return labelDuplicates([...known, ...extra]);
 }
 
+// Curly/straight double quotation marks — used throughout the WEB
+// translation's direct-speech punctuation (0 occurrences in KJV, which
+// doesn't quote speech this way at all) — are a known AVSpeechSynthesizer
+// compact-voice quirk: reported to read them aloud literally as "quotation
+// mark" and, nearby, to mis-segment an ordinary word with an audible pause
+// mid-word, as if the quote confused its sentence/prosody parsing. Stripped
+// only from the text actually sent to the speech engine, not from what's
+// displayed on screen. Deliberately narrow: only the double-quote
+// characters (straight included, defensively, though none exist in this
+// app's text today) — not single quotes/apostrophes, which this same text
+// also uses for ordinary contractions and possessives ("God's", "don't")
+// that do need to be read as part of the word.
+const SPEECH_UNSAFE_PUNCTUATION = /["\u201c\u201d]/g;
+
+function sanitizeForSpeech(text: string): string {
+  return text.replace(SPEECH_UNSAFE_PUNCTUATION, "");
+}
+
 // Chrome (most reliably on Android) silently stops speechSynthesis after
 // ~15s on a single long utterance — no error, it just goes quiet mid-sentence
 // (chromium.org/p/chromium/issues/detail?id=679437, unfixed for years). A
@@ -440,7 +458,7 @@ class TtsController {
   ) {
     if (!this.isSupported) return;
     this.stop();
-    const items = (Array.isArray(text) ? text : [text]).map((s) => s.trim()).filter(Boolean);
+    const items = (Array.isArray(text) ? text : [text]).map((s) => sanitizeForSpeech(s.trim())).filter(Boolean);
     if (items.length === 0) return;
     const langCode = LANGUAGES.find((l) => l.key === lang)?.speechLang ?? "en-US";
     this.activeId = id;

@@ -29,10 +29,10 @@ index 3ad7683..fa61b33 100644
                  new UtteranceProgressListener() {
                      @Override
 diff --git a/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift b/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
-index 7c19904..1873929 100644
+index 7c19904..c47b7de 100644
 --- a/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
 +++ b/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
-@@ -12,7 +12,14 @@ enum QUEUE_STRATEGY: Int {
+@@ -12,12 +12,35 @@ enum QUEUE_STRATEGY: Int {
  
      override init() {
          super.init()
@@ -48,3 +48,40 @@ index 7c19904..1873929 100644
          self.synthesizer.delegate = self
      }
  
+     public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+-        self.resolveCurrentCall()
++        // Patched (see patches/@capacitor-community+text-to-speech+*.patch):
++        // this used to resolve the call the same as didFinish, so a caller
++        // awaiting speak() couldn't tell "this verse was actually spoken"
++        // from "AVSpeechSynthesizer cancelled it" -- which happens on an
++        // audio-session interruption (a phone call, Siri, another app's
++        // audio), not just an explicit stop(). The JS side queues the next
++        // verse the moment this promise settles, so a resolve here made it
++        // race through the rest of the chapter unread the instant one
++        // interruption hit, since the still-interrupted session kept
++        // cancelling (and instantly "completing") every verse after it.
++        // Rejecting instead lets the JS side's own call-generation guard
++        // (see lib/tts.ts's nativeGeneration) do the right thing either way:
++        // an explicit stop()/pause() already bumped that generation first,
++        // so this rejection is silently ignored there; a genuine external
++        // interruption hasn't, so it correctly stops the reading session
++        // instead of cascading through it.
++        self.rejectCurrentCall()
+     }
+ 
+     public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+@@ -79,4 +102,14 @@ enum QUEUE_STRATEGY: Int {
+         call.resolve()
+         calls.removeFirst()
+     }
++
++    // Patched (see patches/@capacitor-community+text-to-speech+*.patch):
++    // see the comment on didCancel above.
++    @objc private func rejectCurrentCall() {
++        guard let call = calls.first else {
++            return
++        }
++        call.reject("Speech was cancelled")
++        calls.removeFirst()
++    }
+ }
