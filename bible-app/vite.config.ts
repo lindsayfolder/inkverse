@@ -186,7 +186,16 @@ export default defineConfig({
               // actual Mainland standard spelling for "what", across all
               // 75 affected files. zh-hant's own "甚麼" is unchanged --
               // it's the correct, established CUV wording there.
-              cacheName: "bible-text-v22",
+              // Bumped again to v23: a reader was still seeing "甚么" in
+              // Genesis 3 zh-hans after confirming (via the app's own
+              // "App Update" check) they were already on the latest
+              // service worker -- so this wasn't a stale-SW problem, it
+              // was CacheFirst having permanently cached a stale response
+              // for this one URL, almost certainly fetched during the
+              // brief GitHub Pages CDN-propagation window right after the
+              // v22 deploy. CacheFirst never revalidates an entry once
+              // it's cached, so only a fresh cache name forces a redo.
+              cacheName: "bible-text-v23",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
