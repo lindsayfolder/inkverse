@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
-only override of 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/
-because of/for the sake of) -- one of Chinese's most common polyphonic
-(多音字) characters, which a reader found the OS's own Chinese TTS voices
-mispronouncing often enough to flag directly.
+only override for Chinese polyphonic (多音字) characters that a reader found
+the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
+Three characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
+for/because of/for the sake of), 得 ("dé", to obtain/get/be able, vs the
+toneless "de" structural particle), and 地 ("dì", earth/ground/land, vs the
+toneless "de" adverbial particle).
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -18,33 +20,50 @@ and since this app's whole corpus (the Bible text) is small and fixed, that
 dictionary can be built once, here, at authoring time, rather than needing
 any model shipped in the app itself.
 
-Approach: classify every occurrence of 為/为 in the actual verse text by its
-immediate (one-character) preceding/following context, then substitute an
-unambiguous homophone -- 維/维 for "wéi", 位 for "wèi" -- directly into a
-speech-only copy of that one verse's text. The DISPLAYED text (public/bible/
-...) is never touched; only public/speech-text/{lang}.json, a sparse
-override the app's read-aloud feature consults before handing text to the
-TTS engine (see src/lib/speechOverrides.ts) -- a verse/book/chapter missing
-from that file just means nothing needed overriding there, not missing data.
+Approach: classify every occurrence of each of these three characters in the
+actual verse text by its immediate surrounding context, then substitute an
+unambiguous homophone -- 維/维 for 為/为's "wéi", 位 for its "wèi", and 的 for
+either 得's or 地's toneless "de" reading (的 is itself always read "de", so
+it's a safe, already-common stand-in) -- directly into a speech-only copy of
+that one verse's text. The DISPLAYED text (public/bible/...) is never
+touched; only public/speech-text/{lang}.json, a sparse override the app's
+read-aloud feature consults before handing text to the TTS engine (see
+src/lib/speechOverrides.ts) -- a verse/book/chapter missing from that file
+just means nothing needed overriding there, not missing data.
 
-The classification rules below were built by directly sampling real
-occurrences in THIS corpus (not generic Chinese), then validated with THREE
-full rounds of hand-checking 20 random samples from each of the wei2/wei4
-buckets (60 checks total), fixing every false positive found each round,
-converging to 100% accuracy in the last two rounds. About 80% of all 7,951
-occurrences get classified; the remaining ~20% are deliberately left
-unclassified (and thus unchanged) rather than guessed at, since a wrong
-substitution is worse than the status quo the OS's own voice already gives.
-Known, deliberately-accepted gaps (safe misses, not errors): split verb-
-object-為-complement constructions where something sits between the
-governing verb and 為 (e.g. "稱...為..." with a name in between, or "以...
-為..." with an object in between -- only the immediately-adjacent case is
-checked); and any predicate-complement noun not in this specific list (e.g.
-"為肢體", "為首", "為禮物" are real but uncommon enough not to have been
-worth adding another trigger character for, given the risk each added
-following-noun character brings of colliding with an unrelated "為+that
-noun+verb" beneficiary construction elsewhere -- see WEI2_FOLLOWING's own
-comment for three confirmed examples of exactly that).
+為/为's classification rules were built by directly sampling real occurrences
+in THIS corpus (not generic Chinese), then validated with THREE full rounds
+of hand-checking 20 random samples from each of the wei2/wei4 buckets (60
+checks total), fixing every false positive found each round, converging to
+100% accuracy in the last two rounds. About 80% of all 7,951 occurrences get
+classified; the remaining ~20% are deliberately left unclassified (and thus
+unchanged) rather than guessed at, since a wrong substitution is worse than
+the status quo the OS's own voice already gives. Known, deliberately-accepted
+gaps (safe misses, not errors): split verb-object-為-complement constructions
+where something sits between the governing verb and 為 (e.g. "稱...為..."
+with a name in between, or "以...為..." with an object in between -- only the
+immediately-adjacent case is checked); and any predicate-complement noun not
+in this specific list (e.g. "為肢體", "為首", "為禮物" are real but uncommon
+enough not to have been worth adding another trigger character for, given the
+risk each added following-noun character brings of colliding with an
+unrelated "為+that noun+verb" beneficiary construction elsewhere -- see
+WEI2_FOLLOWING's own comment for three confirmed examples of exactly that).
+
+得 and 地's own rules were built the same way (sampling this corpus directly,
+not generic Chinese) but turned out much more tractable than 為/为: unlike
+為/为, each of these two has one overwhelmingly dominant reading (得's "dé",
+confirmed correct by default in every non-whitelisted sample checked; 地's
+"dì", same), so the rules only need to flag the specific minority pattern --
+a small closed set of fixed 得-compounds (覺得/記得/懂得/免得/算不得/對得起/
+etc. -- see DE_FIXED_COMPOUNDS) plus the "V得住/V得起" potential-complement
+infix, and for 地, reduplication immediately before it (慢慢地/遠遠地/歡歡喜
+喜地) plus a small whitelist for the few adverbials that aren't built by
+reduplication (再三地/一味地/殷勤地/etc. -- see DE_ADVERBIAL_PRECEDING_*).
+Both were cross-checked against plain pypinyin's own predictions on real
+samples from this corpus first: it got roughly a third of a 得 sample wrong
+and effectively 100% of genuine adverbial 地 wrong (always defaulting to
+"dì"), confirming the OS voice needs this same kind of targeted correction,
+not just for 為/为.
 
 zh-hant and zh-hans use the identical rule set (same 1:1 simplified
 counterparts for every trigger character) because zh-hans is itself a
@@ -116,7 +135,7 @@ WEAK_WEI4_PRECEDING = set("是必又我")
 WEI4_FOLLOWING = set("他我你祂它她神耶那這这自何甚什此了要著着罪")
 
 
-def classify(text, i):
+def classify_wei(text, i):
     """i is the index of the 為/为 character. Returns 'wei2', 'wei4', or None
     (None means: leave this occurrence exactly as it is, unclassified)."""
     before = text[i - 1] if i > 0 else ""
@@ -136,11 +155,159 @@ def classify(text, i):
     return None
 
 
-SUBS = {
-    "zh-hant": {"wei2": "維", "wei4": "位"},
-    "zh-hans": {"wei2": "维", "wei4": "位"},
+# 得 ("dé", to obtain/get/be able/suitable -- by far the dominant reading in
+# this corpus) vs "de" (the toneless structural/complement particle, as in
+# 覺得/記得/懂得/免得/算不得/對得起, or inserted into a split resultative verb
+# like 站得住/對得住). AVSpeechSynthesizer (like plain pypinyin, confirmed by
+# testing it directly against real sentences from this corpus before writing
+# these rules -- it got roughly a third of a 15-sample 得 check wrong)
+# defaults 得 to "dé" and has no notion of the "de" reading at all, so this
+# only needs to substitute the LESS common "de" occurrences; every other 得
+# is left untouched and already reads correctly.
+#
+# A small, closed set of fixed two/three-character compounds account for
+# nearly all the "de" occurrences actually found in this corpus (confirmed by
+# frequency-counting every real 得-adjacent string here, not guessed at) --
+# built as a whitelist rather than a grammatical parser, same spirit as the
+# 為/为 rules above.
+DE_FIXED_COMPOUNDS = {
+    "zh-hant": ["曉得", "免得", "覺得", "認得", "使得", "懂得", "記得", "由得",
+                "算不得", "巴不得", "恨不得", "捨不得", "由不得",
+                "對得起", "對得住", "當得起"],
+    "zh-hans": ["晓得", "免得", "觉得", "认得", "使得", "懂得", "记得", "由得",
+                "算不得", "巴不得", "恨不得", "舍不得", "由不得",
+                "对得起", "对得住", "当得起"],
 }
-CHAR = {"zh-hant": "為", "zh-hans": "为"}
+
+# 彼得(Peter)/羅得·罗得(Lot)/路得(Ruth)/迦得(Gad): proper nouns ending in
+# 得, always "dé" as part of the name -- checked first and unconditionally,
+# since one of these names immediately followed by a verb (彼得起來/彼得住了)
+# would otherwise spuriously match the "得住"/"得起" pattern below (that
+# pattern needs the character immediately before 得 to be a verb forming a
+# split resultative compound with it, which these aren't).
+NAME_GUARD_DE = {"zh-hant": set("彼羅路迦"), "zh-hans": set("彼罗路迦")}
+
+# "V得住"/"V得起" (潛在補語 potential-complement infix, "can manage to V"):
+# confirmed in this corpus as 站/立得住 ("can stand firm"), 存/忍/受/敵/對得住
+# ("can retain/endure/withstand/face"), and 當/對得起 (already covered above
+# as fixed compounds since they're common enough to spell out in full) --
+# excludes 不得住/不得起 (the negated MODAL "不得", "forbidden to", a
+# different construction entirely, already correctly read as "dé" by
+# default) and the NAME_GUARD_DE names above.
+DE_POTENTIAL_ZHU_PRECEDING = set("站立存忍受敵对对敌")
+
+
+def classify_de(text, i, lang):
+    """i is the index of 得. Returns True if this occurrence should become
+    the toneless "de" reading, False to leave it as the default "dé"."""
+    before = text[i - 1] if i > 0 else ""
+    if before in NAME_GUARD_DE[lang]:
+        return False
+    for compound in DE_FIXED_COMPOUNDS[lang]:
+        pos = compound.index("得")
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    if text[i : i + 2] == "得住" and before in DE_POTENTIAL_ZHU_PRECEDING:
+        return True
+    return False
+
+
+# 地 ("dì", earth/ground/land/place -- the dominant reading, confirmed: every
+# one of a random sample of plain nominal occurrences read correctly by
+# default) vs "de" (the toneless adverbial particle, "-ly", as in 慢慢地/
+# 恳切地/歡歡喜喜地). Confirmed by testing plain pypinyin directly against
+# every genuine adverbial 地 found in this corpus: it got 100% of them wrong
+# (always defaulting to "dì"), while every genuinely nominal 地 it was tried
+# against came back correct -- so, same shape as 得 above, this only needs to
+# flag the adverbial minority.
+#
+# Chinese adverbials of this form are built either by reduplicating a
+# character immediately before 地 (慢慢地/輕輕地/遠遠地/好好地-- and this
+# reliably catches 4-character AABB reduplications too, like 歡歡喜喜地/誠誠
+#實實地, since their own last two characters before 地 are themselves a
+# reduplicated pair) or, for the handful that aren't built by reduplication
+# at all, a small whitelist of the specific ones actually found in this
+# corpus (再三/一味/殷勤/盡力/懇切/誠實, plus three longer non-reduplicated
+# ones: 滿面含羞/自言自語/悶悶不樂).
+DE_ADVERBIAL_PRECEDING_2CHAR = {
+    "zh-hant": ["再三", "一味", "殷勤", "盡力", "懇切", "誠實"],
+    "zh-hans": ["再三", "一味", "殷勤", "尽力", "恳切", "诚实"],
+}
+DE_ADVERBIAL_PRECEDING_4CHAR = {
+    "zh-hant": ["滿面含羞", "自言自語", "悶悶不樂"],
+    "zh-hans": ["满面含羞", "自言自语", "闷闷不乐"],
+}
+
+# Two confirmed false positives a reduplication check alone would create,
+# both place names that happen to end in two identical characters right
+# before 地 -- "迦南南地" (Canaan's own name ends in 南, immediately followed
+# by the unrelated word 南地 "south country/Negev") and "加利利地" (Galilee's
+# transliteration happens to end in 利利, immediately followed by the nominal
+# 地 "land of Galilee", not an adverb). Found by actually sampling the
+# reduplication matches against this corpus, not guessed at -- a 20-sample
+# validation round caught the Galilee case specifically.
+DI_ADVERBIAL_FALSE_POSITIVES = {
+    "zh-hant": ["迦南南", "加利利"],
+    "zh-hans": ["迦南南", "加利利"],
+}
+
+
+def classify_di(text, i, lang):
+    """i is the index of 地. Returns True for the adverbial "de" reading,
+    False to leave it as the default "dì"."""
+    if i >= 3 and text[i - 3 : i] in DI_ADVERBIAL_FALSE_POSITIVES[lang]:
+        return False
+    if i >= 2 and text[i - 2] == text[i - 1]:
+        return True
+    for compound in DE_ADVERBIAL_PRECEDING_2CHAR[lang]:
+        if text[i - 2 : i] == compound:
+            return True
+    for compound in DE_ADVERBIAL_PRECEDING_4CHAR[lang]:
+        if text[i - 4 : i] == compound:
+            return True
+    return False
+
+
+# 兒/儿 ("ér", child/son): this one isn't a polyphone at all -- 兒/儿 only has
+# this one reading -- so it's not in the same family as the three above. A
+# reader reported it (specifically in "我兒/我儿", "my son", a vocative
+# address repeated constantly through Proverbs and the Genesis/Samuel/Kings
+# narratives) sounding clipped, "almost skipping", not mispronounced as a
+# different word. No official source confirms the exact mechanism (checked:
+# no Apple Developer Forums report matches this precisely), but the likely
+# explanation is erhua (兒化) over-detection: AVSpeechSynthesizer's Mandarin
+# front-end has to decide whether a trailing 兒/儿 is the real, standalone
+# word "child" or the retroflex -r suffix that FUSES into and shortens the
+# preceding syllable in words like 哪兒/那兒/一點兒 -- and when it guesses
+# wrong, the audible result is exactly a clipped, swallowed syllable, which
+# matches what was reported. 我兒/我儿 (64 occurrences, confirmed by counting
+# every one directly) is the one confirmed-affected case; the far more common
+# 兒子/兒女/兒婦/兒孫 compounds (儿子 alone is 2,421 occurrences) were not
+# reported as a problem and are left untouched here -- in those, 兒/儿 is the
+# compound's own first syllable, not a suffix fused onto what comes before it,
+# so there's no reason to expect the same failure mode, and touching several
+# thousand correctly-read occurrences to fix one wouldn't be a safe trade.
+# Substituted with 而 ("ér", "and yet/moreover") -- same reading, never
+# involved in 兒化 at all, so it can't trigger whatever this is.
+ER_CHAR = {"zh-hant": "兒", "zh-hans": "儿"}
+ER_NOT_FOLLOWED_BY = set("子女婦妇孫孙")
+
+
+def classify_er(text, i, lang):
+    """i is the index of 兒/儿. True for the standalone "my son/child"
+    vocative (我兒/我儿, not part of a compound like 兒子/兒女/兒婦/兒孫)."""
+    if i < 1 or text[i - 1] != "我":
+        return False
+    nxt = text[i + 1] if i + 1 < len(text) else ""
+    return nxt not in ER_NOT_FOLLOWED_BY
+
+
+SUBS = {
+    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而"},
+    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而"},
+}
+CHARS = {"zh-hant": "為得地兒", "zh-hans": "为得地儿"}
 
 
 # The ~15 largest books are split into 2-3 part files each (gen-1.json/
@@ -183,24 +350,48 @@ def load_book_chapters(lang):
 
 
 def process(lang):
-    char = CHAR[lang]
+    wei_char = CHARS[lang][0]
+    de_char, di_char = "得", "地"  # identical in both scripts, unlike 為/为
+    er_char = ER_CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
-    stats = {"wei2": 0, "wei4": 0, "verses_changed": 0}
+    stats = {"wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "verses_changed": 0}
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
             for v in chapter:
                 t = v["t"]
-                if char not in t:
+                if wei_char not in t and de_char not in t and di_char not in t and er_char not in t:
                     continue
                 new_chars = list(t)
                 changed = False
-                for m in re.finditer(char, t):
+                # Always classified against the ORIGINAL text `t`, never the
+                # partially-substituted new_chars -- a substitution earlier
+                # in the same verse must never influence a later
+                # classification decision.
+                for m in re.finditer(wei_char, t):
                     i = m.start()
-                    cls = classify(t, i)
+                    cls = classify_wei(t, i)
                     if cls:
                         new_chars[i] = subs[cls]
                         stats[cls] += 1
+                        changed = True
+                for m in re.finditer(de_char, t):
+                    i = m.start()
+                    if classify_de(t, i, lang):
+                        new_chars[i] = subs["de"]
+                        stats["de"] += 1
+                        changed = True
+                for m in re.finditer(di_char, t):
+                    i = m.start()
+                    if classify_di(t, i, lang):
+                        new_chars[i] = subs["de"]
+                        stats["di"] += 1
+                        changed = True
+                for m in re.finditer(er_char, t):
+                    i = m.start()
+                    if classify_er(t, i, lang):
+                        new_chars[i] = subs["er"]
+                        stats["er"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)

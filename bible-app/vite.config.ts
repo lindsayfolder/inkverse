@@ -342,7 +342,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // currently just 為/为 disambiguation for Chinese. Sparse (only
+            // 為/为, 得, 地, and 兒/儿 disambiguation for Chinese. Sparse (only
             // zh-hant/zh-hans exist; en/web 404, handled gracefully there),
             // fetched lazily the first time the chapter player actually
             // starts reading a chapter, same lazy-CacheFirst pattern as the
@@ -359,10 +359,18 @@ export default defineConfig({
             // overwrote its real chapters 1-7's entries. Reported by a
             // reader as wrong audio between Genesis 1:6 and 1:7 -- see
             // scripts/generate-speech-overrides.py's own comment on this.
+            // Bumped to v3: a reader reported 得/地 (another pair of common
+            // polyphones, same class of bug as 為/为) still reading wrong,
+            // and separately that 我兒/我儿 ("my son", a frequent vocative in
+            // Proverbs and the patriarch narratives) sounded clipped/
+            // swallowed -- likely AVSpeechSynthesizer misapplying erhua
+            // reduction to a standalone 兒/儿 that isn't actually an erhua
+            // suffix. See scripts/generate-speech-overrides.py's own comments
+            // on all three.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v2",
+              cacheName: "bible-speech-overrides-v3",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
