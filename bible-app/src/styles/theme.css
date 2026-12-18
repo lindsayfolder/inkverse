@@ -760,6 +760,17 @@ button { font-family: inherit; }
   transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
 }
 .verse-num:active { transform: scale(0.88); }
+/* A merged/omitted verse (see the empty-verse skip in App.tsx) gives the
+   verse it merged into a "31-32"-style number instead of just "31" --
+   too wide for the plain 28px circle above, so this widens it into a
+   pill instead. Drops the scalloped stamp-edge mask rather than trying
+   to stretch an SVG drawn for a circle into a capsule shape -- a plain
+   rounded pill reads clearly enough for what's a rare case anyway. */
+.verse-num.range {
+  width: auto; min-width: 28px; padding: 0 7px; border-radius: 14px;
+  -webkit-mask-image: none; mask-image: none;
+  font-size: 13px;
+}
 /* Dark mode only: the muted-brown number above is a literal light-mode
    color and is nearly invisible on the badge's near-black dark-mode
    background -- switched to white at a reader's request, then to the

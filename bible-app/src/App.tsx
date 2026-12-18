@@ -1352,26 +1352,31 @@ export default function App() {
                   </div>
                 )}
                 <div className="verse-list">
-                  {verses.map((v) => {
+                  {verses.map((v, i) => {
                     // A handful of verse numbers across every translation hold
                     // deliberately empty text: CUV's own versification merges
                     // some verses into the one before them (e.g. Proverbs
-                    // 23:31-32, Psalm 8:6-8 -- both zh-hant and zh-hans, 70
-                    // of these total), and WEB omits a few verses present in
-                    // the KJV that modern textual scholarship doesn't support
-                    // (Acts 8:37, Luke 17:36, etc.) while keeping the verse
-                    // number for reference continuity -- 5 of these. Both are
-                    // real, intentional translation data, not missing
-                    // content, and the read-aloud player already silently
-                    // skips them the same way (lib/tts.ts's own
-                    // `.filter(Boolean)` after trimming) -- but until now
-                    // nothing skipped them here, so each one rendered as a
-                    // numbered card with nothing in it at all, reading as
-                    // broken rather than as the "see the verse above"/
-                    // "omitted by some manuscripts" convention it actually
-                    // is. Standard print Bibles just don't print a separate
-                    // line for these either.
+                    // 23:31-32, Psalm 8:6-8, sometimes spanning more than one
+                    // trailing verse -- both zh-hant and zh-hans, 70 of these
+                    // total), and WEB omits a few verses present in the KJV
+                    // that modern textual scholarship doesn't support (Acts
+                    // 8:37, Luke 17:36, etc.) while keeping the verse number
+                    // for reference continuity -- 5 of these. Both are real,
+                    // intentional translation data, not missing content, and
+                    // the read-aloud player already silently skips them the
+                    // same way (lib/tts.ts's own `.filter(Boolean)` after
+                    // trimming). This card is skipped entirely (no separate
+                    // line for it, matching printed Bibles), and the verse
+                    // it was merged into gets a combined "31-32"-style number
+                    // instead of just "31", so the reader can see where the
+                    // merged content actually ended up -- a reader pointed to
+                    // another app doing exactly this instead of silently
+                    // renumbering past the gap.
                     if (!v.t.trim()) return null;
+                    let numberLabel = String(v.n);
+                    for (let j = i + 1; j < verses.length && !verses[j].t.trim(); j++) {
+                      numberLabel = `${v.n}-${verses[j].n}`;
+                    }
                     const note = getVerseNote(v.n);
                     const compareText = compareLang ? compareVerses?.find((cv) => cv.n === v.n)?.t : undefined;
                     const strongsTags = chapterStrongsTags[String(v.n)];
@@ -1383,11 +1388,11 @@ export default function App() {
                     >
                       <button
                         type="button"
-                        className={`verse-num${isVerseBookmarked(v.n) ? " bookmarked" : ""}`}
+                        className={`verse-num${isVerseBookmarked(v.n) ? " bookmarked" : ""}${numberLabel.includes("-") ? " range" : ""}`}
                         aria-label={isVerseBookmarked(v.n) ? t.unbookmarkLabel : t.bookmarkLabel}
                         onClick={() => toggleBookmark(v.n)}
                       >
-                        {v.n}
+                        {numberLabel}
                       </button>
                       {strongsTags && strongsTags.length ? (
                         // A plain div, not a button: individual tagged words
