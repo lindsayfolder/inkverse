@@ -1353,6 +1353,25 @@ export default function App() {
                 )}
                 <div className="verse-list">
                   {verses.map((v) => {
+                    // A handful of verse numbers across every translation hold
+                    // deliberately empty text: CUV's own versification merges
+                    // some verses into the one before them (e.g. Proverbs
+                    // 23:31-32, Psalm 8:6-8 -- both zh-hant and zh-hans, 70
+                    // of these total), and WEB omits a few verses present in
+                    // the KJV that modern textual scholarship doesn't support
+                    // (Acts 8:37, Luke 17:36, etc.) while keeping the verse
+                    // number for reference continuity -- 5 of these. Both are
+                    // real, intentional translation data, not missing
+                    // content, and the read-aloud player already silently
+                    // skips them the same way (lib/tts.ts's own
+                    // `.filter(Boolean)` after trimming) -- but until now
+                    // nothing skipped them here, so each one rendered as a
+                    // numbered card with nothing in it at all, reading as
+                    // broken rather than as the "see the verse above"/
+                    // "omitted by some manuscripts" convention it actually
+                    // is. Standard print Bibles just don't print a separate
+                    // line for these either.
+                    if (!v.t.trim()) return null;
                     const note = getVerseNote(v.n);
                     const compareText = compareLang ? compareVerses?.find((cv) => cv.n === v.n)?.t : undefined;
                     const strongsTags = chapterStrongsTags[String(v.n)];
