@@ -2,10 +2,11 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Three characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
+Four characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
 for/because of/for the sake of), 得 ("dé", to obtain/get/be able, vs the
-toneless "de" structural particle), and 地 ("dì", earth/ground/land, vs the
-toneless "de" adverbial particle).
+toneless "de" structural particle), 地 ("dì", earth/ground/land, vs the
+toneless "de" adverbial particle), and 長/长 ("cháng", long/length/lasting,
+vs "zhǎng", chief/elder/to grow).
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -20,16 +21,17 @@ and since this app's whole corpus (the Bible text) is small and fixed, that
 dictionary can be built once, here, at authoring time, rather than needing
 any model shipped in the app itself.
 
-Approach: classify every occurrence of each of these three characters in the
+Approach: classify every occurrence of each of these four characters in the
 actual verse text by its immediate surrounding context, then substitute an
-unambiguous homophone -- 維/维 for 為/为's "wéi", 位 for its "wèi", and 的 for
+unambiguous homophone -- 維/维 for 為/为's "wéi", 位 for its "wèi", 的 for
 either 得's or 地's toneless "de" reading (的 is itself always read "de", so
-it's a safe, already-common stand-in) -- directly into a speech-only copy of
-that one verse's text. The DISPLAYED text (public/bible/...) is never
-touched; only public/speech-text/{lang}.json, a sparse override the app's
-read-aloud feature consults before handing text to the TTS engine (see
-src/lib/speechOverrides.ts) -- a verse/book/chapter missing from that file
-just means nothing needed overriding there, not missing data.
+it's a safe, already-common stand-in), and 常 for 長/长's "cháng" -- directly
+into a speech-only copy of that one verse's text. The DISPLAYED text
+(public/bible/...) is never touched; only public/speech-text/{lang}.json, a
+sparse override the app's read-aloud feature consults before handing text to
+the TTS engine (see src/lib/speechOverrides.ts) -- a verse/book/chapter
+missing from that file just means nothing needed overriding there, not
+missing data.
 
 為/为's classification rules were built by directly sampling real occurrences
 in THIS corpus (not generic Chinese), then validated with THREE full rounds
@@ -64,6 +66,19 @@ samples from this corpus first: it got roughly a third of a 得 sample wrong
 and effectively 100% of genuine adverbial 地 wrong (always defaulting to
 "dì"), confirming the OS voice needs this same kind of targeted correction,
 not just for 為/为.
+
+長/长 runs the opposite direction from 得/地: here "zhǎng" is the dominant
+default (confirmed by testing pypinyin against 25 real samples -- it got all
+but one right, defaulting to "zhǎng" for the many fixed titles/compounds that
+use it: 長老/長子/族長/軍長/千夫長/祭司長/官長, and verbs like 生長/增長/
+長大/長滿), so this classifier flags the "cháng" minority instead: a small
+set of fixed "cháng"-leading compounds (長存/長久/長壽/長遠/長闊/長寬/長短/
+長頭髮), 延長 (延 immediately precedes), 長 reduplicated with itself (長長,
+"very long" -- the adjective-intensifier pattern, not "zhǎngzhǎng", which
+isn't idiomatic), and 長 immediately followed by a Chinese numeral describing
+a measurement ("長五十肘"). Validated the same way as 得/地: two rounds of 20
+real samples each from both the "cháng" and default "zhǎng" buckets, both
+converging to 100%.
 
 zh-hant and zh-hans use the identical rule set (same 1:1 simplified
 counterparts for every trigger character) because zh-hans is itself a
@@ -303,11 +318,73 @@ def classify_er(text, i, lang):
     return nxt not in ER_NOT_FOLLOWED_BY
 
 
-SUBS = {
-    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而"},
-    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而"},
+# 長/长 ("cháng", long/length/lasting, vs "zhǎng", chief/elder/to grow): the
+# other direction from 得/地/兒 above -- here the DOMINANT default (confirmed
+# by testing plain pypinyin against 25 real samples from this corpus: it
+# guessed "zhǎng" for all but 2, and was only actually wrong on one of those)
+# is "zhǎng", driven by how many common fixed titles/compounds end or start
+# with it (長老/長子/族長/軍長/千夫長/百夫長/祭司長/護衛長/官長, and verbs
+# like 生長/增長/長大/長滿/長大痲瘋 "to grow/develop"). So this classifier
+# flags the "cháng" minority instead: a small set of fixed "cháng-leading"
+# compounds (長存/長久/長壽/長遠/長闊/長寬/長短), 延長 (延 immediately
+# precedes), and 長 immediately followed by a Chinese numeral describing a
+# measurement ("長五十肘", "50 cubits long") -- guarded against the one
+# confirmed false-positive pattern a bare numeral check would create, a
+# title ending in 長 immediately followed by an unrelated head-count ("官長
+# 一百五十人", "150 officers", not "150 cubits long").
+#
+# 年長/年长 is genuinely ambiguous in this corpus on its own: "必年長日久"
+# ("shall prolong his days", paired with the parallel 日久 "days enduring")
+# is "cháng", but "也要順服年長的"/"從年長的起" ("the elderly") is "zhǎng" --
+# distinguished by what immediately follows (日 vs 的).
+#
+# 長頭髮/长头发 ("long hair", 1 Corinthians 11) is its own fixed exception --
+# "長" followed by "頭髮/头发" isn't a numeral measurement and wouldn't match
+# any rule above, but it's unambiguously "cháng" (describing hair length),
+# not "zhǎng" (which "頭髮長成/头发长成" elsewhere in this corpus genuinely
+# is -- "hair GREW [to maturity]", a different verb entirely; left
+# unclassified/default on purpose).
+#
+# 長長/长长 (長 reduplicated with itself, as in "頭髮長長"/"枝條長長", hair or
+# branches described as "very long") is the adjective-intensifier
+# reduplication pattern (cf. 慢慢/輕輕 elsewhere in this app's own 地
+# rules) -- always "chángcháng", never "zhǎngzhǎng" (reduplicating "to grow"
+# this way isn't idiomatic Chinese), so both characters in the pair are
+# "cháng".
+CHANG_LEADING = {
+    "zh-hant": ["長存", "長久", "長壽", "長遠", "長闊", "長寬", "長短", "長頭髮"],
+    "zh-hans": ["长存", "长久", "长寿", "长远", "长阔", "长宽", "长短", "长头发"],
 }
-CHARS = {"zh-hant": "為得地兒", "zh-hans": "为得地儿"}
+CHANG_TRAILING_PRECEDING = {"zh-hant": "延", "zh-hans": "延"}
+CHANG_NUMBERS = set("一二三四五六七八九十百千萬万兩两")
+CHANG_TITLE_GUARD = {"zh-hant": set("族夫官司軍伶省衛"), "zh-hans": set("族夫官司军伶省卫")}
+CHANG_CHAR = {"zh-hant": "長", "zh-hans": "长"}
+
+
+def classify_chang(text, i, lang):
+    """i is the index of 長/长. True for the "cháng" reading, False to leave
+    it as the default "zhǎng"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    char = CHANG_CHAR[lang]
+    if before == char or after1 == char:
+        return True
+    if before == "年" and after1 == "日":
+        return True
+    if any(text[i : i + len(c)] == c for c in CHANG_LEADING[lang]):
+        return True
+    if before == CHANG_TRAILING_PRECEDING[lang]:
+        return True
+    if after1 in CHANG_NUMBERS and before not in CHANG_TITLE_GUARD[lang]:
+        return True
+    return False
+
+
+SUBS = {
+    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常"},
+    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常"},
+}
+CHARS = {"zh-hant": "為得地兒長", "zh-hans": "为得地儿长"}
 
 
 # The ~15 largest books are split into 2-3 part files each (gen-1.json/
@@ -353,14 +430,21 @@ def process(lang):
     wei_char = CHARS[lang][0]
     de_char, di_char = "得", "地"  # identical in both scripts, unlike 為/为
     er_char = ER_CHAR[lang]
+    chang_char = CHANG_CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
-    stats = {"wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "verses_changed": 0}
+    stats = {"wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "verses_changed": 0}
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
             for v in chapter:
                 t = v["t"]
-                if wei_char not in t and de_char not in t and di_char not in t and er_char not in t:
+                if (
+                    wei_char not in t
+                    and de_char not in t
+                    and di_char not in t
+                    and er_char not in t
+                    and chang_char not in t
+                ):
                     continue
                 new_chars = list(t)
                 changed = False
@@ -392,6 +476,12 @@ def process(lang):
                     if classify_er(t, i, lang):
                         new_chars[i] = subs["er"]
                         stats["er"] += 1
+                        changed = True
+                for m in re.finditer(chang_char, t):
+                    i = m.start()
+                    if classify_chang(t, i, lang):
+                        new_chars[i] = subs["chang"]
+                        stats["chang"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)

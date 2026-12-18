@@ -342,15 +342,15 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // 為/为, 得, 地, and 兒/儿 disambiguation for Chinese. Sparse (only
-            // zh-hant/zh-hans exist; en/web 404, handled gracefully there),
-            // fetched lazily the first time the chapter player actually
-            // starts reading a chapter, same lazy-CacheFirst pattern as the
-            // search index above -- and for the same reason that one needed
-            // its own cache name bumped independently of bible-text-vN: this
-            // file is generated FROM the scripture text but isn't the
-            // scripture text itself, so a future scripture fix won't
-            // automatically regenerate or re-cache it either.
+            // 為/为, 得, 地, 兒/儿, and 長/长 disambiguation for Chinese.
+            // Sparse (only zh-hant/zh-hans exist; en/web 404, handled
+            // gracefully there), fetched lazily the first time the chapter
+            // player actually starts reading a chapter, same lazy-CacheFirst
+            // pattern as the search index above -- and for the same reason
+            // that one needed its own cache name bumped independently of
+            // bible-text-vN: this file is generated FROM the scripture text
+            // but isn't the scripture text itself, so a future scripture fix
+            // won't automatically regenerate or re-cache it either.
             // Bumped to v2: the generator wasn't handling the ~15 books
             // split across 2-3 files (gen-1/2/3.json etc.) correctly -- each
             // file's own chapter numbering restarted at 1 instead of
@@ -367,10 +367,13 @@ export default defineConfig({
             // reduction to a standalone 兒/儿 that isn't actually an erhua
             // suffix. See scripts/generate-speech-overrides.py's own comments
             // on all three.
+            // Bumped to v4: 長/长 ("cháng" vs "zhǎng") -- a fourth common
+            // polyphone a reader found misread (e.g. "必年長日久", Proverbs
+            // 28:16, read with the wrong "zhǎng" sense instead of "cháng").
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v3",
+              cacheName: "bible-speech-overrides-v4",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
