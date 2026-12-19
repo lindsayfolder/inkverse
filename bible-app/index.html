@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="%BASE_URL%icons/icon-192.png" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/icon-192.png" />
+    <!-- Devotional tab's English script-font treatment (theme.css's
+         .devotional-title-book/.devotional-para) is otherwise never
+         fetched until a reader actually opens that tab -- font-display:
+         swap then paints the fallback font immediately and swaps to the
+         real one once it's downloaded, which a reader saw as the wrong
+         font flashing for about 2 seconds before Great Vibes/Dancing
+         Script took over. Preloading here starts that fetch at page load
+         instead, in parallel with everything else, so the font is
+         normally already in hand by the time the Devotional tab opens. -->
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/great-vibes-400.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/dancing-script-500.woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#c97a12" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
