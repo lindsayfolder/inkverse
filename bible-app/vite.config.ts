@@ -342,8 +342,8 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // 為/为, 得, 地, 兒/儿, and 長/长 disambiguation for Chinese.
-            // Sparse (only zh-hant/zh-hans exist; en/web 404, handled
+            // 為/为, 得, 地, 兒/儿, 長/长, and 覺/觉 disambiguation for
+            // Chinese. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
             // player actually starts reading a chapter, same lazy-CacheFirst
             // pattern as the search index above -- and for the same reason
@@ -370,10 +370,15 @@ export default defineConfig({
             // Bumped to v4: 長/长 ("cháng" vs "zhǎng") -- a fourth common
             // polyphone a reader found misread (e.g. "必年長日久", Proverbs
             // 28:16, read with the wrong "zhǎng" sense instead of "cháng").
+            // Bumped to v5: 覺/觉 ("jué" vs "jiào") -- a reader flagged
+            // "覺得" (Ecclesiastes 3:18). Unlike 得/地/長/长, every one of
+            // this character's 111 occurrences is classified and
+            // substituted, not just the minority -- see
+            // scripts/generate-speech-overrides.py's own note on why.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v4",
+              cacheName: "bible-speech-overrides-v5",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },

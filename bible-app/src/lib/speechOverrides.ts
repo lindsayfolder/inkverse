@@ -1,13 +1,13 @@
 import type { LangKey } from "../data/languages";
 
 // Per-verse text substitutions for read-aloud only, never shown on screen.
-// Five Chinese TTS problems so far, all flagged by readers directly: four
+// Six Chinese TTS problems so far, all flagged by readers directly: five
 // polyphonic characters (為/为 "wéi"/"wèi", 得 "dé"/toneless "de", 地
-// "dì"/toneless "de", and 長/长 "cháng"/"zhǎng") the OS's own Chinese TTS
-// voices mispronounce often enough to notice, plus 兒/儿 ("ér", child/son)
-// sounding clipped when used standalone ("我兒/我儿", "my son") rather than
-// as part of a compound like 兒子/兒女, likely from the TTS engine
-// misapplying erhua reduction. There's no reliable per-character
+// "dì"/toneless "de", 長/长 "cháng"/"zhǎng", and 覺/觉 "jué"/"jiào") the OS's
+// own Chinese TTS voices mispronounce often enough to notice, plus 兒/儿
+// ("ér", child/son) sounding clipped when used standalone ("我兒/我儿", "my
+// son") rather than as part of a compound like 兒子/兒女, likely from the
+// TTS engine misapplying erhua reduction. There's no reliable per-character
 // pronunciation override API on either platform's TTS engine (checked for
 // both iOS's AVSpeechSynthesizer and Android's TextToSpeech -- SSML
 // <phoneme>/IPA-hint support is undocumented or inconsistent across OS
@@ -16,8 +16,8 @@ import type { LangKey } from "../data/languages";
 // validated by hand against this corpus -- see that script's own comments)
 // and substitutes an unambiguous homophone -- 維/维 for "wéi", 位 for "wèi",
 // 的 for either toneless "de", 而 for 兒/儿's standalone case, 常 for
-// "cháng" -- directly into a speech-only copy of the text. Only Chinese is
-// affected (0 occurrences in
+// "cháng", 決/决 or 叫 for "jué"/"jiào" -- directly into a speech-only copy
+// of the text. Only Chinese is affected (0 occurrences in
 // KJV/WEB); only verses where at least one substitution actually happened
 // have an entry here at all, so this file is a sparse override, not a full
 // copy of the Bible -- any verse/book/chapter missing here just means

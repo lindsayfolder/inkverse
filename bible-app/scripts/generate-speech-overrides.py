@@ -2,11 +2,12 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Four characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
+Five characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
 for/because of/for the sake of), 得 ("dé", to obtain/get/be able, vs the
 toneless "de" structural particle), 地 ("dì", earth/ground/land, vs the
-toneless "de" adverbial particle), and 長/长 ("cháng", long/length/lasting,
-vs "zhǎng", chief/elder/to grow).
+toneless "de" adverbial particle), 長/长 ("cháng", long/length/lasting, vs
+"zhǎng", chief/elder/to grow), and 覺/觉 ("jué", to feel/perceive, vs
+"jiào", sleep).
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -21,12 +22,13 @@ and since this app's whole corpus (the Bible text) is small and fixed, that
 dictionary can be built once, here, at authoring time, rather than needing
 any model shipped in the app itself.
 
-Approach: classify every occurrence of each of these four characters in the
+Approach: classify every occurrence of each of these five characters in the
 actual verse text by its immediate surrounding context, then substitute an
 unambiguous homophone -- 維/维 for 為/为's "wéi", 位 for its "wèi", 的 for
 either 得's or 地's toneless "de" reading (的 is itself always read "de", so
-it's a safe, already-common stand-in), and 常 for 長/长's "cháng" -- directly
-into a speech-only copy of that one verse's text. The DISPLAYED text
+it's a safe, already-common stand-in), 常 for 長/长's "cháng", and 決/决 or
+叫 for 覺/觉's "jué"/"jiào" -- directly into a speech-only copy of that one
+verse's text. The DISPLAYED text
 (public/bible/...) is never touched; only public/speech-text/{lang}.json, a
 sparse override the app's read-aloud feature consults before handing text to
 the TTS engine (see src/lib/speechOverrides.ts) -- a verse/book/chapter
@@ -79,6 +81,23 @@ isn't idiomatic), and 長 immediately followed by a Chinese numeral describing
 a measurement ("長五十肘"). Validated the same way as 得/地: two rounds of 20
 real samples each from both the "cháng" and default "zhǎng" buckets, both
 converging to 100%.
+
+覺/觉 is handled differently from all four above: a reader flagged "覺得"
+(Ecclesiastes 3:18) specifically, and that reading ("jué") is already
+unambiguously correct by ordinary grammar -- the same place 得's and 地's own
+investigations landed on two separate verses a reader also flagged, which
+were left unclassified (and thus unchanged) on the assumption the OS voice's
+default already matched the dictionary-correct reading, same as pypinyin's
+own output. Given that assumption didn't hold up (the reader still heard a
+problem), this one doesn't rely on it at all: at only 111 occurrences total
+(both scripts), small enough to check by hand in full rather than sample,
+every single one was read and classified -- 36 are "jiào" (睡 somewhere in
+the 4 characters immediately before 覺/觉, whether directly adjacent as 睡覺
+or split by a short modifier: 睡了長覺/睡不著覺/睡午覺/睡一覺), the other 75
+are "jué" (覺得 alone is 30 of them). All 111 are substituted, none left
+unclassified -- closing the gap between "correct by grammar" and "read
+correctly by this specific engine" entirely, rather than trusting that
+assumption a second time.
 
 zh-hant and zh-hans use the identical rule set (same 1:1 simplified
 counterparts for every trigger character) because zh-hans is itself a
@@ -380,11 +399,37 @@ def classify_chang(text, i, lang):
     return False
 
 
+# 覺/觉 ("jué", to feel/perceive/sense -- 覺得/自覺/不覺/知覺/覺悟/甚覺,
+# etc. -- vs "jiào", sleep -- 睡覺 and nothing else): a reader flagged
+# "覺得" (Ecclesiastes 3:18) sounding wrong -- the "jué" reading there is
+# itself unambiguously correct by any dictionary or grammar, so rather than
+# leave this one unclassified on the assumption the OS voice already
+# defaults it correctly (which is what the 得/地 investigation earlier
+# assumed, for two verses that likewise turned out to already be correct by
+# grammar, yet were still reported as wrong), this corpus is small enough
+# (111 occurrences total, both scripts) to classify and substitute
+# EVERY occurrence explicitly, both readings, closing the gap between
+# "should be correct by grammar" and "is actually read correctly by this
+# specific engine" entirely rather than trusting an assumption about its
+# default a second time. Exhaustively hand-checked all 111 (not sampled):
+# all 36 "jiào" occurrences have 睡 somewhere in the 4 characters right
+# before 覺/觉 (直接 adjacent 睡覺, or split by a short modifier -- 睡了長
+# 覺/睡不著覺/睡午覺/睡一覺); the remaining 75 are "jué" (覺得 alone
+# accounts for 30 of them). 100% classified, zero left unclassified.
+JUE_CHAR = {"zh-hant": "覺", "zh-hans": "觉"}
+
+
+def classify_jue(text, i):
+    """i is the index of 覺/觉. Returns 'jiao' if 睡 appears anywhere in the
+    4 characters immediately before it, else 'jue'."""
+    return "jiao" if "睡" in text[max(0, i - 4) : i] else "jue"
+
+
 SUBS = {
-    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常"},
-    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常"},
+    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫"},
+    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫"},
 }
-CHARS = {"zh-hant": "為得地兒長", "zh-hans": "为得地儿长"}
+CHARS = {"zh-hant": "為得地兒長覺", "zh-hans": "为得地儿长觉"}
 
 
 # The ~15 largest books are split into 2-3 part files each (gen-1.json/
@@ -431,9 +476,10 @@ def process(lang):
     de_char, di_char = "得", "地"  # identical in both scripts, unlike 為/为
     er_char = ER_CHAR[lang]
     chang_char = CHANG_CHAR[lang]
+    jue_char = JUE_CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
-    stats = {"wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "verses_changed": 0}
+    stats = {"wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "jue": 0, "jiao": 0, "verses_changed": 0}
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
             for v in chapter:
@@ -444,6 +490,7 @@ def process(lang):
                     and di_char not in t
                     and er_char not in t
                     and chang_char not in t
+                    and jue_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -483,6 +530,12 @@ def process(lang):
                         new_chars[i] = subs["chang"]
                         stats["chang"] += 1
                         changed = True
+                for m in re.finditer(jue_char, t):
+                    i = m.start()
+                    cls = classify_jue(t, i)
+                    new_chars[i] = subs[cls]
+                    stats[cls] += 1
+                    changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
