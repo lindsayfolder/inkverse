@@ -890,7 +890,8 @@ button { font-family: inherit; }
 .plans-group-pill {
   display: inline-flex; align-items: center; gap: 7px; flex: none;
   padding: 7px 14px; border-radius: 999px; background: var(--gold); color: #fff8ec;
-  font-weight: 800; font-size: 14px; letter-spacing: 0.01em; white-space: nowrap;
+  font-weight: 800; font-size: 16.8px; /* a reader asked for 20% larger than the original 14px */
+  letter-spacing: 0.01em; white-space: nowrap;
   box-shadow: 0 2px 0 var(--gold-strong);
 }
 .plans-group-pill svg { flex: none; }
@@ -912,7 +913,8 @@ button { font-family: inherit; }
 .plans-hero-icon svg { display: block; }
 /* Still tied to the font-scale slider, same reason as .plan-modal-title
    below -- just a bigger base size to read as a hero title. */
-.plans-hero-title { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-weight: 400; font-size: calc(27px * var(--font-scale, 1)); color: var(--gold-strong); margin: 4px 0 0; text-shadow: 1px 1px 0 var(--shadow); }
+/* 30% smaller than the original 27px, at a reader's request. */
+.plans-hero-title { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-weight: 400; font-size: calc(18.9px * var(--font-scale, 1)); color: var(--gold-strong); margin: 4px 0 0; text-shadow: 1px 1px 0 var(--shadow); }
 .plans-hero-swash { margin-top: 2px; }
 
 .plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
@@ -921,7 +923,8 @@ button { font-family: inherit; }
 .plan-badge { flex: none; width: 46px; height: 46px; border-radius: 14px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 20px; background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
 .plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
 .plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
-.plan-title { flex: 1; min-width: 0; font-weight: 800; font-size: calc(15.5px * var(--font-scale, 1)); color: #35291F; /* espresso */ }
+/* 12% smaller than the original 15.5px, at a reader's request. */
+.plan-title { flex: 1; min-width: 0; font-weight: 800; font-size: calc(13.64px * var(--font-scale, 1)); color: #35291F; /* espresso */ }
 /* Chinese plan titles only, at a reader's request: 10% lighter than the
    base 800 weight. Both themes -- .plan-title's dark-mode override below
    only touches color, not weight. */
@@ -931,10 +934,12 @@ button { font-family: inherit; }
 .plan-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; margin-top: 12px; }
 .plan-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-strong), var(--gold)); }
 .plan-bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; font-size: calc(13px * var(--font-scale, 1)); color: var(--ink-soft); }
+/* "25 / 31 days" and the "81%" pill, both 12% smaller than their original
+   13px/12px, at a reader's request. */
+.plan-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; font-size: calc(11.44px * var(--font-scale, 1)); color: var(--ink-soft); }
 .plan-meta-days { display: flex; align-items: center; gap: 5px; }
 .plan-meta-days svg { flex: none; color: var(--ink-faint); }
-.plan-pct-pill { flex: none; background: var(--gold); color: #fff8ec; font-weight: 800; padding: 2px 10px; border-radius: 999px; font-size: calc(12px * var(--font-scale, 1)); }
+.plan-pct-pill { flex: none; background: var(--gold); color: #fff8ec; font-weight: 800; padding: 2px 10px; border-radius: 999px; font-size: calc(10.56px * var(--font-scale, 1)); }
 .plan-streak-chip { display: flex; align-items: center; gap: 4px; flex: none; font-weight: 700; color: var(--ink-soft); }
 .plan-streak-chip svg { color: var(--gold-strong); }
 .plan-done-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(13.5px * var(--font-scale, 1)); font-weight: 800; color: #2f9e44; }
