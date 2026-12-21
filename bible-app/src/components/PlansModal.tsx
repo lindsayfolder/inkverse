@@ -94,16 +94,23 @@ export function PlansModal({
 
     return (
       <div className={`modal-screen${open ? " open" : ""}`}>
-        <div className="modal-head">
-          <h2 className="plan-modal-title">{t.plansTitle}</h2>
+        <div className="plans-hero">
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
             &#10005;
           </button>
+          <div className="plans-hero-icon"><BookIcon size={34} /></div>
+          <h2 className="plans-hero-title">{t.plansTitle}</h2>
+          <svg className="plans-hero-swash" width="130" height="14" viewBox="0 0 130 14" fill="none" aria-hidden="true">
+            <path d="M4 4c30 12 90 12 122 0" stroke="var(--gold)" strokeWidth="5" strokeLinecap="round" />
+          </svg>
         </div>
         <div className="modal-body plans-body">
           {inProgressRows.length > 0 && (
             <div className="plans-group">
-              <div className="plans-group-head"><span>{t.plansInProgressGroupLabel}</span><div className="plans-group-line" /></div>
+              <div className="plans-group-head">
+                <span className="plans-group-pill"><BookIcon size={14} /> {t.plansInProgressGroupLabel} ({inProgressRows.length})</span>
+                <div className="plans-group-line" />
+              </div>
               {inProgressRows.map(({ p, done, total, pct, streak }) => (
                 <div
                   key={p.id}
@@ -124,10 +131,15 @@ export function PlansModal({
                     <div className="plan-fill" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="plan-bottom">
-                    <span className="plan-pct">
-                      {fmt(t.planProgressTpl, { done, total })} · {pct}%
-                      {streak > 0 && <span className="plan-list-streak"> 🔥 {streak}</span>}
-                    </span>
+                    <div className="plan-meta">
+                      <span className="plan-meta-days"><CalendarIcon /> {fmt(t.planProgressTpl, { done, total })}</span>
+                      <span className="plan-pct-pill">{pct}%</span>
+                      {streak > 0 && (
+                        <span className="plan-streak-chip">
+                          <FlameIcon /> {streak}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       className="plan-trash"
@@ -147,7 +159,10 @@ export function PlansModal({
 
           {completedRows.length > 0 && (
             <div className="plans-group">
-              <div className="plans-group-head"><span>{t.plansCompletedGroupLabel}</span><div className="plans-group-line" /></div>
+              <div className="plans-group-head">
+                <span className="plans-group-pill">🏆 {t.plansCompletedGroupLabel}</span>
+                <div className="plans-group-line" />
+              </div>
               {completedRows.map(({ p }) => (
                 <div
                   key={p.id}
@@ -185,7 +200,10 @@ export function PlansModal({
 
           {moreRows.length > 0 && (
             <div className="plans-group">
-              <div className="plans-group-head"><span>{t.plansMoreGroupLabel}</span><div className="plans-group-line" /></div>
+              <div className="plans-group-head">
+                <span className="plans-group-pill">📚 {t.plansMoreGroupLabel}</span>
+                <div className="plans-group-line" />
+              </div>
               {moreRows.map(({ p }) => (
                 <div
                   key={p.id}
