@@ -941,7 +941,7 @@ button { font-family: inherit; }
 /* In-progress rows only: nudged down from the top-aligned default so it
    doesn't sit flush with the title, at a reader's request, shown with a
    reference screenshot. */
-.plan-top:has(.plan-main) .plan-badge { margin-top: 8px; }
+.plan-top:has(.plan-main) .plan-badge { margin-top: 16px; }
 .plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
 .plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
 /* Light mode only: each in-progress plan's flame badge (not the "more
