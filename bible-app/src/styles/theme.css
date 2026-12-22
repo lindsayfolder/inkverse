@@ -944,6 +944,15 @@ button { font-family: inherit; }
 .plan-top:has(.plan-main) .plan-badge { margin-top: 8px; }
 .plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
 .plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
+/* Light mode only: each in-progress plan's flame badge (not the "more
+   plans" book badge or the "done" trophy badge, both already their own
+   colors) in cream instead of the orange gradient, with a cream-toned
+   hairline border instead of the standard ink-tinted one -- a reader's
+   request. Dark mode keeps the orange gradient untouched. */
+:root[data-theme="light"] .plan-badge:not(.book):not(.done) { background: var(--ot-panel); border-color: #d9c79e; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .plan-badge:not(.book):not(.done) { background: var(--ot-panel); border-color: #d9c79e; }
+}
 /* In-progress rows only: title, meta row and progress bar stacked in their
    own column beside the badge, so the bar and meta line up under the
    title instead of spanning under the badge too -- a reader's request,
