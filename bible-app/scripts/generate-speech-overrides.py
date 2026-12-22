@@ -2,14 +2,47 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Nine characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
-for/because of/for the sake of), 得 ("dé", to obtain/get/be able, vs the
-toneless "de" structural particle), 地 ("dì", earth/ground/land, vs the
-toneless "de" adverbial particle), 長/长 ("cháng", long/length/lasting, vs
-"zhǎng", chief/elder/to grow), 覺/觉 ("jué", to feel/perceive, vs "jiào",
-sleep), 差 ("chāi", to send/dispatch, vs "chà", wrong/off/an error), 惡/恶
-("è", evil/wicked, vs "wù", to hate/detest), and 行 ("xíng", to walk/go/
-do/act, vs "háng", a row/line or a trade/rank).
+Thirty characters so far. The first nine, each flagged directly by a reader:
+為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
+sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
+particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
+particle), 長/长 ("cháng", long/length/lasting, vs "zhǎng", chief/elder/to
+grow), 覺/觉 ("jué", to feel/perceive, vs "jiào", sleep), 差 ("chāi", to
+send/dispatch, vs "chà", wrong/off/an error), 惡/恶 ("è", evil/wicked, vs
+"wù", to hate/detest), and 行 ("xíng", to walk/go/do/act, vs "háng", a
+row/line or a trade/rank).
+
+The remaining twenty-one were added in one pass after the same reader asked
+for a broader proactive sweep rather than flagging characters one at a
+time: every common Mandarin polyphone character checked against this
+corpus's own real occurrence counts (not a generic frequency list), kept
+only when a genuine alternate-reading minority turned out to actually
+exist here in meaningful numbers. They are, roughly in order of how much
+of this corpus they touch: 只 (zhī, an animal/object measure word -- a
+zh-hans-only fix, see ZHI_MEASURE_PRECEDING's own comment for why
+zh-hant has no ambiguity here at all), 應/应 ("yìng", to respond/fulfill,
+vs "yīng", should/ought), 種/种 ("zhòng", to sow/plant, vs "zhǒng", a
+kind/seed), 教 ("jiāo", to teach directly, vs "jiào", religion/doctrine --
+note the DIRECTION: jiào is the dominant default here, jiāo the rare
+exception), 當/当 ("dàng", to treat/regard as, vs "dāng", should/when),
+數/数 ("shǔ", to count, vs "shù", a number), 率 ("shuài", to lead --
+substituted unconditionally, like 覺/觉, since "lǜ" never occurs in this
+corpus at all), 還/还 ("huán", to return/repay, vs "hái", still/yet), 結/结
+("jiē", to bear fruit, vs "jié", to tie/conclude), 重 ("chóng", again
+[重生, "born again", John 3], vs "zhòng", heavy/important), 喪/丧 ("sāng",
+mourning, vs "sàng", to lose), 曾 ("zēng", great-grandparent, vs "céng",
+once/already), 強/强 (genuinely three readings: "qiáng" dominant/strong,
+"qiǎng" to force, "jiàng" stubborn), 宿 (also three: "sù" dominant/to
+lodge, "xiǔ" a night, "xiù" a constellation), 將/将 ("jiàng", a general,
+vs "jiāng", will/about to), 相 ("xiàng", appearance/a minister, vs
+"xiāng", mutual), 省 ("xǐng", to examine oneself, vs "shěng", a
+province), 中 ("zhòng", to be struck/hit, vs "zhōng", middle/among --
+kept despite its tiny absolute count since the fix costs nothing extra in
+risk), 都 ("dū", a capital city, vs "dōu", all/both), 著 ("zhuó"/"zhù",
+notable/to write, vs the toneless "zhe" particle), and 和 (two rare
+readings, "hè" to join in song and "huó" to knead/mix with water, vs
+"hé", and/peace). 給/给 and 傳/传 were investigated and deliberately left
+alone -- see their own notes further down for why.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -24,14 +57,16 @@ and since this app's whole corpus (the Bible text) is small and fixed, that
 dictionary can be built once, here, at authoring time, rather than needing
 any model shipped in the app itself.
 
-Approach: classify every occurrence of each of these nine characters in the
+Approach: classify every occurrence of each of these characters in the
 actual verse text by its immediate surrounding context, then substitute an
 unambiguous homophone -- 維/维 for 為/为's "wéi", 位 for its "wèi", 的 for
 either 得's or 地's toneless "de" reading (的 is itself always read "de", so
 it's a safe, already-common stand-in), 常 for 長/长's "cháng", 決/决 or 叫
-for 覺/觉's "jué"/"jiào", 拆 for 差's "chāi", 勿 for 惡/恶's "wù", and 航
-for 行's "háng" -- directly into a speech-only copy of that one verse's
-text. The DISPLAYED text
+for 覺/觉's "jué"/"jiào", 拆 for 差's "chāi", 勿 for 惡/恶's "wù", 航
+for 行's "háng", and one further unambiguous homophone per each of the
+twenty-one later characters/readings (documented in SUBS, and individually
+in the comment right above each one's own classify_X function below) --
+directly into a speech-only copy of that one verse's text. The DISPLAYED text
 (public/bible/...) is never touched; only public/speech-text/{lang}.json, a
 sparse override the app's read-aloud feature consults before handing text to
 the TTS engine (see src/lib/speechOverrides.ts) -- a verse/book/chapter
@@ -598,11 +633,559 @@ def classify_xing(text, i, lang):
     return False
 
 
-SUBS = {
-    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫", "chai": "拆", "wu": "勿", "hang": "航"},
-    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫", "chai": "拆", "wu": "勿", "hang": "航"},
+# 只 (zhī, animal/object measure word -- 一隻羊/一只羊 "a sheep", 船隻/船只
+# "vessels") vs 只 (zhǐ, "only" -- the default). zh-hant ALREADY writes
+# these as two different characters (隻 vs 只), so has zero ambiguity --
+# this is a zh-hans-only fix (see process()'s own lang check below).
+# Validated against zh-hant's own disambiguation as ground truth across the
+# full corpus (not sampled): 1211/1219 correct (99.3%). The 8 misses are
+# all "那隻X" (demonstrative 那 + measure word, e.g. "那隻公羊" "that ram")
+# -- 那 alone isn't reliable (8 measure vs 1 genuine "只是"-style "only"
+# reading right next to it, Psalm 17:14), so left as a safe default miss
+# rather than risk a wrong substitution, same philosophy as 為/为's own
+# documented accepted gaps.
+ZHI_MEASURE_PRECEDING = set("一二三四五六七八九十百千万两几每船")
+
+
+def classify_zhi(text, i):
+    """zh-hans only. i is the index of 只. True for the zhī measure-word
+    reading, False to leave it as the default zhǐ "only"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before in ZHI_MEASURE_PRECEDING:
+        return True
+    if after1 == "数":  # 只数 "head count" (Numbers 15:12), not numeral-preceded
+        return True
+    return False
+
+
+# 應/应 ("yīng", should/ought/agree/promise -- 應許/应许, 應當/应当, 應允/
+# 应允, 應得/应得, the dominant default) vs "yìng" (to respond to/fulfill/
+# correspond -- 報應/报应 "retribution", 應驗/应验 "come true" [prophecy],
+# 應對/应对 "respond skillfully", 應聲/应声 "respond/echo", 應用/应用 "for
+# use"). Two full 20-sample validation rounds on each bucket, 80/80.
+YING4_FOLLOWING = set("驗验對对聲声用")
+YING4_BAO_PRECEDING = {"zh-hant": "報", "zh-hans": "报"}
+
+
+def classify_ying(text, i, lang):
+    """i is the index of 應/应. True for the yìng reading, False to leave
+    it as the default yīng."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before == YING4_BAO_PRECEDING[lang]:
+        return True
+    if after1 in YING4_FOLLOWING:
+        return True
+    return False
+
+
+# 將/将 (jiàng, noun "a general/commander" -- 將軍/将军, and 眾將的/众将的
+# specifically, distinguished from a false-positive "眾將" by the following
+# 的) vs 將/将 (jiāng, "will/about to/shall" -- the overwhelmingly dominant
+# default modal auxiliary). Naive guesses (大將/大将, bare 主將/主将) turned
+# out to be 100% false splits on real review -- e.g. "求主將父顯給我們看"
+# is "ask the Lord [主] to SHOW [將...顯] the Father", not "chief general".
+JIANG_FIXED_COMPOUNDS = {"zh-hant": ["將軍", "眾將的"], "zh-hans": ["将军", "众将的"]}
+
+
+def classify_jiang(text, i, lang):
+    """i is the index of 將/将. True for "jiàng" (general), False for the
+    default "jiāng"."""
+    char = "將" if lang == "zh-hant" else "将"
+    for compound in JIANG_FIXED_COMPOUNDS[lang]:
+        pos = compound.index(char)
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    return False
+
+
+# 相 (xiàng, "appearance" or "a chancellor/minister" -- 相貌 "appearance",
+# 宰相 "chief minister") vs 相 (xiāng, "mutual/each other" -- the dominant
+# default, e.g. 相信/相愛/相爱/彼此相/互相). Guessed "面相"/"命相" were both
+# false splits on review: the one "面相" match is the idiom 面面相覷 (Jeremiah
+# 36:16, "looked at one another"), and the one "命相" match is Genesis
+# 44:30's "我父親的命與這童子的命相連" ("bound up with") -- 命 there ends
+# the unrelated word "life". Identical in both scripts (相/貌/宰 don't simplify).
+XIANG_FIXED_COMPOUNDS = ["相貌", "宰相"]
+
+
+def classify_xiang(text, i):
+    """i is the index of 相. True for "xiàng", False for the default "xiāng"."""
+    for compound in XIANG_FIXED_COMPOUNDS:
+        pos = compound.index("相")
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    return False
+
+
+# 省 (xǐng, "to examine/reflect" -- 省察/省悟) vs 省 (shěng, "a
+# province"/"to economize" -- the dominant default, e.g. 輕省/轻省
+# "light [a burden]", which superficially looks like the same pairing but
+# is confirmed genuinely shěng). Identical in both scripts.
+SHENG_FIXED_COMPOUNDS = ["省察", "省悟"]
+
+
+def classify_sheng(text, i):
+    """i is the index of 省. True for "xǐng", False for the default "shěng"."""
+    for compound in SHENG_FIXED_COMPOUNDS:
+        pos = compound.index("省")
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    return False
+
+
+# 中 (zhòng, "to hit/be struck by" -- 射中/擊中/击中/打中) vs 中 (zhōng,
+# "middle/among" -- the overwhelmingly dominant default). Guessed "命中"/
+# "中計"/"中计" were both false splits -- "命中" is always 誡命/生命 ending
+# in 命 + ordinary zhōng, and the one "中計"/"中计" is "以色列人中計算"
+# ("counted AMONG the Israelites"). Only 5 of 4393 are genuine -- a real
+# but very low-value fix, kept only because it costs nothing extra in risk.
+ZHONG_HIT_PRECEDING = set("射擊击打")
+
+
+def classify_zhonghit(text, i):
+    """i is the index of 中. True for "zhòng" (hit), False for the default
+    "zhōng"."""
+    before = text[i - 1] if i > 0 else ""
+    return before in ZHONG_HIT_PRECEDING
+
+
+# 還/还 (huán, "to return/repay" -- 歸還/归还, 償還/偿还, 還清/还清, 還債/
+# 还债, 交還/交还, the lex-talionis reduplication 以眼還眼/以牙還牙, 還願/
+# 还愿) vs 還/还 (hái, "still/yet" -- the dominant default). First draft
+# missed 償還/偿还 entirely (caught during round-1 validation and fixed).
+HUAN_PRECEDING_VERB = {"zh-hant": set("賠歸交奉復補償"), "zh-hans": set("赔归交奉复补偿")}
+HUAN_FOLLOWING_DIRECT = {"zh-hant": set("清債"), "zh-hans": set("清债")}
+HUAN_RECIPIENT = set("你他我人主")
+
+
+def classify_huan(text, i, lang):
+    """i is the index of 還/还. True for "huán" (return/repay), False for
+    the default "hái"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before in HUAN_PRECEDING_VERB[lang]:
+        return True
+    if after1 in HUAN_FOLLOWING_DIRECT[lang]:
+        return True
+    if before and after1 and before == after1:
+        return True
+    if after1 in HUAN_RECIPIENT:
+        return True
+    wish_char = "願" if lang == "zh-hant" else "愿"
+    if wish_char in text[i + 1 : i + 6]:
+        return True
+    return False
+
+
+# 結/结 (jiē, "to bear [fruit]" -- 結果子/结果子, 結實/结实 [verified: both
+# its "bear fruit" AND "sturdy/solid" senses are jiē], 結子/结子) vs 結/结
+# (jié, "to tie/conclude/form" -- the dominant default, e.g. 結束/结束,
+# 結合/结合, 結局/结局). Bare "結果"/"结果" (exactly 2 characters) is jié
+# ("result") only right after 的; otherwise jiē. First draft missed
+# "結好葡萄"/Isaiah 5:2,4 (grapes aren't called 果 in this corpus) --
+# fixed by adding corpus-specific crop words, checked in both directions.
+JIE_SOLID_CHAR = {"zh-hant": "實", "zh-hans": "实"}
+JIE_FRUIT_WORDS = {
+    "zh-hant": ["果", "種子", "葡萄", "石榴", "穀實", "五穀", "橄欖", "籽粒"],
+    "zh-hans": ["果", "种子", "葡萄", "石榴", "谷实", "五谷", "橄榄", "籽粒"],
 }
-CHARS = {"zh-hant": "為得地兒長覺差惡行", "zh-hans": "为得地儿长觉差恶行"}
+JIE_BACKWARD_FOLLOWING = set("的了")
+
+
+def classify_jie(text, i, lang):
+    """i is the index of 結/结. True for "jiē" (bear fruit), False for the
+    default "jié"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if after1 == JIE_SOLID_CHAR[lang]:
+        return True
+    if after1 == "果":
+        return before != "的"
+    fruit_words = JIE_FRUIT_WORDS[lang]
+    if any(w in text[i + 1 : i + 9] for w in fruit_words):
+        return True
+    if after1 in JIE_BACKWARD_FOLLOWING and any(w in text[max(0, i - 10) : i] for w in fruit_words):
+        return True
+    return False
+
+
+# 重 (chóng, "again" -- 重生 "born again" [John 3], 重新/重新, 重複/重复,
+# 重建, 重臨/重临) vs 重 (zhòng, "heavy/important" -- the dominant default,
+# e.g. 重要, 重擔/重担, 重重 reduplicated "heavily"). Checked what character
+# follows every single occurrence (not sampled) -- only these seven ever
+# signal chóng here.
+CHONG_FOLLOWING = {"zh-hant": set("生新修建造立複臨"), "zh-hans": set("生新修建造立复临")}
+
+
+def classify_chong(text, i, lang):
+    """i is the index of 重. True for "chóng" (again), False for the
+    default "zhòng"."""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    return after1 in CHONG_FOLLOWING[lang]
+
+
+# 喪/丧 (sāng, noun "mourning/funeral" -- 居喪/居丧, 遭喪/遭丧, 弔喪/吊丧,
+# 守喪/守丧, 喪家/丧家, 喪事/丧事) vs 喪/丧 (sàng, "to lose" -- the dominant
+# default, e.g. 喪膽/丧胆, 喪命/丧命, 喪志/丧志). A following 子 always wins
+# first (喪子/丧子 "lose a child" stays sàng even right after 遭, as in
+# Isaiah 47:8's "也不遭喪子之事" -- otherwise a bare preceding-遭 check
+# would wrongly flag it).
+SANG_PRECEDING = {"zh-hant": set("居遭弔守"), "zh-hans": set("居遭吊守")}
+SANG_FOLLOWING = set("家事")
+
+
+def classify_sang(text, i, lang):
+    """i is the index of 喪/丧. True for "sāng" (mourning), False for the
+    default "sàng"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if after1 == "子":
+        return False
+    if before in SANG_PRECEDING[lang]:
+        return True
+    if after1 in SANG_FOLLOWING:
+        return True
+    return False
+
+
+# 當/当 (dàng, "to treat/regard as, fitting, a pawned pledge" -- bare "拿X
+# 當Y"/"拿X当Y" without 作 [e.g. "反拿蛇當魚給他", Luke 11:11], 當作/当作
+# [guarded: NOT when it's really the modal "當[should]作[do]", e.g. "各人
+# 當作的工", Mark 13:34 -- a following 甚麼事/什么事/甚麼呢/什么呢/何用/的
+# means it's the modal], 當頭/当头 "a pledge", 妥當/妥当, 穩當/稳当) vs
+# 當/当 (dāng, "should/when/to serve as" -- the dominant default). Guessed
+# "上當/上当"/"當做/当做" turned out to be false triggers on review.
+DANG_TRUE_PRECEDING = {"zh-hant": set("妥穩"), "zh-hans": set("妥稳")}
+DANG_FALSE_FOLLOWING = {
+    "zh-hant": ["甚麼事", "甚麼呢", "何用", "的"],
+    "zh-hans": ["什么事", "什么呢", "何用", "的"],
+}
+DANG_NA_EXCLUDE_FOLLOWING = set("著着時时年日中作頭头")
+DANG_CLAUSE_BREAK = set("。！？；，：、「」『』（）()〈〉\n")
+
+
+def classify_dang(text, i, lang):
+    """i is the index of 當/当. True for "dàng" (treat-as/fitting), False
+    for the default "dāng"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before in DANG_TRUE_PRECEDING[lang]:
+        return True
+    if after1 in ("頭", "头"):
+        return True
+    if after1 == "作":
+        after2 = text[i + 2 : i + 5]
+        for exc in DANG_FALSE_FOLLOWING[lang]:
+            if after2.startswith(exc):
+                return False
+        return True
+    if after1 in DANG_NA_EXCLUDE_FOLLOWING:
+        return False
+    window_start = max(0, i - 10)
+    segment = text[window_start:i]
+    na_pos = segment.rfind("拿")
+    if na_pos != -1 and not any(ch in DANG_CLAUSE_BREAK for ch in segment[na_pos + 1 :]):
+        return True
+    return False
+
+
+# 數/数 (shǔ, "to count" -- 被數/被数 "to be counted" [passive], 所數/所数,
+# 數點/数点, 數算/数算, 不可數/不可数, 數過/数过) vs 數/数 (shù, "a number"
+# -- the dominant default). Every check below already covers both scripts'
+# characters directly (得/地-style, no lang parameter needed).
+def classify_shu(text, i):
+    """i is the index of 數/数. True for "shǔ" (to count), False for the
+    default "shù"."""
+    before = text[i - 1] if i > 0 else ""
+    before2 = text[i - 2 : i]
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before in ("被", "所", "勝", "胜"):
+        return True
+    if after1 in ("點", "点", "算"):
+        return True
+    if "過" in text[i + 1 : i + 4] or "过" in text[i + 1 : i + 4]:
+        return True
+    if text[i + 1 : i + 3] in ("的時", "的时"):
+        return True
+    if text[i + 1 : i + 3] in ("戍樓", "戍楼"):
+        return True
+    if before in ("記", "记") and after1 != "目":
+        return True
+    if before2 == "不可":
+        return True
+    return False
+
+
+# 率 (shuài, "to lead" -- 率領/率领, bare 率). Exhaustively hand-checked all
+# 62 occurrences (small enough to review in full): every single one is
+# this military-leadership sense -- "lǜ" (a rate/ratio) never occurs at
+# all in this corpus, the opposite direction from the generic-Chinese
+# assumption, same shape as 差's own investigation. So this substitutes
+# every occurrence unconditionally, like 覺/觉 and unlike every
+# minority-flagging classifier above.
+def classify_shuai(text, i):
+    """i is the index of 率. Always True -- see the comment above for why."""
+    return True
+
+
+# 曾 (zēng, "great-grandparent" -- 曾孫/曾孙, in genealogies) vs 曾 (céng,
+# "once/already" -- the dominant default).
+ZENG_COMPOUND = {"zh-hant": "曾孫", "zh-hans": "曾孙"}
+
+
+def classify_zeng(text, i, lang):
+    """i is the index of 曾. True for "zēng" (曾孫/曾孙), False for the
+    default "céng"."""
+    return text[i : i + 2] == ZENG_COMPOUND[lang]
+
+
+# 強/强 genuinely has three readings in this corpus: qiáng ("strong" -- the
+# dominant default, e.g. 強壯/强壮, 剛強/刚强, and also 強盜/强盗 "robber"
+# and 強暴/强暴 "violence", both confirmed genuinely qiáng despite looking
+# like "forced" compounds), qiǎng ("to force/compel" -- 勉強/勉强, 強逼/强逼,
+# 強迫/强迫, 強辯/强辩, 強取/强取, 強奪/强夺, 強留/强留), and jiàng
+# ("stubborn" -- 倔強/倔强, 強項/强项 "stiff-necked", 強嘴/强嘴).
+QIANG_QIANG3_COMPOUNDS = {
+    "zh-hant": ["勉強", "強逼", "強迫", "強辯", "強取", "強奪", "強留"],
+    "zh-hans": ["勉强", "强逼", "强迫", "强辩", "强取", "强夺", "强留"],
+}
+QIANG_JIANG4_COMPOUNDS = {
+    "zh-hant": ["倔強", "強項", "強嘴"],
+    "zh-hans": ["倔强", "强项", "强嘴"],
+}
+QIANG_CHAR = {"zh-hant": "強", "zh-hans": "强"}
+
+
+def classify_qiang(text, i, lang):
+    """i is the index of 強/强. Returns 'qiang3' (force/compel), 'jiang4b'
+    (stubborn), or None to leave it as the default 'qiáng' (strong)."""
+    char = QIANG_CHAR[lang]
+    for compound in QIANG_JIANG4_COMPOUNDS[lang]:
+        pos = compound.index(char)
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return "jiang4b"
+    for compound in QIANG_QIANG3_COMPOUNDS[lang]:
+        pos = compound.index(char)
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return "qiang3"
+    return None
+
+
+# 宿 genuinely has three readings here too, all 72 occurrences exhaustively
+# hand-checked (small enough to review in full): sù ("to lodge/stay" -- the
+# dominant default, e.g. 住宿, 投宿), xiǔ (a numeral + 宿, "a night" --
+# 一宿/兩宿/两宿/etc), and xiù ("a constellation" -- 星宿, and 群宿 at
+# Isaiah 13:10's "眾星群宿", where 群 rather than 星 directly precedes it).
+SU_NUMBERS = set("一二三四五六七八九十百千兩两")
+
+
+def classify_su(text, i):
+    """i is the index of 宿. Returns 'xiu3' (a night), 'xiu4' (a
+    constellation), or None to leave it as the default 'sù' (to lodge)."""
+    before = text[i - 1] if i > 0 else ""
+    if before in SU_NUMBERS:
+        return "xiu3"
+    if before in ("星", "群"):
+        return "xiu4"
+    return None
+
+
+# 都 (dū, "a capital city" -- 京都, 都城) vs 都 (dōu, "all/both" -- the
+# overwhelmingly dominant default). Broader guesses (國都/国都, bare 都下,
+# 首都) were all false splits on review (e.g. "列國都懼怕他" is "列國/都/
+# 懼怕", "all the nations feared him", not "首都" a capital) -- only these
+# two narrow bigrams are genuine, with zero exceptions found. Identical in
+# both scripts (京/都/城 don't simplify).
+DU_WORDS = ("京都", "都城")
+
+
+def classify_du(text, i):
+    """i is the index of 都. True for "dū", False for the default "dōu"."""
+    before = text[i - 1] if i > 0 else ""
+    return (before + text[i]) in DU_WORDS
+
+
+# 著 (zhuó/zhù, "notable" or "to write" -- 著名 "famous", 著書 "to write
+# books") vs the character's overwhelmingly dominant default, the toneless
+# aspect particle "zhe" (看著/看着, 坐著/坐着, etc). Only 7 occurrences of
+# 著名/著書 exist in the whole corpus, confirmed by exhaustive search, not
+# sampled -- 2 more, "遵著"/"按著" ("in compliance with"/"according to"),
+# are false splits where 著 belongs to the PRECEDING verb as the ordinary
+# zhe particle instead, guarded below. Scanned as the literal character 著
+# in BOTH scripts: zh-hans's own corpus still writes 著名 unconverted (a
+# left-over OpenCC drift artifact, the same class of bug as this app's own
+# historical 甚么/什么 fix, flagged separately -- not something this
+# TTS-only override needs to correct, since the override reads whatever
+# character is actually there). 著書/Ecclesiastes 12:12 is the one
+# exception that DID convert correctly, to 着书 -- handled as its own
+# one-off zh-hans-only check in process() (confirmed, by directly counting
+# every "着书" in the whole zh-hans corpus, that there are only two: this
+# genuine one, and 2 Kings 22:13's "遵着書上" false positive, the simplified
+# counterpart of the zh-hant "遵著" case ZHU_FALSE_POSITIVE_PRECEDING
+# already guards below) -- not worth scanning literal 着 everywhere else
+# for, since it's the ordinary toneless zhe particle there in nearly every
+# other verse in the corpus.
+ZHU_WORDS = ("著名", "著書")
+ZHU_FALSE_POSITIVE_PRECEDING = set("遵按")
+
+
+def classify_zhu(text, i):
+    """i is the index of 著. True for "zhuó"/"zhù", False for the default
+    toneless "zhe"."""
+    before = text[i - 1] if i > 0 else ""
+    if before in ZHU_FALSE_POSITIVE_PRECEDING:
+        return False
+    return text[i : i + 2] in ZHU_WORDS
+
+
+# 和 has two confirmed rare readings in this corpus, both narrow and exact:
+# hè ("to join in a response" -- 唱和, "sang antiphonally") and huó ("to
+# mix with water/knead" -- 和泥, "mixed clay", including John 9's healing
+# account and Exodus 1:14's brick-making). A similar-looking "和詩"/"和歌"
+# never actually occurs as a compound -- every candidate is a coincidental
+# list-conjunction split ("用琴和/詩歌的聲音", "with the harp AND the sound
+# of melody"). By far the rarest fix in the whole file relative to the
+# character's own total count (9 genuine out of 12,467), kept only because
+# both patterns are exact, zero-false-positive bigrams. Identical in both
+# scripts (唱/和/泥 don't simplify).
+HE_HE4_WORDS = ("唱和",)
+HE_HUO2_WORDS = ("和泥",)
+
+
+def classify_he(text, i):
+    """i is the index of 和. Returns 'he4' or 'huo2' for those two rarer
+    readings, or None to leave it as the default "hé"."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if (before + text[i]) in HE_HE4_WORDS:
+        return "he4"
+    if (text[i] + after1) in HE_HUO2_WORDS:
+        return "huo2"
+    return None
+
+
+# 種/种 (zhòng, "to sow/plant" -- 耕種/耕种, 栽種/栽种, 種地/种地, 種田/种田,
+# 種+在/上/下, bare verb nominalized via a trailing 的, or 種 immediately
+# followed by a specific crop/field word) vs 種/种 (zhǒng, noun "a kind" or
+# "seed" -- the dominant default, e.g. 各種/各种, 種子/种子, and critically
+# 撒種/撒种 "to sow SEED" and 播種/播种, where 種/种 is the noun object of
+# 撒/播, exactly like the standard dictionary word 播種/bōzhǒng, regardless
+# of what follows -- a trailing 在-phrase or 的 belongs to the larger
+# clause, not to 種/种 itself, confirmed by real cases like "撒好種在田裡"
+# (Matthew 13:24) and "餘種在世上" (Genesis 45:7), where 好/餘/余 are a noun
+# modifier forming a noun phrase with 種/种 first).
+ZHONG_SOW_COMPOUNDS = {
+    "zh-hant": ["耕種", "栽種", "種地", "種田"],
+    "zh-hans": ["耕种", "栽种", "种地", "种田"],
+}
+ZHONG_SOW_NOUN_GUARD = {"zh-hant": set("好義穀餘撒播"), "zh-hans": set("好义谷余撒播")}
+ZHONG_SOW_FIELD_OBJECTS = {
+    "zh-hant": ["葡萄園", "葡萄之處", "一千", "毒害", "小茴香", "大茴香", "小麥", "大麥", "粗麥", "田地", "你的地"],
+    "zh-hans": ["葡萄园", "葡萄之处", "一千", "毒害", "小茴香", "大茴香", "小麦", "大麦", "粗麦", "田地", "你的地"],
+}
+ZHONG_SOW_CHAR = {"zh-hant": "種", "zh-hans": "种"}
+
+
+def classify_zhongsow(text, i, lang):
+    """i is the index of 種/种. True for "zhòng" (sow/plant), False for the
+    default "zhǒng" (kind/seed)."""
+    char = ZHONG_SOW_CHAR[lang]
+    before1 = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    for compound in ZHONG_SOW_COMPOUNDS[lang]:
+        pos = compound.index(char)
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    if before1 in ZHONG_SOW_NOUN_GUARD[lang]:
+        return False
+    if before1 == char and after1 == "的":
+        return False
+    if after1 in ("在", "上", "下"):
+        return True
+    if after1 == "的":
+        return True
+    for obj in ZHONG_SOW_FIELD_OBJECTS[lang]:
+        if text[i + 1 : i + 1 + len(obj)] == obj:
+            return True
+    if text[max(0, i - 2) : i + 1] == f"也不{char}":
+        return True
+    if text[max(0, i - 3) : i + 1] == f"不耕不{char}":
+        return True
+    return False
+
+
+# 教 (jiāo, "to teach someone directly" -- a bare, uncompounded 教
+# immediately taking a direct personal/body-part object, nothing else
+# attached to it) vs 教 (jiào, "religion/teaching/doctrine" -- the
+# overwhelmingly dominant default: 教會/教会 "church", 異教/异教, 教訓/教训,
+# 教導/教导, 管教, 受教, and many more fixed compounds that stay jiào
+# regardless of their own noun/verb role). Only 3 of 492 occurrences are
+# genuine bare jiāo, found by exhaustively reviewing every occurrence not
+# already matching an established jiào compound.
+JIAO1_FIXED = {
+    "zh-hant": ["教他們迦勒底", "教舌頭", "教我百姓"],
+    "zh-hans": ["教他们迦勒底", "教舌头", "教我百姓"],
+}
+
+
+def classify_jiao1(text, i, lang):
+    """i is the index of 教. True for "jiāo" (teach directly), False for
+    the default "jiào"."""
+    return any(text[i : i + len(pat)] == pat for pat in JIAO1_FIXED[lang])
+
+
+# 給/给 and 傳/传 were both investigated in the same broad sweep as the
+# twenty-one characters above and deliberately left alone -- no
+# classify_gei/classify_chuan function exists.
+#
+# 給/给: the only candidate alternate reading, "jǐ" in 供給/供给 ("to
+# supply"), turned out to be a genuinely disputed pronunciation in modern
+# Mandarin rather than a dictionary-unambiguous error -- unlike every other
+# character in this file, plain pypinyin itself reads 供給 as "gōnggěi",
+# not "jǐ", on real verses from this corpus. Every other fix here was
+# built because pypinyin and the dominant default both got something
+# wrong in the same direction; this one doesn't clear that bar.
+#
+# 傳/传: the only candidate ("列傳/列传", at 2 Samuel 4:4) turned out to be
+# a coincidental split on direct inspection -- "從耶斯列/傳到" ("news...
+# from Jezreel/spread"), not the word "列傳" at all. Zero genuine zhuàn
+# occurrences exist in this corpus. (A book title like 使徒行傳/使徒行传,
+# "Acts", was the original hypothesis for where zhuàn might appear, but
+# confirmed to never occur in the verse text this script processes at
+# all -- book titles are rendered from a separate data table elsewhere in
+# the app, not embedded per-verse.)
+
+
+SUBS = {
+    "zh-hant": {
+        "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
+        "chai": "拆", "wu": "勿", "hang": "航", "zhi1": "之", "ying4": "映", "jiang4": "匠",
+        "xiang4": "向", "xing3": "醒", "zhonghit": "仲", "huan2": "環", "jie1": "接", "chong2": "崇",
+        "sang1": "桑", "dang4": "擋", "shu3": "鼠", "shuai4": "帥", "zeng1": "增", "qiang3": "搶",
+        "jiang4b": "匠", "xiu3": "朽", "xiu4": "秀", "du1": "督", "zhu4": "住", "he4": "賀",
+        "huo2": "活", "zhongsow": "眾", "jiao1": "交",
+    },
+    "zh-hans": {
+        "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
+        "chai": "拆", "wu": "勿", "hang": "航", "zhi1": "之", "ying4": "映", "jiang4": "匠",
+        "xiang4": "向", "xing3": "醒", "zhonghit": "仲", "huan2": "环", "jie1": "接", "chong2": "崇",
+        "sang1": "桑", "dang4": "挡", "shu3": "鼠", "shuai4": "帅", "zeng1": "增", "qiang3": "抢",
+        "jiang4b": "匠", "xiu3": "朽", "xiu4": "秀", "du1": "督", "zhu4": "住", "he4": "贺",
+        "huo2": "活", "zhongsow": "众", "jiao1": "交",
+    },
+}
+CHARS = {
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教",
+}
 
 
 # The ~15 largest books are split into 2-3 part files each (gen-1.json/
@@ -652,11 +1235,36 @@ def process(lang):
     jue_char = JUE_CHAR[lang]
     cha_char, xing_char = "差", "行"  # identical in both scripts
     e_char = "惡" if lang == "zh-hant" else "恶"
+    zhi_char = "只"  # zh-hans only -- zh-hant's own 隻 is a different character
+    ying_char = "應" if lang == "zh-hant" else "应"
+    jiang_char = "將" if lang == "zh-hant" else "将"
+    xiang_char = "相"  # identical in both scripts
+    sheng_char = "省"  # identical in both scripts
+    zhonghit_char = "中"  # identical in both scripts
+    huan_char = "還" if lang == "zh-hant" else "还"
+    jie_char = "結" if lang == "zh-hant" else "结"
+    chong_char = "重"  # identical in both scripts
+    sang_char = "喪" if lang == "zh-hant" else "丧"
+    dang_char = "當" if lang == "zh-hant" else "当"
+    shu_char = "數" if lang == "zh-hant" else "数"
+    shuai_char = "率"  # identical in both scripts
+    zeng_char = "曾"  # identical in both scripts
+    qiang_char = QIANG_CHAR[lang]
+    su_char = "宿"  # identical in both scripts
+    du_char = "都"  # identical in both scripts
+    zhu_char = "著"  # identical in both scripts (see classify_zhu's own comment)
+    he_char = "和"  # identical in both scripts
+    zhongsow_char = ZHONG_SOW_CHAR[lang]
+    jiao1_char = "教"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
         "wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "jue": 0, "jiao": 0,
-        "cha": 0, "e": 0, "xing": 0, "verses_changed": 0,
+        "cha": 0, "e": 0, "xing": 0, "zhi1": 0, "ying4": 0, "jiang4": 0, "xiang4": 0,
+        "xing3": 0, "zhonghit": 0, "huan2": 0, "jie1": 0, "chong2": 0, "sang1": 0,
+        "dang4": 0, "shu3": 0, "shuai4": 0, "zeng1": 0, "qiang3": 0, "jiang4b": 0,
+        "xiu3": 0, "xiu4": 0, "du1": 0, "zhu4": 0, "he4": 0, "huo2": 0, "zhongsow": 0,
+        "jiao1": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -672,6 +1280,28 @@ def process(lang):
                     and cha_char not in t
                     and e_char not in t
                     and xing_char not in t
+                    and (lang != "zh-hans" or zhi_char not in t)
+                    and ying_char not in t
+                    and jiang_char not in t
+                    and xiang_char not in t
+                    and sheng_char not in t
+                    and zhonghit_char not in t
+                    and huan_char not in t
+                    and jie_char not in t
+                    and chong_char not in t
+                    and sang_char not in t
+                    and dang_char not in t
+                    and shu_char not in t
+                    and shuai_char not in t
+                    and zeng_char not in t
+                    and qiang_char not in t
+                    and su_char not in t
+                    and du_char not in t
+                    and zhu_char not in t
+                    and (lang != "zh-hans" or "着书" not in t)
+                    and he_char not in t
+                    and zhongsow_char not in t
+                    and jiao1_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -734,6 +1364,148 @@ def process(lang):
                     if classify_xing(t, i, lang):
                         new_chars[i] = subs["hang"]
                         stats["xing"] += 1
+                        changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(zhi_char, t):
+                        i = m.start()
+                        if classify_zhi(t, i):
+                            new_chars[i] = subs["zhi1"]
+                            stats["zhi1"] += 1
+                            changed = True
+                for m in re.finditer(ying_char, t):
+                    i = m.start()
+                    if classify_ying(t, i, lang):
+                        new_chars[i] = subs["ying4"]
+                        stats["ying4"] += 1
+                        changed = True
+                for m in re.finditer(jiang_char, t):
+                    i = m.start()
+                    if classify_jiang(t, i, lang):
+                        new_chars[i] = subs["jiang4"]
+                        stats["jiang4"] += 1
+                        changed = True
+                for m in re.finditer(xiang_char, t):
+                    i = m.start()
+                    if classify_xiang(t, i):
+                        new_chars[i] = subs["xiang4"]
+                        stats["xiang4"] += 1
+                        changed = True
+                for m in re.finditer(sheng_char, t):
+                    i = m.start()
+                    if classify_sheng(t, i):
+                        new_chars[i] = subs["xing3"]
+                        stats["xing3"] += 1
+                        changed = True
+                for m in re.finditer(zhonghit_char, t):
+                    i = m.start()
+                    if classify_zhonghit(t, i):
+                        new_chars[i] = subs["zhonghit"]
+                        stats["zhonghit"] += 1
+                        changed = True
+                for m in re.finditer(huan_char, t):
+                    i = m.start()
+                    if classify_huan(t, i, lang):
+                        new_chars[i] = subs["huan2"]
+                        stats["huan2"] += 1
+                        changed = True
+                for m in re.finditer(jie_char, t):
+                    i = m.start()
+                    if classify_jie(t, i, lang):
+                        new_chars[i] = subs["jie1"]
+                        stats["jie1"] += 1
+                        changed = True
+                for m in re.finditer(chong_char, t):
+                    i = m.start()
+                    if classify_chong(t, i, lang):
+                        new_chars[i] = subs["chong2"]
+                        stats["chong2"] += 1
+                        changed = True
+                for m in re.finditer(sang_char, t):
+                    i = m.start()
+                    if classify_sang(t, i, lang):
+                        new_chars[i] = subs["sang1"]
+                        stats["sang1"] += 1
+                        changed = True
+                for m in re.finditer(dang_char, t):
+                    i = m.start()
+                    if classify_dang(t, i, lang):
+                        new_chars[i] = subs["dang4"]
+                        stats["dang4"] += 1
+                        changed = True
+                for m in re.finditer(shu_char, t):
+                    i = m.start()
+                    if classify_shu(t, i):
+                        new_chars[i] = subs["shu3"]
+                        stats["shu3"] += 1
+                        changed = True
+                for m in re.finditer(shuai_char, t):
+                    i = m.start()
+                    if classify_shuai(t, i):
+                        new_chars[i] = subs["shuai4"]
+                        stats["shuai4"] += 1
+                        changed = True
+                for m in re.finditer(zeng_char, t):
+                    i = m.start()
+                    if classify_zeng(t, i, lang):
+                        new_chars[i] = subs["zeng1"]
+                        stats["zeng1"] += 1
+                        changed = True
+                for m in re.finditer(qiang_char, t):
+                    i = m.start()
+                    cls = classify_qiang(t, i, lang)
+                    if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
+                        changed = True
+                for m in re.finditer(su_char, t):
+                    i = m.start()
+                    cls = classify_su(t, i)
+                    if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
+                        changed = True
+                for m in re.finditer(du_char, t):
+                    i = m.start()
+                    if classify_du(t, i):
+                        new_chars[i] = subs["du1"]
+                        stats["du1"] += 1
+                        changed = True
+                for m in re.finditer(zhu_char, t):
+                    i = m.start()
+                    if classify_zhu(t, i):
+                        new_chars[i] = subs["zhu4"]
+                        stats["zhu4"] += 1
+                        changed = True
+                # zh-hans only: Ecclesiastes 12:12's own 著書->着书
+                # conversion is the one exception that DID simplify
+                # correctly, so 著 was never found there for the loop just
+                # above to catch -- see classify_zhu's own comment. Guarded
+                # against 2 Kings 22:13's "遵着書上" false positive the same
+                # way the loop above guards its zh-hant "遵著" counterpart.
+                if lang == "zh-hans":
+                    zhushu_idx = t.find("着书")
+                    if zhushu_idx != -1 and t[max(0, zhushu_idx - 1) : zhushu_idx] != "遵":
+                        new_chars[zhushu_idx] = subs["zhu4"]
+                        stats["zhu4"] += 1
+                        changed = True
+                for m in re.finditer(he_char, t):
+                    i = m.start()
+                    cls = classify_he(t, i)
+                    if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
+                        changed = True
+                for m in re.finditer(zhongsow_char, t):
+                    i = m.start()
+                    if classify_zhongsow(t, i, lang):
+                        new_chars[i] = subs["zhongsow"]
+                        stats["zhongsow"] += 1
+                        changed = True
+                for m in re.finditer(jiao1_char, t):
+                    i = m.start()
+                    if classify_jiao1(t, i, lang):
+                        new_chars[i] = subs["jiao1"]
+                        stats["jiao1"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)

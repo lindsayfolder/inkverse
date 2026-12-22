@@ -342,8 +342,9 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // 為/为, 得, 地, 兒/儿, 長/长, 覺/觉, 差, 惡/恶, and 行
-            // disambiguation for Chinese. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
+            // thirty Chinese polyphone/pronunciation characters disambiguated
+            // so far; see that script's own module docstring for the full
+            // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
             // player actually starts reading a chapter, same lazy-CacheFirst
             // pattern as the search index above -- and for the same reason
@@ -381,10 +382,18 @@ export default defineConfig({
             // broader "V得C" potential-complement rule, not just a closed
             // compound whitelist. See scripts/generate-speech-overrides.py's
             // own notes on all four.
+            // Bumped to v7: a reader asked for a broader proactive sweep
+            // instead of flagging characters one at a time -- twenty-one
+            // more common Mandarin polyphones checked against this
+            // corpus's own real occurrence counts, nineteen of them
+            // warranting a fix (two, 給/给 and 傳/传, were investigated and
+            // deliberately left alone). See
+            // scripts/generate-speech-overrides.py's own module docstring
+            // for the full list and reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v6",
+              cacheName: "bible-speech-overrides-v7",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
