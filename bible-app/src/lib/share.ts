@@ -349,17 +349,25 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
       fontSize -= 4;
     } while (fontSize > 28);
 
-    const canvas = document.createElement("canvas");
-    canvas.width = CARD_WIDTH;
-    canvas.height = MIN_CARD_HEIGHT;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-    paintFrame(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, cardBg, gold);
-    paintDateStamp(ctx, CARD_WIDTH, MIN_CARD_HEIGHT, ink, input.lang);
-
     const lineHeight = fontSize * 1.5;
     const totalHeight = lines.length * lineHeight;
-    let y = (MIN_CARD_HEIGHT - (totalHeight + FOOTER_BLOCK_HEIGHT)) / 2 + lineHeight * 0.3;
+    // Grows past MIN_CARD_HEIGHT for a long verse that hit the font floor
+    // above and still doesn't fit -- without this, the fixed-height card
+    // below packed that overflow by shrinking the vertical-centering
+    // math's own margin, which could go negative and push the decorative
+    // quote mark (and even the first line of text) up behind the top
+    // frame bar. Mirrors the multi-verse path's own Math.max growth below.
+    const cardHeight = Math.max(MIN_CARD_HEIGHT, margin * 2 + totalHeight + FOOTER_BLOCK_HEIGHT);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = CARD_WIDTH;
+    canvas.height = cardHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    paintFrame(ctx, CARD_WIDTH, cardHeight, cardBg, gold);
+    paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink, input.lang);
+
+    let y = (cardHeight - (totalHeight + FOOTER_BLOCK_HEIGHT)) / 2 + lineHeight * 0.3;
 
     paintQuoteMark(ctx, y + 40, gold);
 
