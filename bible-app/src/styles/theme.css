@@ -937,7 +937,11 @@ button { font-family: inherit; }
 .plan-top:has(.plan-main) { align-items: flex-start; }
 /* A hairline border, same weight as .plan-card's own, instead of the
    earlier thick ink outline -- a reader asked for a lighter touch here. */
-.plan-badge { flex: none; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: center; font-size: 20px; background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
+.plan-badge { flex: none; width: 50.6px; height: 50.6px; /* 10% larger than the original 46px, at a reader's request */ border-radius: 14px; border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: center; font-size: 20px; background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
+/* In-progress rows only: nudged down from the top-aligned default so it
+   doesn't sit flush with the title, at a reader's request, shown with a
+   reference screenshot. */
+.plan-top:has(.plan-main) .plan-badge { margin-top: 8px; }
 .plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
 .plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
 /* In-progress rows only: title, meta row and progress bar stacked in their
