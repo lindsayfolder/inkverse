@@ -201,7 +201,7 @@ export function PlansModal({
           {moreRows.length > 0 && (
             <div className="plans-group">
               <div className="plans-group-head">
-                <span className="plans-group-pill">📚 {t.plansMoreGroupLabel}</span>
+                <span className="plans-group-pill more">📚 {t.plansMoreGroupLabel}</span>
                 <div className="plans-group-line" />
               </div>
               {moreRows.map(({ p }) => (
