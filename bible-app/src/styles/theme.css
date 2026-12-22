@@ -114,7 +114,7 @@
   --mark-green: #2c4830;
   --mark-blue: #294157;
   --mark-pink: #5a3245;
-  --red-letter: #e8714a;
+  --red-letter: #D97860; /* a reader's request, dark mode only */
   /* This went through several rounds: a full-strength filled "pill" (an
      earlier color-mix toward transparent at 40%) read as too striking/
      glowing against a dark page on its own. A border (see the
@@ -152,7 +152,7 @@
     --mark-green: #2c4830;
     --mark-blue: #294157;
     --mark-pink: #5a3245;
-    --red-letter: #e8714a;
+    --red-letter: #D97860; /* a reader's request, dark mode only */
     --speaking-highlight: #9a9a9a;
     --highlight-overlay: color-mix(in srgb, var(--speaking-highlight) 6%, transparent);
     --highlight-text: var(--ink);
