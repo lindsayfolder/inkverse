@@ -897,7 +897,7 @@ button { font-family: inherit; }
 .plans-group-pill svg { flex: none; }
 /* "More Plans" only -- a reader asked for cream instead of the orange every
    other group pill keeps, so it reads as a calmer, lower-priority group. */
-.plans-group-pill.more { background: var(--ot-panel); color: var(--ink); box-shadow: none; border: 1.5px solid var(--hairline); }
+.plans-group-pill.more { background: var(--ot-panel); color: #35291F; /* espresso -- see the dark-mode reset below */ box-shadow: none; border: 1.5px solid var(--hairline); }
 .plans-group-head .plans-group-line { flex: 1; height: 1.5px; background: var(--hairline); }
 
 /* The list screen's own hero header, in place of the shared .modal-head
@@ -914,26 +914,38 @@ button { font-family: inherit; }
 .plans-hero .modal-close { position: absolute; top: max(calc(env(safe-area-inset-top) + 12px), 8px); right: 14px; margin-left: 0; }
 .plans-hero-icon { color: var(--gold-strong); }
 /* 100% larger than the original 34px (so 68px square), then 20% shorter and
-   20% wider than that -- a squashed, wider book shape, at a reader's
-   request. CSS width/height override the size prop's own svg attributes. */
-.plans-hero-icon svg { display: block; width: 81.6px; height: 54.4px; }
+   20% wider than that (81.6 x 54.4), then a further 10% wider and 20%
+   shorter still -- a squashed, wider book shape, at a reader's request.
+   CSS width/height override the size prop's own svg attributes. */
+.plans-hero-icon svg { display: block; width: 89.76px; height: 43.52px; }
 /* Still tied to the font-scale slider, same reason as .plan-modal-title
    below -- just a bigger base size to read as a hero title. */
 /* 30% smaller than the original 27px, at a reader's request. Font and color
    now match .plan-modal-title (the same title style the per-plan detail
    screen and each plan's card use) instead of the comic Bangers treatment,
    at a reader's request. */
-.plans-hero-title { font-family: inherit; font-weight: 800; font-size: calc(18.9px * var(--font-scale, 1)); color: var(--ink); margin: 4px 0 0; }
+.plans-hero-title { font-family: inherit; font-weight: 800; font-size: calc(18.9px * var(--font-scale, 1)); color: #35291F; /* espresso -- see the dark-mode reset below */ margin: 4px 0 0; }
 .plans-hero-swash { margin-top: 2px; }
 
 .plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 .plan-card:active { transform: translateY(1px) scale(0.99); }
 .plan-top { display: flex; align-items: center; gap: 12px; }
+/* The in-progress rows nest their title/meta/bar in .plan-main beside the
+   badge (see below), so the badge needs to sit at the top of that taller
+   block instead of centered on it -- the completed/more rows' plain
+   single-line .plan-top (no .plan-main child) keeps the centered default. */
+.plan-top:has(.plan-main) { align-items: flex-start; }
 /* A hairline border, same weight as .plan-card's own, instead of the
    earlier thick ink outline -- a reader asked for a lighter touch here. */
 .plan-badge { flex: none; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: center; font-size: 20px; background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
 .plan-badge.book { background: color-mix(in srgb, var(--gold) 18%, var(--paper-panel)); font-size: 18px; }
 .plan-badge.done { background: linear-gradient(180deg, color-mix(in srgb, white 20%, #51cf66), #2f9e44); }
+/* In-progress rows only: title, meta row and progress bar stacked in their
+   own column beside the badge, so the bar and meta line up under the
+   title instead of spanning under the badge too -- a reader's request,
+   shown with a reference screenshot of another app's card. */
+.plan-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.plan-title-row { display: flex; align-items: center; gap: 12px; }
 /* 12% smaller than the original 15.5px, at a reader's request. */
 .plan-title { flex: 1; min-width: 0; font-weight: 800; font-size: calc(13.64px * var(--font-scale, 1)); color: #35291F; /* espresso */ }
 /* Chinese plan titles only, at a reader's request: 10% lighter than the
@@ -942,9 +954,9 @@ button { font-family: inherit; }
 .plan-title.zh { font-weight: 720; }
 .plan-chevron { flex: none; font-family: "Bangers", sans-serif; color: var(--ink-faint); font-size: 16px; }
 
-.plan-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; margin-top: 12px; }
+.plan-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; }
 .plan-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-strong), var(--gold)); }
-.plan-bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* "25 / 31 days" and the "81%" pill, both 12% smaller than their original
    13px/12px, at a reader's request. */
 .plan-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; font-size: calc(11.44px * var(--font-scale, 1)); color: var(--ink-soft); }
@@ -1711,15 +1723,17 @@ input[type="time"].retention-amount-input { width: 130px; }
 .voice-select { flex: 1; min-width: 0; border: 1px solid var(--hairline); background: var(--paper); border-radius: 10px; padding: 9px 10px; font-family: inherit; font-size: 15px; font-weight: 700; color: #35291F; /* espresso */ }
 .voice-preview-btn { flex: none; border: 1px solid var(--hairline); background: var(--gold); border-radius: 10px; padding: 9px 14px; font-weight: 800; font-size: 15px; color: #1c1207; cursor: pointer; }
 /* Dark mode only: the literal espresso color above (.plan-title,
-   .settings-title, .settings-secondary-btn, .seg-btn, .voice-select) is
-   a light-mode-only brown and reads as near-invisible on these dark
-   panels -- reverted to the theme-aware --ink (light cream in dark
-   mode) instead. */
+   .settings-title, .settings-secondary-btn, .seg-btn, .voice-select,
+   .plans-hero-title, .plans-group-pill.more) is a light-mode-only brown and
+   reads as near-invisible on these dark panels -- reverted to the
+   theme-aware --ink (light cream in dark mode) instead. */
 :root[data-theme="dark"] .plan-title,
 :root[data-theme="dark"] .settings-title,
 :root[data-theme="dark"] .settings-secondary-btn,
 :root[data-theme="dark"] .seg-btn,
-:root[data-theme="dark"] .voice-select {
+:root[data-theme="dark"] .voice-select,
+:root[data-theme="dark"] .plans-hero-title,
+:root[data-theme="dark"] .plans-group-pill.more {
   color: var(--ink);
 }
 @media (prefers-color-scheme: dark) {
@@ -1727,7 +1741,9 @@ input[type="time"].retention-amount-input { width: 130px; }
   :root:not([data-theme="light"]) .settings-title,
   :root:not([data-theme="light"]) .settings-secondary-btn,
   :root:not([data-theme="light"]) .seg-btn,
-  :root:not([data-theme="light"]) .voice-select {
+  :root:not([data-theme="light"]) .voice-select,
+  :root:not([data-theme="light"]) .plans-hero-title,
+  :root:not([data-theme="light"]) .plans-group-pill.more {
     color: var(--ink);
   }
 }

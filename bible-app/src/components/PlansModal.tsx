@@ -124,33 +124,37 @@ export function PlansModal({
                 >
                   <div className="plan-top">
                     <div className="plan-badge">🔥</div>
-                    <div className={`plan-title${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>{p.title[lang]}</div>
-                    <div className="plan-chevron"><ArrowIcon dir="right" /></div>
-                  </div>
-                  <div className="plan-bar">
-                    <div className="plan-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="plan-bottom">
-                    <div className="plan-meta">
-                      <span className="plan-meta-days"><CalendarIcon /> {fmt(t.planProgressTpl, { done, total })}</span>
-                      <span className="plan-pct-pill">{pct}%</span>
-                      {streak > 0 && (
-                        <span className="plan-streak-chip">
-                          <FlameIcon /> {streak}
-                        </span>
-                      )}
+                    <div className="plan-main">
+                      <div className="plan-title-row">
+                        <div className={`plan-title${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>{p.title[lang]}</div>
+                        <div className="plan-chevron"><ArrowIcon dir="right" /></div>
+                      </div>
+                      <div className="plan-bottom">
+                        <div className="plan-meta">
+                          <span className="plan-meta-days"><CalendarIcon /> {fmt(t.planProgressTpl, { done, total })}</span>
+                          <span className="plan-pct-pill">{pct}%</span>
+                          {streak > 0 && (
+                            <span className="plan-streak-chip">
+                              <FlameIcon /> {streak}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="plan-trash"
+                          aria-label={t.planCancelShortButton}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCancel(p.id);
+                          }}
+                        >
+                          🗑
+                        </button>
+                      </div>
+                      <div className="plan-bar">
+                        <div className="plan-fill" style={{ width: `${pct}%` }} />
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      className="plan-trash"
-                      aria-label={t.planCancelShortButton}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onCancel(p.id);
-                      }}
-                    >
-                      🗑
-                    </button>
                   </div>
                 </div>
               ))}
