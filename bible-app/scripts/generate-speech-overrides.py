@@ -2,12 +2,14 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Five characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
+Nine characters so far: 為/为 ("wéi", to be/become/act/serve as, vs "wèi",
 for/because of/for the sake of), 得 ("dé", to obtain/get/be able, vs the
 toneless "de" structural particle), 地 ("dì", earth/ground/land, vs the
 toneless "de" adverbial particle), 長/长 ("cháng", long/length/lasting, vs
-"zhǎng", chief/elder/to grow), and 覺/觉 ("jué", to feel/perceive, vs
-"jiào", sleep).
+"zhǎng", chief/elder/to grow), 覺/觉 ("jué", to feel/perceive, vs "jiào",
+sleep), 差 ("chāi", to send/dispatch, vs "chà", wrong/off/an error), 惡/恶
+("è", evil/wicked, vs "wù", to hate/detest), and 行 ("xíng", to walk/go/
+do/act, vs "háng", a row/line or a trade/rank).
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -22,13 +24,14 @@ and since this app's whole corpus (the Bible text) is small and fixed, that
 dictionary can be built once, here, at authoring time, rather than needing
 any model shipped in the app itself.
 
-Approach: classify every occurrence of each of these five characters in the
+Approach: classify every occurrence of each of these nine characters in the
 actual verse text by its immediate surrounding context, then substitute an
 unambiguous homophone -- 維/维 for 為/为's "wéi", 位 for its "wèi", 的 for
 either 得's or 地's toneless "de" reading (的 is itself always read "de", so
-it's a safe, already-common stand-in), 常 for 長/长's "cháng", and 決/决 or
-叫 for 覺/觉's "jué"/"jiào" -- directly into a speech-only copy of that one
-verse's text. The DISPLAYED text
+it's a safe, already-common stand-in), 常 for 長/长's "cháng", 決/决 or 叫
+for 覺/觉's "jué"/"jiào", 拆 for 差's "chāi", 勿 for 惡/恶's "wù", and 航
+for 行's "háng" -- directly into a speech-only copy of that one verse's
+text. The DISPLAYED text
 (public/bible/...) is never touched; only public/speech-text/{lang}.json, a
 sparse override the app's read-aloud feature consults before handing text to
 the TTS engine (see src/lib/speechOverrides.ts) -- a verse/book/chapter
@@ -69,6 +72,25 @@ and effectively 100% of genuine adverbial 地 wrong (always defaulting to
 "dì"), confirming the OS voice needs this same kind of targeted correction,
 not just for 為/为.
 
+得's own rules were later revisited and expanded after a reader reported it
+still sounding wrong "a lot" despite the DE_FIXED_COMPOUNDS/
+DE_POTENTIAL_ZHU_PRECEDING coverage above. The real gap: Chinese has a fully
+productive "V得C" degree/manner/potential-complement construction (any
+content verb plus 得 plus a result/manner word -- 吃得飽足/吃得饱足 "ate
+until full", 看得清楚 "see clearly", 走得慢 "go slowly") that a closed
+compound whitelist can only ever catch a sliver of. Sampling this corpus
+directly (not guessing from modern-conversation vocabulary, which this
+ancient-narrative/poetic/epistolary text doesn't share) found ten verbs
+where 得 immediately following is this construction with zero exceptions --
+see DE_COMPLEMENT_OPEN_VERBS, gated on the verb alone. The older
+DE_POTENTIAL_ZHU_PRECEDING verb set (站立存忍受敵对对敌) can't be gated the
+same way -- 敵/存 are also common last-characters of an unrelated preceding
+noun (仇敵得了勝 "the enemy obtained victory": 敵 there just ends "仇敵",
+not governing 得 as a complement, confirmed as a real false positive during
+validation) -- so it stays gated on a specific result word, now expanded
+past the original 住/起 to also cover 穩/稳 and 正直 (站/立得穩, 立得正直),
+also found by direct sampling.
+
 長/长 runs the opposite direction from 得/地: here "zhǎng" is the dominant
 default (confirmed by testing pypinyin against 25 real samples -- it got all
 but one right, defaulting to "zhǎng" for the many fixed titles/compounds that
@@ -98,6 +120,38 @@ are "jué" (覺得 alone is 30 of them). All 111 are substituted, none left
 unclassified -- closing the gap between "correct by grammar" and "read
 correctly by this specific engine" entirely, rather than trusting that
 assumption a second time.
+
+差 is the odd one out: in this corpus the OS voice's evident single-
+character default is "chà" (wrong/off/an error -- matches pypinyin's own
+fallback too), but that default is wrong 97% of the time here, since this
+corpus is overwhelmingly "God/the king/someone SENT [him/them/a messenger]"
+(差遣/差人/差我來/奉差/欽差/當差/差役, "chāi") -- all 366 occurrences were
+hand-checked (small enough to review in full), finding only 12 genuine
+"chà" verses, each one of five fixed patterns (走差(了)(路)/差錯/差不多/差
+路/毫髮不差). So, uniquely among every character here, this substitutes the
+DOMINANT reading (chāi, as 拆) and leaves only the 12-verse chà minority
+untouched -- see classify_cha's own comment for why its return value means
+the opposite of every other classifier in this file.
+
+惡/恶 ("è", evil/wicked -- 惡人/恶人, 罪惡/罪恶, 作惡/作恶, the dominant
+reading -- vs "wù", to hate/detest -- 憎惡/憎恶, 恨惡/恨恶, 厭惡/厌恶) runs
+the same shape as 得/地/長/长: pypinyin cross-checked against 60 real
+samples got 53/60 right, every miss defaulting to è when the truth was wù,
+so only the wù minority (confirmed 201 of 1283 occurrences, two rounds of
+20-sample validation each converging to 100%) needs flagging, via a single
+preceding-character check (憎/恨/厭/厌) plus two narrow guards for 可惡/可恶
+("kěwù", detestable) and the 惡惡好善 parallel-idiom in Amos 5:15.
+
+行 ("xíng", to walk/go/do/act/conduct -- overwhelmingly dominant) vs "háng"
+(a row/line, or a trade/rank, as in 銀行/银行 "bank", 行伍 "military ranks",
+各行手藝人/各行手艺人 "craftsmen of every trade", or a literal row of
+objects like 兩行石榴/两行石榴). Only 23 of 3,063 occurrences are háng --
+found by an exhaustive full-corpus search for every háng pattern that
+actually occurs here (not sampled, given how rare it is), rather than
+guessed at from generic Chinese vocabulary; two further 20-sample rounds of
+the default/xíng bucket each came back 100%. Plain pypinyin gets only 3 of
+the 23 háng occurrences right, defaulting everything (including "bank") to
+xíng -- the same failure shape as every other character above.
 
 zh-hant and zh-hans use the identical rule set (same 1:1 simplified
 counterparts for every trigger character) because zh-hans is itself a
@@ -227,8 +281,31 @@ NAME_GUARD_DE = {"zh-hant": set("彼羅路迦"), "zh-hans": set("彼罗路迦")}
 # as fixed compounds since they're common enough to spell out in full) --
 # excludes 不得住/不得起 (the negated MODAL "不得", "forbidden to", a
 # different construction entirely, already correctly read as "dé" by
-# default) and the NAME_GUARD_DE names above.
+# default) and the NAME_GUARD_DE names above. NOT safe to gate on the verb
+# alone (unlike DE_COMPLEMENT_OPEN_VERBS below): 敵/存 are also commonly the
+# LAST character of an unrelated preceding noun (仇敵得了勝/仇敵得平安,
+# "the enemy obtained victory/peace" -- 敵 there just ends "仇敵", 存得糧的
+# instead ends the noun before an unrelated new clause), confirmed as real
+# false positives during validation -- so this stays gated on a specific
+# confirmed result word, expanded past the original 住/起 to also cover
+# 穩/稳 (站/立得穩, found directly in this corpus: 1 Corinthians 10:12/
+# 16:13, 1 Thessalonians 3:8, 2 Thessalonians 2:15, Colossians 4:12,
+# Galatians 5:1, Philippians 1:27/4:1) and 正直 (立得正直, Psalm 20:8).
 DE_POTENTIAL_ZHU_PRECEDING = set("站立存忍受敵对对敌")
+DE_POTENTIAL_ZHU_RESULTS = ["住", "起", "穩", "稳", "正直"]
+
+# General "V得C" degree/manner/potential complement (得 attaches a content
+# verb to a result/manner description -- 吃得飽足/吃得饱足 "ate until full",
+# 看得清楚 "see clearly", 行得慢 "go slowly", 睡得香甜 "slept soundly"), as
+# opposed to 得 starting a brand-new clause as the ordinary verb "to obtain"
+# right after an unrelated preceding character. Exhaustively checked, not
+# sampled: only 37 occurrences per script, small enough to review every
+# one by hand, and every single occurrence of 得 immediately after one of
+# these ten verbs in this corpus is this complement construction, with zero
+# exceptions -- so, unlike DE_POTENTIAL_ZHU_PRECEDING above, these are
+# gated on the preceding verb alone, whatever complement follows. 吃得飽足
+# alone is 13 of the 37.
+DE_COMPLEMENT_OPEN_VERBS = set("吃看聽听說说走跑睡行容")
 
 
 def classify_de(text, i, lang):
@@ -242,8 +319,11 @@ def classify_de(text, i, lang):
         start = i - pos
         if start >= 0 and text[start : start + len(compound)] == compound:
             return True
-    if text[i : i + 2] == "得住" and before in DE_POTENTIAL_ZHU_PRECEDING:
+    if before in DE_COMPLEMENT_OPEN_VERBS:
         return True
+    for result in DE_POTENTIAL_ZHU_RESULTS:
+        if before in DE_POTENTIAL_ZHU_PRECEDING and text[i + 1 : i + 1 + len(result)] == result:
+            return True
     return False
 
 
@@ -425,11 +505,104 @@ def classify_jue(text, i):
     return "jiao" if "睡" in text[max(0, i - 4) : i] else "jue"
 
 
+# 差 ("chāi", to send/dispatch/an envoy on duty -- 差遣/差人/差我來/奉差/
+# 欽差/當差/差役, by far the dominant meaning in this corpus -- vs "chà",
+# wrong/off/an error -- 走差(了)(路)/差錯/差不多/毫髮不差, a small minority).
+# Opposite shape from 得/地/長/长: there the OS voice's single-character
+# default (confirmed via pypinyin, which defaults an isolated 差 to "chà"
+# the same way) was usually already right and only a minority needed
+# overriding; here that same default is wrong 97% of the time in this
+# corpus, so this substitutes the dominant "chāi" reading and leaves only
+# the 12 genuine "chà" occurrences (out of 366 total, all hand-checked)
+# untouched.
+def classify_cha(text, i):
+    """i is the index of 差. Returns True if this occurrence should become
+    the "chāi" (send/dispatch) reading, False to leave it as the default
+    "chà" (wrong/error) reading -- the reverse of every other classifier in
+    this file, where True means "needs no change" is the uncommon case."""
+    before = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    after2 = text[i + 1 : i + 3]
+    if before == "走":
+        return False
+    if after1 in ("錯", "错"):
+        return False
+    if after2 == "不多":
+        return False
+    if after1 == "路":
+        return False
+    if before == "不":
+        return False
+    return True
+
+
+# 惡/恶 ("è", evil/wicked -- 惡人/恶人, 罪惡/罪恶, 作惡/作恶, by far the
+# dominant reading -- vs "wù", to hate/detest -- 憎惡/憎恶, 恨惡/恨恶,
+# 厭惡/厌恶, 可憎惡/可憎恶, all meaning "to hate/detest"). pypinyin
+# cross-check on 60 real samples: 53/60 right, every miss defaulting to è
+# when the truth was wù -- same shape as 得/地/長/长, so only the wù
+# minority needs flagging.
+E_WU_PRECEDING = set("憎恨厭厌")  # 厭/厌 both included -- classify_e takes
+# no lang parameter, so this set must hold both scripts' forms directly
+# (憎/恨 happen to be unchanged by simplification, but 厭 isn't)
+
+
+def classify_e(text, i):
+    """i is the index of 惡/恶. True for the "wù" reading, False to leave
+    it as the default "è"."""
+    before = text[i - 1] if i > 0 else ""
+    if before in E_WU_PRECEDING:
+        return True
+    # 可惡/可恶 ("kěwù", detestable) -- but not when 可 is really "不可"
+    # attaching to a SEPARATE word, 惡待/恶待 ("èdài", to mistreat): "也不
+    # 可惡待我的先知" is "不可/惡待", not "不/可惡/待". Confirmed both
+    # patterns occur in this corpus (4 total "可"-preceded occurrences,
+    # 2 of each), so the 惡待 guard is load-bearing, not hypothetical.
+    if before == "可" and text[i : i + 2] != "惡待" and text[i : i + 2] != "恶待":
+        return True
+    # "惡惡好善" (Amos 5:15, "hate evil, love good"): the classical
+    # parallel-construction idiom, 1 occurrence in the whole corpus. The
+    # FIRST 惡 here means "to hate" (wù); the second is already correctly
+    # defaulted to è by the ordinary per-character preceding-char check
+    # (its own preceding char is the first 惡, not in E_WU_PRECEDING).
+    if text[i : i + 4] in ("惡惡好善", "恶恶好善"):
+        return True
+    return False
+
+
+# 行 ("xíng", to walk/go/do/act/conduct -- by far the dominant reading in
+# this corpus) vs "háng" (a row/line, or a trade/rank, as in 銀行/行伍/
+# 各行手藝人, or a literal row of objects, as in 兩行石榴/第一行是紅寶石).
+# Confirmed by two full rounds of 20-sample random review of the default
+# bucket (0 found wrong) plus an exhaustive full-corpus search for every
+# háng-reading pattern that actually occurs here (not sampled, since only
+# 23 of 3,063 occurrences are háng): xíng is left as the untouched default,
+# same shape as 得/地/長/长 above.
+HANG_NUM_PRECEDING = set("一二三四五六七八九十百千兩两")
+HANG_BANK_PRECEDING = {"zh-hant": "銀", "zh-hans": "银"}
+HANG_TRADE_WORD = {"zh-hant": "各行手藝人", "zh-hans": "各行手艺人"}
+
+
+def classify_xing(text, i, lang):
+    """i is the index of 行. Returns True for the "háng" reading, False to
+    leave it as the default "xíng"."""
+    before1 = text[i - 1] if i > 0 else ""
+    if before1 in HANG_NUM_PRECEDING:
+        return True
+    if before1 == HANG_BANK_PRECEDING[lang]:
+        return True
+    if text[i + 1 : i + 2] == "伍":
+        return True
+    if text[i - 1 : i + 4] == HANG_TRADE_WORD[lang]:
+        return True
+    return False
+
+
 SUBS = {
-    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫"},
-    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫"},
+    "zh-hant": {"wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫", "chai": "拆", "wu": "勿", "hang": "航"},
+    "zh-hans": {"wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫", "chai": "拆", "wu": "勿", "hang": "航"},
 }
-CHARS = {"zh-hant": "為得地兒長覺", "zh-hans": "为得地儿长觉"}
+CHARS = {"zh-hant": "為得地兒長覺差惡行", "zh-hans": "为得地儿长觉差恶行"}
 
 
 # The ~15 largest books are split into 2-3 part files each (gen-1.json/
@@ -477,9 +650,14 @@ def process(lang):
     er_char = ER_CHAR[lang]
     chang_char = CHANG_CHAR[lang]
     jue_char = JUE_CHAR[lang]
+    cha_char, xing_char = "差", "行"  # identical in both scripts
+    e_char = "惡" if lang == "zh-hant" else "恶"
     subs = SUBS[lang]
     overrides = {}
-    stats = {"wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "jue": 0, "jiao": 0, "verses_changed": 0}
+    stats = {
+        "wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "jue": 0, "jiao": 0,
+        "cha": 0, "e": 0, "xing": 0, "verses_changed": 0,
+    }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
             for v in chapter:
@@ -491,6 +669,9 @@ def process(lang):
                     and er_char not in t
                     and chang_char not in t
                     and jue_char not in t
+                    and cha_char not in t
+                    and e_char not in t
+                    and xing_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -536,6 +717,24 @@ def process(lang):
                     new_chars[i] = subs[cls]
                     stats[cls] += 1
                     changed = True
+                for m in re.finditer(cha_char, t):
+                    i = m.start()
+                    if classify_cha(t, i):
+                        new_chars[i] = subs["chai"]
+                        stats["cha"] += 1
+                        changed = True
+                for m in re.finditer(e_char, t):
+                    i = m.start()
+                    if classify_e(t, i):
+                        new_chars[i] = subs["wu"]
+                        stats["e"] += 1
+                        changed = True
+                for m in re.finditer(xing_char, t):
+                    i = m.start()
+                    if classify_xing(t, i, lang):
+                        new_chars[i] = subs["hang"]
+                        stats["xing"] += 1
+                        changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text

@@ -342,8 +342,8 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // 為/为, 得, 地, 兒/儿, 長/长, and 覺/觉 disambiguation for
-            // Chinese. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
+            // 為/为, 得, 地, 兒/儿, 長/长, 覺/觉, 差, 惡/恶, and 行
+            // disambiguation for Chinese. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
             // player actually starts reading a chapter, same lazy-CacheFirst
             // pattern as the search index above -- and for the same reason
@@ -375,10 +375,16 @@ export default defineConfig({
             // this character's 111 occurrences is classified and
             // substituted, not just the minority -- see
             // scripts/generate-speech-overrides.py's own note on why.
+            // Bumped to v6: a reader asked for 差/惡(恶)/行 to be checked,
+            // and separately reported 得 ("dé" vs toneless "de") still
+            // sounding wrong often despite the v3 fix -- it needed a much
+            // broader "V得C" potential-complement rule, not just a closed
+            // compound whitelist. See scripts/generate-speech-overrides.py's
+            // own notes on all four.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v5",
+              cacheName: "bible-speech-overrides-v6",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
