@@ -332,8 +332,19 @@ export default function App() {
     const containerRect = container.getBoundingClientRect();
     const rowRect = row.getBoundingClientRect();
     const delta = rowRect.top - containerRect.top - containerRect.height * 0.3;
-    if (Math.abs(delta) > 40) {
-      container.scrollBy({ top: delta, behavior: "smooth" });
+    // Never ask the container to scroll above its own top (scrollTop 0):
+    // on iOS WKWebView, an overscroll past that boundary still triggers the
+    // native elastic "rubber-band" bounce even with overscroll-behavior:
+    // contain (that only stops chaining to the parent, not the element's
+    // own bounce) -- visible as the tabbar/content briefly dropping away
+    // from the fixed chapter-bar above, exposing blank background. This
+    // happens for verse 1 (or any early verse) specifically because there
+    // isn't enough real content above it to reach the 30%-down target, so
+    // clamp the upward request to the real available scroll range instead
+    // of overshooting it.
+    const clampedDelta = Math.max(delta, -container.scrollTop);
+    if (Math.abs(clampedDelta) > 40) {
+      container.scrollBy({ top: clampedDelta, behavior: "smooth" });
     }
   }, [spokenVerseNum, chapterCharacters.length]);
 
