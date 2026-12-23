@@ -17,7 +17,9 @@ for a broader proactive sweep rather than flagging characters one at a
 time: every common Mandarin polyphone character checked against this
 corpus's own real occurrence counts (not a generic frequency list), kept
 only when a genuine alternate-reading minority turned out to actually
-exist here in meaningful numbers. They are, roughly in order of how much
+exist here in meaningful numbers, plus two more (空, 磨) added in a
+follow-up sweep after the same question was asked again -- thirty-two
+characters in total now. The twenty-one are, roughly in order of how much
 of this corpus they touch: 只 (zhī, an animal/object measure word -- a
 zh-hans-only fix, see ZHI_MEASURE_PRECEDING's own comment for why
 zh-hant has no ambiguity here at all), 應/应 ("yìng", to respond/fulfill,
@@ -41,8 +43,12 @@ kept despite its tiny absolute count since the fix costs nothing extra in
 risk), 都 ("dū", a capital city, vs "dōu", all/both), 著 ("zhuó"/"zhù",
 notable/to write, vs the toneless "zhe" particle), and 和 (two rare
 readings, "hè" to join in song and "huó" to knead/mix with water, vs
-"hé", and/peace). 給/给 and 傳/传 were investigated and deliberately left
-alone -- see their own notes further down for why.
+"hé", and/peace). The two added afterward: 空 ("kòng", vacant/free space
+-- 空地, 空閒/空闲 -- vs "kōng", the dominant empty/hollow/sky/in-vain
+default) and 磨 ("mò", a mill, noun -- 推磨, 磨子 -- vs "mó", the dominant
+to-grind/rub/sharpen/torment verb default). 給/给, 傳/传, and 冠 were
+investigated and deliberately left alone -- see their own notes further
+down for why.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -1142,6 +1148,76 @@ def classify_jiao1(text, i, lang):
     return any(text[i : i + len(pat)] == pat for pat in JIAO1_FIXED[lang])
 
 
+# 空 (kòng, "vacant/free space" -- 空地 "a plot of open/vacant ground"
+# and 空閒/空闲 "vacant, unoccupied" [of a place standing empty; none of
+# this corpus's 3 occurrences use the other common sense, "free time",
+# but both senses of the dictionary word 空閒/空闲 keep the same kòng
+# reading regardless]) vs 空 (kōng, "empty/hollow/sky/in vain" -- the
+# overwhelmingly dominant default: 虛空/虚空 "vanity" [saturating
+# Ecclesiastes], 空中 "in the sky/air", 空氣/空气, 空手, 空的/空地's own
+# sibling senses, and many more). Only 13 of 230 occurrences are the
+# kòng compounds, once the reduplicated adverb 空空地/空空的 ("kōngkōng
+# de", empty-handedly -- Ruth 1:21, 1 Samuel 6:3) is guarded against:
+# its trailing "空地" is not the word 空地 at all, just the second 空
+# (kōng) followed by the toneless adverbial "de" particle that 地's own
+# classify_di already handles elsewhere in this file.
+#
+# pypinyin's own phrase-level tagger is a useful but
+# incomplete signal here: it correctly tags 空地 (all 10) and one of
+# 空閒/空闲's 3 occurrences (Genesis 32:16) as kòng, but wrongly tags the
+# other 2 (Isaiah 6:11, Matthew 12:44) kōng even though the dictionary
+# word 空閒/空闲 keeps kòng for both its "vacant place" and "free time"
+# senses -- confirming the fixed compound, not per-instance context, is
+# the right unit to match.
+KONG_QIAN_COMPOUNDS = {
+    "zh-hant": ["空地", "空閒"],
+    "zh-hans": ["空地", "空闲"],
+}
+
+
+def classify_kong(text, i, lang):
+    """i is the index of 空. True for "kòng" (vacant/free space), False
+    for the default "kōng" (empty/hollow/sky/in vain)."""
+    if i > 0 and text[i - 1] == "空":
+        return False  # 空空地/空空的 -- see this function's own comment
+    return any(text[i : i + len(c)] == c for c in KONG_QIAN_COMPOUNDS[lang])
+
+
+# 磨 (mò, noun "a mill" -- 推磨 "to turn/operate a millstone by hand" and
+# 磨子 "a mill", both fixed dictionary words that keep mò regardless of
+# the surrounding sentence) vs 磨 (mó, verb "to grind/rub/sharpen/wear
+# down/torment" -- the dominant default: 折磨, 磨難/磨难, 磨煉/磨练, 磨快,
+# 磨得, 消磨, 纏磨/缠磨, 磨麵/磨面, and many more). Only 9 of 59
+# occurrences are 推磨/磨子. Left alone on purpose: 磨石/上磨石/下磨石
+# ("a millstone" as the physical object thrown, hung around a neck, or
+# pledged) is, despite the English gloss, a different dictionary word
+# from 石磨 and pypinyin itself tags it mó, not mò; and the one
+# "用磨推...或用臼搗" parallel (Numbers 11:8, "ground in a mill, or beaten
+# in a mortar", where 磨 plays the same noun role as 臼) is the sole
+# counter-signal for extending the fix there, which isn't enough on its
+# own given pypinyin's own disagreement -- so both are left at the
+# default rather than forced either way.
+MO_MILL_COMPOUNDS = ["推磨", "磨子"]
+
+
+def classify_mo(text, i):
+    """i is the index of 磨. True for "mò" (a mill, noun), False for the
+    default "mó" (to grind, verb)."""
+    for compound in MO_MILL_COMPOUNDS:
+        pos = compound.index("磨")
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    return False
+
+
+# 冠 was investigated in the same follow-up sweep as 空/磨 above and
+# deliberately left alone -- no classify_guan function exists. The only
+# candidate alternate reading, "guàn" (verb, to crown/place first, as in
+# 冠軍/冠军 "champion" or 冠禮/冠礼 "capping rite"), never once occurs in
+# this corpus: all 87 occurrences are 冠冕 ("crown", noun) or a bare 冠
+# in the same noun sense (華冠/华冠, 聖冠/圣冠, 戴冠), always "guān".
+#
 # 給/给 and 傳/传 were both investigated in the same broad sweep as the
 # twenty-one characters above and deliberately left alone -- no
 # classify_gei/classify_chuan function exists.
@@ -1171,7 +1247,7 @@ SUBS = {
         "xiang4": "向", "xing3": "醒", "zhonghit": "仲", "huan2": "環", "jie1": "接", "chong2": "崇",
         "sang1": "桑", "dang4": "擋", "shu3": "鼠", "shuai4": "帥", "zeng1": "增", "qiang3": "搶",
         "jiang4b": "匠", "xiu3": "朽", "xiu4": "秀", "du1": "督", "zhu4": "住", "he4": "賀",
-        "huo2": "活", "zhongsow": "眾", "jiao1": "交",
+        "huo2": "活", "zhongsow": "眾", "jiao1": "交", "kong4": "控", "mo4": "末",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1179,12 +1255,12 @@ SUBS = {
         "xiang4": "向", "xing3": "醒", "zhonghit": "仲", "huan2": "环", "jie1": "接", "chong2": "崇",
         "sang1": "桑", "dang4": "挡", "shu3": "鼠", "shuai4": "帅", "zeng1": "增", "qiang3": "抢",
         "jiang4b": "匠", "xiu3": "朽", "xiu4": "秀", "du1": "督", "zhu4": "住", "he4": "贺",
-        "huo2": "活", "zhongsow": "众", "jiao1": "交",
+        "huo2": "活", "zhongsow": "众", "jiao1": "交", "kong4": "控", "mo4": "末",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨",
 }
 
 
@@ -1256,6 +1332,8 @@ def process(lang):
     he_char = "和"  # identical in both scripts
     zhongsow_char = ZHONG_SOW_CHAR[lang]
     jiao1_char = "教"  # identical in both scripts
+    kong_char = "空"  # identical in both scripts
+    mo_char = "磨"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -1264,7 +1342,7 @@ def process(lang):
         "xing3": 0, "zhonghit": 0, "huan2": 0, "jie1": 0, "chong2": 0, "sang1": 0,
         "dang4": 0, "shu3": 0, "shuai4": 0, "zeng1": 0, "qiang3": 0, "jiang4b": 0,
         "xiu3": 0, "xiu4": 0, "du1": 0, "zhu4": 0, "he4": 0, "huo2": 0, "zhongsow": 0,
-        "jiao1": 0, "verses_changed": 0,
+        "jiao1": 0, "kong4": 0, "mo4": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -1302,6 +1380,8 @@ def process(lang):
                     and he_char not in t
                     and zhongsow_char not in t
                     and jiao1_char not in t
+                    and kong_char not in t
+                    and mo_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -1506,6 +1586,18 @@ def process(lang):
                     if classify_jiao1(t, i, lang):
                         new_chars[i] = subs["jiao1"]
                         stats["jiao1"] += 1
+                        changed = True
+                for m in re.finditer(kong_char, t):
+                    i = m.start()
+                    if classify_kong(t, i, lang):
+                        new_chars[i] = subs["kong4"]
+                        stats["kong4"] += 1
+                        changed = True
+                for m in re.finditer(mo_char, t):
+                    i = m.start()
+                    if classify_mo(t, i):
+                        new_chars[i] = subs["mo4"]
+                        stats["mo4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)

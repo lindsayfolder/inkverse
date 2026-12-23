@@ -342,8 +342,8 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // thirty Chinese polyphone/pronunciation characters disambiguated
-            // so far; see that script's own module docstring for the full
+            // thirty-two Chinese polyphone/pronunciation characters
+            // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
             // player actually starts reading a chapter, same lazy-CacheFirst
@@ -390,10 +390,18 @@ export default defineConfig({
             // deliberately left alone). See
             // scripts/generate-speech-overrides.py's own module docstring
             // for the full list and reasoning.
+            // Bumped to v8: the same reader asked whether that sweep covered
+            // every polyphone in the whole Bible, got an honest "no" (it was
+            // a ~53-character working list, not an exhaustive reference),
+            // and asked for another sweep -- 空 ("kòng" vs "kōng") and 磨
+            // ("mò" vs "mó") both warranted a fix; 冠 was also checked and
+            // found to need none (zero genuine "guàn" occurrences in this
+            // corpus). See scripts/generate-speech-overrides.py's own
+            // module docstring and comments for the full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v7",
+              cacheName: "bible-speech-overrides-v8",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
