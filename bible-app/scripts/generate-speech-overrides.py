@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Forty-three characters so far. The first nine, each flagged directly by a reader:
+Forty-six characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -19,8 +19,10 @@ corpus's own real occurrence counts (not a generic frequency list), kept
 only when a genuine alternate-reading minority turned out to actually
 exist here in meaningful numbers, plus two more (空, 磨) added in a
 follow-up sweep after the same question was asked again, plus eleven
-more (參/参, 奔, 塞, 倒, 撒, 禁, 解, 便, 扎, 嚼, 哄) added in a third sweep
--- forty-three characters in total now. The twenty-one are, roughly in
+more (參/参, 奔, 塞, 倒, 撒, 禁, 解, 便, 扎, 嚼, 哄) added in a third sweep,
+plus three more (斗, 占, 脏) found while checking a batch of candidates
+the same reader asked about directly -- forty-six characters in total
+now. The twenty-one are, roughly in
 order of how much of this corpus they touch: 只 (zhī, an animal/object
 measure word -- a
 zh-hans-only fix, see ZHI_MEASURE_PRECEDING's own comment for why
@@ -77,6 +79,16 @@ already disambiguates this via the separate character 鬨). 露, 折,
 deliberately left alone: each is already fully unambiguous in this
 corpus, with zero occurrences of any alternate reading found after an
 exhaustive review.
+
+The three found afterward -- 斗, 占, and 脏 -- are all the same
+zh-hans-only merge shape as 只/扎/哄: zh-hant keeps each pair fully
+unambiguous via two separate characters (鬥 dòu "to fight" vs 斗 dǒu "a
+dry-measure unit / the Big Dipper"; 佔 zhàn "to occupy" vs 占 zhān "to
+divine", always and only 占卜; 臟 zàng "internal organs" vs 髒 zāng
+"dirty"), but zh-hans merges each pair into one glyph. Confirmed in
+every case by an exact count match (zh-hans's merged total equals the
+sum of zh-hant's two separate characters' counts) before writing the
+fix.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -1475,6 +1487,60 @@ def classify_hong(text, i):
     return any(text[i : i + len(w)] == w for w in HONG4_WORDS)
 
 
+# 斗 -- zh-hans only, the same merge shape as 只/扎/哄: zh-hant keeps this
+# unambiguous via a separate character, 鬥 (dòu, "to fight", 戰鬥/爭鬥/鬥毆/
+# 鬥拳/相鬥, 17 occurrences), distinct from 斗 (dǒu, "a dry-measure unit /
+# the Big Dipper", 20 occurrences). zh-hans merges both into 斗 (37 total,
+# confirmed exactly 17+20 by direct count). Validated exhaustively: every
+# one of zh-hans's 37 occurrences falls into one of the five fixed dòu
+# compounds below or the dǒu default, with none left over.
+DOU4_FOLLOWING = ("斗拳", "斗殴")  # 斗 is the first character
+DOU4_PRECEDING = ("战斗", "争斗", "相斗")  # 斗 is the second character
+
+
+def classify_dou(text, i):
+    """i is the index of 斗 (zh-hans only). True for the "dòu" reading (to
+    fight), False for the default "dǒu"."""
+    if text[i : i + 2] in DOU4_FOLLOWING:
+        return True
+    return text[i - 1 : i + 1] in DOU4_PRECEDING
+
+
+# 占 -- zh-hans only, the same merge shape as 斗 above: zh-hant keeps this
+# unambiguous via a separate character, 佔 (zhàn, "to occupy", 30
+# occurrences -- 佔據/侵佔/霸佔/佔了+placename/佔...的便宜, and more),
+# distinct from 占 (zhān, "to divine", always and only 占卜, 26
+# occurrences, confirmed by direct count to be zh-hant's sole pattern for
+# this character). zh-hans merges both into 占 (56 total, confirmed
+# exactly 26+30). Since 占卜 is exhaustively confirmed as the only zhān
+# pattern, the classifier is simpler and safer as a complement rule
+# (force zhàn everywhere else) than a literal list of 佔's many
+# compounds, the same "force the dominant" shape as 差/率.
+def classify_zhan(text, i):
+    """i is the index of 占 (zh-hans only). True for the "zhàn" reading
+    (to occupy), False for the "zhān" reading (占卜, to divine) --
+    forcing the former since it's the one with many compounds, trusting
+    the latter's single fixed compound to already default correctly."""
+    return text[i : i + 2] != "占卜"
+
+
+# 脏 -- zh-hans only, the same merge shape as 斗 and 占 above: zh-hant
+# keeps this unambiguous via two separate characters, 臟 (zàng, "internal
+# organs", 五臟/臟腑/蓋臟的脂油, 21 occurrences) and 髒 (zāng, "dirty",
+# 骯髒/髒物, 3 occurrences). zh-hans merges both into 脏 (24 total,
+# confirmed exactly 21+3).
+ZANG1_FOLLOWING = ("脏物",)  # 脏 is the first character
+ZANG1_PRECEDING = ("肮脏",)  # 脏 is the second character
+
+
+def classify_zang(text, i):
+    """i is the index of 脏 (zh-hans only). True for the "zāng" reading
+    (dirty), False for the default "zàng" (internal organs)."""
+    if text[i : i + 2] in ZANG1_FOLLOWING:
+        return True
+    return text[i - 1 : i + 1] in ZANG1_PRECEDING
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -1485,7 +1551,7 @@ SUBS = {
         "huo2": "活", "zhongsow": "眾", "jiao1": "交", "kong4": "控", "mo4": "末",
         "shen1": "深", "ben4": "笨", "sai4": "賽", "se4": "瑟", "dao3": "島", "dao4": "到",
         "sa3": "灑", "jin1": "金", "jie4": "介", "pian2": "駢", "za1": "匝", "jiao4b": "叫",
-        "hong4": "訌",
+        "hong4": "訌", "dou4": "豆", "zhan4": "站", "zang1": "贓",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1496,12 +1562,12 @@ SUBS = {
         "huo2": "活", "zhongsow": "众", "jiao1": "交", "kong4": "控", "mo4": "末",
         "shen1": "深", "ben4": "笨", "sai4": "赛", "se4": "瑟", "dao3": "岛", "dao4": "到",
         "sa3": "洒", "jin1": "金", "jie4": "介", "pian2": "骈", "za1": "匝", "jiao4b": "叫",
-        "hong4": "讧",
+        "hong4": "讧", "dou4": "豆", "zhan4": "站", "zang1": "赃",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏",
 }
 
 
@@ -1586,6 +1652,9 @@ def process(lang):
     za_char = "扎"  # zh-hans only -- zh-hant's own 紮 is a different character
     jiao4b_char = "嚼"  # identical in both scripts
     hong_char = "哄"  # zh-hans only -- zh-hant's own 鬨 is a different character
+    dou_char = "斗"  # zh-hans only -- zh-hant's own 鬥 is a different character
+    zhan_char = "占"  # zh-hans only -- zh-hant's own 佔 is a different character
+    zang_char = "脏"  # zh-hans only -- zh-hant's own 臟/髒 are different characters
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -1596,7 +1665,7 @@ def process(lang):
         "xiu3": 0, "xiu4": 0, "du1": 0, "zhu4": 0, "he4": 0, "huo2": 0, "zhongsow": 0,
         "jiao1": 0, "kong4": 0, "mo4": 0, "shen1": 0, "ben4": 0, "sai4": 0, "se4": 0,
         "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
-        "jiao4b": 0, "hong4": 0, "verses_changed": 0,
+        "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -1647,6 +1716,9 @@ def process(lang):
                     and (lang != "zh-hans" or za_char not in t)
                     and jiao4b_char not in t
                     and (lang != "zh-hans" or hong_char not in t)
+                    and (lang != "zh-hans" or dou_char not in t)
+                    and (lang != "zh-hans" or zhan_char not in t)
+                    and (lang != "zh-hans" or zang_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -1932,6 +2004,25 @@ def process(lang):
                         if classify_hong(t, i):
                             new_chars[i] = subs["hong4"]
                             stats["hong4"] += 1
+                            changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(dou_char, t):
+                        i = m.start()
+                        if classify_dou(t, i):
+                            new_chars[i] = subs["dou4"]
+                            stats["dou4"] += 1
+                            changed = True
+                    for m in re.finditer(zhan_char, t):
+                        i = m.start()
+                        if classify_zhan(t, i):
+                            new_chars[i] = subs["zhan4"]
+                            stats["zhan4"] += 1
+                            changed = True
+                    for m in re.finditer(zang_char, t):
+                        i = m.start()
+                        if classify_zang(t, i):
+                            new_chars[i] = subs["zang1"]
+                            stats["zang1"] += 1
                             changed = True
                 if changed:
                     new_text = "".join(new_chars)

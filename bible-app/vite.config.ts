@@ -342,7 +342,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // forty-three Chinese polyphone/pronunciation characters
+            // forty-six Chinese polyphone/pronunciation characters
             // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
@@ -409,10 +409,17 @@ export default defineConfig({
             // sow" and 撒鹽/撒盐 "to sprinkle salt". See
             // scripts/generate-speech-overrides.py's own module docstring
             // and comments for the full reasoning.
+            // Bumped to v10: three more characters (斗, 占, 脏) found while
+            // checking a batch the same reader asked about directly, all
+            // the same zh-hans-only merge shape as 只/扎/哄 -- zh-hant
+            // keeps each pair unambiguous via two separate characters
+            // (鬥/斗, 佔/占, 臟/髒), zh-hans merges each pair into one
+            // glyph. See scripts/generate-speech-overrides.py's own module
+            // docstring and comments for the full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v9",
+              cacheName: "bible-speech-overrides-v10",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
