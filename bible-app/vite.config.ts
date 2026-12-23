@@ -342,7 +342,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // thirty-two Chinese polyphone/pronunciation characters
+            // forty-three Chinese polyphone/pronunciation characters
             // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
@@ -398,10 +398,21 @@ export default defineConfig({
             // found to need none (zero genuine "guàn" occurrences in this
             // corpus). See scripts/generate-speech-overrides.py's own
             // module docstring and comments for the full reasoning.
+            // Bumped to v9: a third sweep of the same ~53-character working
+            // list -- eleven more characters warranted a fix (參/参, 奔,
+            // 塞, 倒, 撒, 禁, 解, 便, 扎, 嚼, 哄); 露, 折, 悶/闷, and 混 were
+            // checked and found to need none. 撒 ("sǎ" vs "sā") needed
+            // particular care: well over 2000 of its 2440 occurrences are a
+            // syllable inside Bible proper nouns (耶路撒冷 Jerusalem, 撒母耳
+            // Samuel, 以撒 Isaac, and more), all correctly read "sā" by
+            // default -- the genuine "sǎ" minority is only 撒種/撒种 "to
+            // sow" and 撒鹽/撒盐 "to sprinkle salt". See
+            // scripts/generate-speech-overrides.py's own module docstring
+            // and comments for the full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v8",
+              cacheName: "bible-speech-overrides-v9",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },

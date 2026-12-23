@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Thirty characters so far. The first nine, each flagged directly by a reader:
+Forty-three characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -18,9 +18,11 @@ time: every common Mandarin polyphone character checked against this
 corpus's own real occurrence counts (not a generic frequency list), kept
 only when a genuine alternate-reading minority turned out to actually
 exist here in meaningful numbers, plus two more (空, 磨) added in a
-follow-up sweep after the same question was asked again -- thirty-two
-characters in total now. The twenty-one are, roughly in order of how much
-of this corpus they touch: 只 (zhī, an animal/object measure word -- a
+follow-up sweep after the same question was asked again, plus eleven
+more (參/参, 奔, 塞, 倒, 撒, 禁, 解, 便, 扎, 嚼, 哄) added in a third sweep
+-- forty-three characters in total now. The twenty-one are, roughly in
+order of how much of this corpus they touch: 只 (zhī, an animal/object
+measure word -- a
 zh-hans-only fix, see ZHI_MEASURE_PRECEDING's own comment for why
 zh-hant has no ambiguity here at all), 應/应 ("yìng", to respond/fulfill,
 vs "yīng", should/ought), 種/种 ("zhòng", to sow/plant, vs "zhǒng", a
@@ -49,6 +51,32 @@ default) and 磨 ("mò", a mill, noun -- 推磨, 磨子 -- vs "mó", the dominan
 to-grind/rub/sharpen/torment verb default). 給/给, 傳/传, and 冠 were
 investigated and deliberately left alone -- see their own notes further
 down for why.
+
+The eleven from the third sweep: 參/参 ("shēn", the constellation Orion
+in 參星, vs "cān", the dominant default), 奔 ("bèn", to seek refuge with,
+only in 投奔, vs "bēn", to run/rush), 塞 (genuinely three readings:
+"sāi" dominant/to stuff, "sài" a proper noun, "sè" blocked up), 倒
+(genuinely bidirectional, nothing left to a default: "dǎo"
+fall/topple/collapse vs "dào" pour/invert plus the adverb
+"instead/on the contrary"), 撒 ("sǎ", scattering granular matter -- only
+撒種/撒种 to sow, 撒鹽/撒盐 to sprinkle salt, and the "撒的時候/撒的时候"
+continuation of the same sowing parable -- vs "sā", the dominant default
+confirmed by multiple dictionaries for every Bible proper noun built on
+this syllable, 撒謊/撒谎 "lie", 撒歡/撒欢 "frolic", and 撒網/撒网 "cast a
+net"), 禁 ("jīn", to endure, only in 情不自禁, vs "jìn", the dominant
+default to forbid), 解 ("jiè", to escort a prisoner, a fixed set of
+"escort to X" phrasings, vs "jiě", the dominant default to
+untie/explain), 便 ("pián", cheap/advantage, only in 便宜, vs "biàn", the
+dominant default then/convenient), 扎 (zā, to bind -- a zh-hans-only fix,
+mirroring 只's own precedent, since zh-hant already disambiguates this
+via the separate character 紮), 嚼 ("jiào", to chew the cud, only in the
+fixed dietary-law term 倒嚼, vs "jué", the dominant default to chew), and
+哄 (hòng, clamor, only in 哄嚷 -- a zh-hans-only fix, since zh-hant
+already disambiguates this via the separate character 鬨). 露, 折,
+悶/闷, and 混 were also investigated in this third sweep and
+deliberately left alone: each is already fully unambiguous in this
+corpus, with zero occurrences of any alternate reading found after an
+exhaustive review.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -1240,6 +1268,213 @@ def classify_mo(text, i):
 # the app, not embedded per-verse.)
 
 
+# 參/参 (cān, "to participate/accuse", Samson's/Sanballat's name
+# component, etc. -- the dominant default, confirmed correct by
+# pypinyin) vs 參/参 (shēn, "Orion", the constellation name 參星, 3 of 90
+# occurrences).
+CAN_CHAR = {"zh-hant": "參", "zh-hans": "参"}
+
+
+def classify_can(text, i, lang):
+    """i is the index of 參/参. True for the "shēn" reading (參星, Orion),
+    False for the default "cān"."""
+    return text[i : i + 2] == CAN_CHAR[lang] + "星"
+
+
+# 奔 (bēn, "to run/rush" -- the dominant default) vs 奔 (bèn, "to seek
+# refuge with", only in 投奔, 9 of 73 occurrences). Unlike every other
+# character in this file, pypinyin already gets both readings right here
+# -- kept anyway since the fix is a zero-risk, zero-false-positive
+# literal match, the same "costs nothing extra" logic as 中's own
+# tiny-count fix.
+def classify_ben(text, i):
+    """i is the index of 奔. True for the "bèn" reading (投奔), False for
+    the default "bēn"."""
+    return text[i - 1 : i + 1] == "投奔"
+
+
+# 塞 (sāi, "to stuff/block" -- the dominant default) vs 塞 (sài, a proper
+# noun -- 塞特/Seth, 塞浦路斯/Cyprus, 蘭塞/兰塞 Rameses, and zh-hans's own
+# 埃塞俄比亞 Ethiopia) vs 塞 (sè, 閉塞/堵塞 "blocked up"). zh-hant/zh-hans
+# raw counts differ by 2 (51 vs 53) for a genuine reason, not a bug: Acts
+# 8:27's "Ethiopia" is transliterated differently between editions --
+# zh-hant's "衣索匹亞" (no 塞 at all) vs zh-hans's "埃塞俄比亞" (two 塞).
+SAI4_WORDS = {
+    "zh-hant": ["塞特", "塞浦路斯", "蘭塞"],
+    "zh-hans": ["塞特", "塞浦路斯", "兰塞", "埃塞俄比亚"],
+}
+SE4_WORDS = {"zh-hant": ["閉塞", "堵塞"], "zh-hans": ["闭塞", "堵塞"]}
+
+
+def classify_sai(text, i, lang):
+    """i is the index of 塞. Returns "sai4" (a proper noun), "se4"
+    (閉塞/堵塞, blocked up), or None for the default "sāi" (bare verb, to
+    stuff/block)."""
+    for w in SAI4_WORDS[lang]:
+        pos = w.index("塞")
+        start = i - pos
+        if start >= 0 and text[start : start + len(w)] == w:
+            return "sai4"
+    for w in SE4_WORDS[lang]:
+        pos = w.index("塞")
+        start = i - pos
+        if start >= 0 and text[start : start + len(w)] == w:
+            return "se4"
+    return None
+
+
+# 倒 (dǎo, "fall/topple/collapse") vs 倒 (dào, "pour/invert" plus the
+# adverb "instead/on the contrary") -- a near-50/50 split (319/290 of 609
+# occurrences) with nothing left unclassified: every occurrence resolves
+# to one reading or the other below, so this is safe to integrate
+# regardless of which reading a TTS engine might otherwise default to.
+DAO_FALL_PRECEDING = set("跌仆推撞打摔伐絆绊觸触顛颠蹶跐翻壓压坍砍駁驳")
+DAO_FALL_FOLLOWING = set("塌斃毙臥卧嚼噍")
+DAO_FALL_LOCATIVES = [
+    "刀下", "刀劍", "刀剑", "田野", "田間", "田间",
+    "曠野", "旷野", "腳下", "脚下", "面前",
+]
+DAO_WRATH_PRECEDING = "忿怒烈怒惱恨怒氣恼恨怒气"
+QING_DAO_POUR_WHITELIST = [
+    "傾倒天上的瓶", "忿怒如火傾倒", "將命傾倒",
+    "将命倾倒", "倾倒天上的瓶", "忿怒如火倾倒",
+]
+
+
+def classify_dao(text, i):
+    """i is the index of 倒. Returns "dao3" (fall/topple) or "dao4"
+    (pour/invert/"instead") -- always one or the other, never left
+    unclassified."""
+    before1 = text[i - 1] if i >= 1 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before1 == "反":
+        return "dao4"  # 反倒 = "on the contrary", always dao4
+    if before1 in ("傾", "倾"):
+        ctx = text[max(0, i - 15) : i + 15]
+        if any(w in ctx for w in QING_DAO_POUR_WHITELIST):
+            return "dao4"
+        return "dao4" if after1 == "在" else "dao3"
+    if before1 in DAO_FALL_PRECEDING:
+        return "dao3"
+    if after1 in DAO_FALL_FOLLOWING:
+        return "dao3"
+    if after1 in ("在", "於", "于"):
+        loc = text[i + 2 : i + 8]
+        if any(l in loc for l in DAO_FALL_LOCATIVES):
+            return "dao3"
+        if "身上" in loc[:3]:
+            before8 = text[max(0, i - 9) : i]
+            return "dao4" if any(w in before8 for w in DAO_WRATH_PRECEDING) else "dao3"
+    return "dao4"
+
+
+# 撒 -- well over 2000 of 2440 occurrences are not the verb at all, but a
+# syllable inside proper nouns (耶路撒冷 Jerusalem, 撒母耳 Samuel, 撒瑪利亞/
+# 撒玛利亚 Samaria, 拿撒勒 Nazareth, 以撒 Isaac, 撒拉 Sarah, 該撒/该撒
+# Caesar, 撒該/撒该 Zacchaeus, 撒但/撒旦 Satan, and more), and multiple
+# independent dictionaries (zdic.net's 國語辭典 entries for 耶路撒冷 and for
+# 撒網/撒网, and the MOE's own 重編國語辭典) confirm these are all read
+# "sā" -- the same reading as the colloquial verb senses 撒謊/撒谎 "lie",
+# 撒歡/撒欢 "frolic", and, counter to a first guess since this word carries
+# the strongest "scatter" intuition of the group, 撒網/撒网 "cast a net"
+# too. The genuine "sǎ" minority is narrower than that intuition
+# suggests: only the "scatter granular/powdered matter" sense the MOE
+# dictionary itself illustrates with 撒種、撒胡椒粉、撒傳單 -- which in this
+# corpus is just 撒種/撒种 "to sow" (33x) and 撒鹽/撒盐 "to sprinkle salt"
+# (2x), plus the bare "撒的時候/撒的时候" continuing the same sowing
+# parable within Matthew 13/Mark 4 (3x).
+SA3_WORDS = {
+    "zh-hant": ["撒種", "撒鹽", "撒的時候"],
+    "zh-hans": ["撒种", "撒盐", "撒的时候"],
+}
+
+
+def classify_sa(text, i, lang):
+    """i is the index of 撒. True for the "sǎ" reading (scattering
+    granular matter: 撒種/撒种 to sow, 撒鹽/撒盐 to sprinkle salt), False
+    for the default "sā" (every proper noun built on this syllable, plus
+    撒謊/撒谎, 撒歡/撒欢, and 撒網/撒网)."""
+    return any(text[i : i + len(w)] == w for w in SA3_WORDS[lang])
+
+
+# 禁 (jìn, "forbid" -- the dominant default) vs 禁 (jīn, "endure/bear",
+# only in the fixed idiom 情不自禁, 2 occurrences).
+JIN1_WORDS = ("情不自禁",)
+
+
+def classify_jin(text, i):
+    """i is the index of 禁, the last character of 情不自禁. True for the
+    "jīn" reading, False for the default "jìn"."""
+    return any(text[i - len(w) + 1 : i + 1] == w for w in JIN1_WORDS)
+
+
+# 解 (jiě, "untie/explain" -- the dominant default) vs 解 (jiè, "to
+# escort a prisoner", a fixed set of "escort to X" phrasings, 15
+# occurrences).
+JIE4_FIXED = {
+    "zh-hant": ("解到", "解去", "解送", "解在羅馬", "解他到", "解這人到"),
+    "zh-hans": ("解到", "解去", "解送", "解在罗马", "解他到", "解这人到"),
+}
+
+
+def classify_jie4(text, i, lang):
+    """i is the index of 解. True for the "jiè" reading (escorting a
+    prisoner), False for the default "jiě"."""
+    return any(text[i : i + len(w)] == w for w in JIE4_FIXED[lang])
+
+
+# 便 (biàn, "then/convenient" -- the dominant default) vs 便 (pián,
+# "cheap/advantage", only in 便宜, 4 occurrences).
+BIAN_PIAN2_WORDS = ("便宜",)
+
+
+def classify_bian(text, i):
+    """i is the index of 便. True for the "pián" reading (便宜), False for
+    the default "biàn"."""
+    return any(text[i : i + len(w)] == w for w in BIAN_PIAN2_WORDS)
+
+
+# 扎 -- zh-hans only, mirroring 只's own precedent exactly: zh-hant keeps
+# this fully unambiguous via a separate character, 紮 (zā, "to bind"),
+# distinct from 扎 (zhā, "to prick/take root/make camp"). zh-hans merges
+# both senses into one glyph, 扎, where only 2 of 21 occurrences are the
+# zā ("bind") sense.
+ZA1_WORDS = ("扎成筏子", "扎上盖的")
+
+
+def classify_za(text, i):
+    """i is the index of 扎 (zh-hans only). True for the "zā" reading (to
+    bind), False for the default "zhā"."""
+    return any(text[i : i + len(w)] == w for w in ZA1_WORDS)
+
+
+# 嚼 (jué, "to chew" -- the dominant default) vs 嚼 (jiào, only in the
+# fixed dietary-law term 倒嚼 "to chew the cud", 11 of 24 occurrences).
+# 嚼環/嚼环 ("bit", as in a horse's bit) is left alone -- its standard
+# reading is genuinely unsettled on inspection, the same bar 給/给 didn't
+# clear.
+JIAO4B_WORDS = ("倒嚼",)
+
+
+def classify_jiao4b(text, i):
+    """i is the index of 嚼, the last character of 倒嚼. True for the
+    "jiào" reading (to chew the cud), False for the default "jué"."""
+    return any(text[i - len(w) + 1 : i + 1] == w for w in JIAO4B_WORDS)
+
+
+# 哄 -- zh-hans only, the same OpenCC-drift shape as 著書->着书 and 扎:
+# zh-hant keeps this unambiguous via a separate character, 鬨 (hòng,
+# "clamor/uproar"), at all 8 locations where zh-hans instead merges it
+# into 哄嚷. zh-hant's own 哄 only ever means hǒng ("deceive") there.
+HONG4_WORDS = ("哄嚷",)
+
+
+def classify_hong(text, i):
+    """i is the index of 哄 (zh-hans only). True for the "hòng" reading
+    (哄嚷, clamor), False for the default "hǒng"."""
+    return any(text[i : i + len(w)] == w for w in HONG4_WORDS)
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -1248,6 +1483,9 @@ SUBS = {
         "sang1": "桑", "dang4": "擋", "shu3": "鼠", "shuai4": "帥", "zeng1": "增", "qiang3": "搶",
         "jiang4b": "匠", "xiu3": "朽", "xiu4": "秀", "du1": "督", "zhu4": "住", "he4": "賀",
         "huo2": "活", "zhongsow": "眾", "jiao1": "交", "kong4": "控", "mo4": "末",
+        "shen1": "深", "ben4": "笨", "sai4": "賽", "se4": "瑟", "dao3": "島", "dao4": "到",
+        "sa3": "灑", "jin1": "金", "jie4": "介", "pian2": "駢", "za1": "匝", "jiao4b": "叫",
+        "hong4": "訌",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1256,11 +1494,14 @@ SUBS = {
         "sang1": "桑", "dang4": "挡", "shu3": "鼠", "shuai4": "帅", "zeng1": "增", "qiang3": "抢",
         "jiang4b": "匠", "xiu3": "朽", "xiu4": "秀", "du1": "督", "zhu4": "住", "he4": "贺",
         "huo2": "活", "zhongsow": "众", "jiao1": "交", "kong4": "控", "mo4": "末",
+        "shen1": "深", "ben4": "笨", "sai4": "赛", "se4": "瑟", "dao3": "岛", "dao4": "到",
+        "sa3": "洒", "jin1": "金", "jie4": "介", "pian2": "骈", "za1": "匝", "jiao4b": "叫",
+        "hong4": "讧",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄",
 }
 
 
@@ -1334,6 +1575,17 @@ def process(lang):
     jiao1_char = "教"  # identical in both scripts
     kong_char = "空"  # identical in both scripts
     mo_char = "磨"  # identical in both scripts
+    can_char = CAN_CHAR[lang]
+    ben_char = "奔"  # identical in both scripts
+    sai_char = "塞"  # identical in both scripts
+    dao_char = "倒"  # identical in both scripts
+    sa_char = "撒"  # identical in both scripts
+    jin_char = "禁"  # identical in both scripts
+    jie4_char = "解"  # identical in both scripts
+    bian_char = "便"  # identical in both scripts
+    za_char = "扎"  # zh-hans only -- zh-hant's own 紮 is a different character
+    jiao4b_char = "嚼"  # identical in both scripts
+    hong_char = "哄"  # zh-hans only -- zh-hant's own 鬨 is a different character
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -1342,7 +1594,9 @@ def process(lang):
         "xing3": 0, "zhonghit": 0, "huan2": 0, "jie1": 0, "chong2": 0, "sang1": 0,
         "dang4": 0, "shu3": 0, "shuai4": 0, "zeng1": 0, "qiang3": 0, "jiang4b": 0,
         "xiu3": 0, "xiu4": 0, "du1": 0, "zhu4": 0, "he4": 0, "huo2": 0, "zhongsow": 0,
-        "jiao1": 0, "kong4": 0, "mo4": 0, "verses_changed": 0,
+        "jiao1": 0, "kong4": 0, "mo4": 0, "shen1": 0, "ben4": 0, "sai4": 0, "se4": 0,
+        "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
+        "jiao4b": 0, "hong4": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -1382,6 +1636,17 @@ def process(lang):
                     and jiao1_char not in t
                     and kong_char not in t
                     and mo_char not in t
+                    and can_char not in t
+                    and ben_char not in t
+                    and sai_char not in t
+                    and dao_char not in t
+                    and sa_char not in t
+                    and jin_char not in t
+                    and jie4_char not in t
+                    and bian_char not in t
+                    and (lang != "zh-hans" or za_char not in t)
+                    and jiao4b_char not in t
+                    and (lang != "zh-hans" or hong_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -1599,6 +1864,75 @@ def process(lang):
                         new_chars[i] = subs["mo4"]
                         stats["mo4"] += 1
                         changed = True
+                for m in re.finditer(can_char, t):
+                    i = m.start()
+                    if classify_can(t, i, lang):
+                        new_chars[i] = subs["shen1"]
+                        stats["shen1"] += 1
+                        changed = True
+                for m in re.finditer(ben_char, t):
+                    i = m.start()
+                    if classify_ben(t, i):
+                        new_chars[i] = subs["ben4"]
+                        stats["ben4"] += 1
+                        changed = True
+                for m in re.finditer(sai_char, t):
+                    i = m.start()
+                    cls = classify_sai(t, i, lang)
+                    if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
+                        changed = True
+                for m in re.finditer(dao_char, t):
+                    i = m.start()
+                    cls = classify_dao(t, i)
+                    new_chars[i] = subs[cls]
+                    stats[cls] += 1
+                    changed = True
+                for m in re.finditer(sa_char, t):
+                    i = m.start()
+                    if classify_sa(t, i, lang):
+                        new_chars[i] = subs["sa3"]
+                        stats["sa3"] += 1
+                        changed = True
+                for m in re.finditer(jin_char, t):
+                    i = m.start()
+                    if classify_jin(t, i):
+                        new_chars[i] = subs["jin1"]
+                        stats["jin1"] += 1
+                        changed = True
+                for m in re.finditer(jie4_char, t):
+                    i = m.start()
+                    if classify_jie4(t, i, lang):
+                        new_chars[i] = subs["jie4"]
+                        stats["jie4"] += 1
+                        changed = True
+                for m in re.finditer(bian_char, t):
+                    i = m.start()
+                    if classify_bian(t, i):
+                        new_chars[i] = subs["pian2"]
+                        stats["pian2"] += 1
+                        changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(za_char, t):
+                        i = m.start()
+                        if classify_za(t, i):
+                            new_chars[i] = subs["za1"]
+                            stats["za1"] += 1
+                            changed = True
+                for m in re.finditer(jiao4b_char, t):
+                    i = m.start()
+                    if classify_jiao4b(t, i):
+                        new_chars[i] = subs["jiao4b"]
+                        stats["jiao4b"] += 1
+                        changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(hong_char, t):
+                        i = m.start()
+                        if classify_hong(t, i):
+                            new_chars[i] = subs["hong4"]
+                            stats["hong4"] += 1
+                            changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
