@@ -650,26 +650,46 @@ CHANG_NUMBERS = set("一二三四五六七八九十百千萬万兩两")
 CHANG_TITLE_GUARD = {"zh-hant": set("族夫官司軍伶省衛"), "zh-hans": set("族夫官司军伶省卫")}
 CHANG_CHAR = {"zh-hant": "長", "zh-hans": "长"}
 
+# 伶長/伶长 ("líng zhǎng", the Psalm-heading title "choir director" -- 57
+# occurrences, all in Psalm superscriptions, e.g. "交與伶長"/"交与伶长").
+# classify_chang already correctly defaults bare 長/长 here to the "zhǎng"
+# reading (confirmed against pypinyin's own phrase dictionary), unlike the
+# "cháng" cases substituted above -- but a reader reported this specific
+# word still sounding wrong on a real device at Psalm 36:1. Like 僕/仆's
+# own pú/pū case, this is a spot where leaving the (linguistically
+# correct) reading as an UNMARKED default isn't safe to assume: 伶長 is
+# rare/archaic enough -- unlike a common modern "長" compound such as
+# 省長 ("governor") -- that a real OS voice's own lexicon may not
+# recognize it as a word at all, and fall back to bare 長/长's own
+# single-character primary reading, "cháng", instead of "zhǎng". So
+# "伶長"/"伶长" is substituted explicitly, to 掌 (unambiguous, always
+# "zhǎng", as in 掌握/鼓掌, 掌管), rather than left to the voice's guess.
+LING_ZHANG_PRECEDING = "伶"
+
 
 def classify_chang(text, i, lang):
-    """i is the index of 長/长. True for the "cháng" reading, False to leave
-    it as the default "zhǎng"."""
+    """i is the index of 長/长. Returns "chang" for the "cháng" reading,
+    "zhang3" for the one explicitly-marked "zhǎng" case (伶長/伶长, see the
+    comment above), or None to leave everything else at the default
+    "zhǎng" reading."""
     before = text[i - 1] if i > 0 else ""
     after1 = text[i + 1] if i + 1 < len(text) else ""
     char = CHANG_CHAR[lang]
     if before == char or after1 == char:
-        return True
+        return "chang"
     if before == "年" and after1 == "日":
-        return True
+        return "chang"
     if any(text[i : i + len(c)] == c for c in CHANG_LEADING[lang]):
-        return True
+        return "chang"
     if before in CHANG_TRAILING_PRECEDING[lang]:
-        return True
+        return "chang"
     if any(text[i - len(w) + 1 : i + 1] == w for w in CHANG_ONEOFF[lang]):
-        return True
+        return "chang"
     if after1 in CHANG_NUMBERS and before not in CHANG_TITLE_GUARD[lang]:
-        return True
-    return False
+        return "chang"
+    if before == LING_ZHANG_PRECEDING:
+        return "zhang3"
+    return None
 
 
 # 覺/觉 ("jué", to feel/perceive/sense -- 覺得/自覺/不覺/知覺/覺悟/甚覺,
@@ -2176,7 +2196,7 @@ def classify_pu(text, i):
 
 SUBS = {
     "zh-hant": {
-        "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
+        "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
         "chai": "拆", "wu": "勿", "hang": "航", "zhi1": "之", "ying4": "映", "jiang4": "匠",
         "xiang4": "向", "xing3": "醒", "zhonghit": "仲", "huan2": "環", "jie1": "接", "chong2": "崇",
         "sang1": "桑", "dang4": "擋", "shu3": "鼠", "shuai4": "帥", "zeng1": "增", "qiang3": "搶",
@@ -2192,7 +2212,7 @@ SUBS = {
         "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩",
     },
     "zh-hans": {
-        "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
+        "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "决", "jiao": "叫",
         "chai": "拆", "wu": "勿", "hang": "航", "zhi1": "之", "ying4": "映", "jiang4": "匠",
         "xiang4": "向", "xing3": "醒", "zhonghit": "仲", "huan2": "环", "jie1": "接", "chong2": "崇",
         "sang1": "桑", "dang4": "挡", "shu3": "鼠", "shuai4": "帅", "zeng1": "增", "qiang3": "抢",
@@ -2315,7 +2335,7 @@ def process(lang):
     subs = SUBS[lang]
     overrides = {}
     stats = {
-        "wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "jue": 0, "jiao": 0,
+        "wei2": 0, "wei4": 0, "de": 0, "di": 0, "er": 0, "chang": 0, "zhang3": 0, "jue": 0, "jiao": 0,
         "cha": 0, "e": 0, "xing": 0, "zhi1": 0, "ying4": 0, "jiang4": 0, "xiang4": 0,
         "xing3": 0, "zhonghit": 0, "huan2": 0, "jie1": 0, "chong2": 0, "sang1": 0,
         "dang4": 0, "shu3": 0, "shuai4": 0, "zeng1": 0, "qiang3": 0, "jiang4b": 0,
@@ -2429,9 +2449,10 @@ def process(lang):
                         changed = True
                 for m in re.finditer(chang_char, t):
                     i = m.start()
-                    if classify_chang(t, i, lang):
-                        new_chars[i] = subs["chang"]
-                        stats["chang"] += 1
+                    cls = classify_chang(t, i, lang)
+                    if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
                         changed = True
                 for m in re.finditer(jue_char, t):
                     i = m.start()

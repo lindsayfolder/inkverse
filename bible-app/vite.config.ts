@@ -480,10 +480,20 @@ export default defineConfig({
             // See scripts/generate-speech-overrides.py's own classify_pu
             // comment for the full reasoning, including a false-positive
             // guard for 臣僕到/臣仆到.
+            // Bumped to v17: the same reader also reported 長/长 itself
+            // still sounding wrong at Psalm 36:1, in 伶長/伶长 ("choir
+            // director", a Psalm-heading title, 57 occurrences) --
+            // classify_chang already defaults this correctly to "zhǎng"
+            // (confirmed against pypinyin), but apparently not safely
+            // enough for a real device voice to get right on its own, the
+            // same lesson as 僕/仆 just above. Now substituted explicitly
+            // rather than left as an unmarked default. See
+            // scripts/generate-speech-overrides.py's own
+            // LING_ZHANG_PRECEDING comment for the full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v16",
+              cacheName: "bible-speech-overrides-v17",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
