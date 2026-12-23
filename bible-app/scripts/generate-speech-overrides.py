@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Fifty-nine characters so far. The first nine, each flagged directly by a reader:
+Sixty characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -25,8 +25,9 @@ the same reader asked about directly, plus six more (擔/担, 盛, 圈, 縫/缝,
 興/兴, 量) from the rest of that same batch, plus one more (儹) found
 while re-auditing 長/长 after a reader reported it still sounding wrong
 in places, plus one more (難/难) flagged directly by a reader, plus five
-more (看, 樂/乐, 處/处, 挑, 累) from a sixth, systematic sweep --
-fifty-nine characters in
+more (看, 樂/乐, 處/处, 挑, 累) from a sixth, systematic sweep, plus one
+more (僕/仆) found while checking a reader-reported verse directly --
+sixty characters in
 total now. The twenty-one are, roughly in
 order of how much of this corpus they touch: 只 (zhī, an animal/object
 measure word -- a
@@ -2129,6 +2130,50 @@ def classify_lei(text, i, lang):
     return None
 
 
+# 仆 -- zh-hans only, the same merge shape as 只/扎/哄/斗/占/脏/累's own 纍:
+# zh-hant keeps this fully unambiguous via two separate characters, 僕
+# (pú, "servant", 1062 occurrences -- 僕人/仆人, 臣僕/臣仆, 婢僕/婢仆, etc.)
+# and 仆 (pū, "to fall/collapse", 75 occurrences -- almost entirely 仆倒
+# "to fall down", plus one zh-hant "仆到" variant spelling of the same
+# word). zh-hans merges both into 仆 (1137 total, confirmed exactly
+# 1062+75).
+#
+# A reader reported Psalm 36:1 specifically ("耶和華的僕人"/"耶和华的仆人",
+# "the servant of the LORD") sounding wrong -- that's the pú/servant sense,
+# the MAJORITY reading here, not the rarer pū/fall one. That ruled out the
+# first design tried (substitute only the pū minority, leave pú as an
+# unmarked default): if the default itself is what a real device voice gets
+# wrong, leaving it unmarked would ship without fixing the very verse that
+# was reported. So, like 難/难's own nán/nàn, both readings are substituted
+# explicitly and nothing is left to the voice's own guess:
+# pú (servant) -> 菩 (as in 菩薩/菩萨, 菩提 -- unambiguous, always pú),
+# pū (fall) -> 扑 (as in 撲克/扑克, 撲滅/扑灭 -- unambiguous, always pū).
+#
+# A real false positive was found and guarded while classifying the pū
+# side: 臣僕到了/臣仆到了 and 差遣臣僕到/差遣臣仆到 (1 Chronicles 19:2,
+# 2 Samuel 10:2, 1 Kings 20:6, 2 Chronicles 32:9) are 臣僕/臣仆
+# ("a servant/official", pú) followed by the unrelated verb 到 ("arrived
+# at/to") -- not the word 仆到, a rare spelling of 仆倒 "fall down" that
+# does genuinely occur once (Ezekiel 32:20, "在被殺的人中仆到"/
+# "在被杀的人中仆到"). Guarded by excluding "到" as a pū-trigger
+# specifically when "臣" immediately precedes 仆.
+PU1_FOLLOWING = set("倒")
+
+
+def classify_pu(text, i):
+    """i is the index of 仆 (zh-hans only). Returns "pu1" for the pū reading
+    (to fall/collapse -- 仆倒, and the rare variant spelling 仆到) or "pu2"
+    for pú (servant) -- every occurrence gets one or the other, nothing is
+    left unmarked (see the comment above for why)."""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if after1 in PU1_FOLLOWING:
+        return "pu1"
+    before1 = text[i - 1] if i > 0 else ""
+    if after1 == "到" and before1 != "臣":
+        return "pu1"
+    return "pu2"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -2144,7 +2189,7 @@ SUBS = {
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
         "nan2": "男", "nan4": "婻",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
-        "lei3": "蕾", "lei2": "鐳",
+        "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -2160,12 +2205,12 @@ SUBS = {
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
         "nan2": "男", "nan4": "婻",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
-        "lei3": "蕾", "lei2": "镭",
+        "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹難看樂處挑累",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹难看乐处挑累",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹難看樂處挑累僕",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹难看乐处挑累仆",
 }
 
 
@@ -2266,6 +2311,7 @@ def process(lang):
     chu_char = CHU_CHAR[lang]
     tiao_char = TIAO_CHAR
     lei_char = LEI_CHAR
+    pu_char = "仆"  # zh-hans only -- zh-hant's own 僕 is a different character
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2279,7 +2325,8 @@ def process(lang):
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
-        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "verses_changed": 0,
+        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0,
+        "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -2346,6 +2393,7 @@ def process(lang):
                     and chu_char not in t
                     and tiao_char not in t
                     and lei_char not in t
+                    and (lang != "zh-hans" or pu_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -2727,6 +2775,13 @@ def process(lang):
                     i = m.start()
                     cls = classify_lei(t, i, lang)
                     if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
+                        changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(pu_char, t):
+                        i = m.start()
+                        cls = classify_pu(t, i)
                         new_chars[i] = subs[cls]
                         stats[cls] += 1
                         changed = True

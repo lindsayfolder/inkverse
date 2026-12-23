@@ -470,10 +470,20 @@ export default defineConfig({
             // real occurrence counts -- five more warranted a fix (看, 樂/
             // 乐, 處/处, 挑, 累). See scripts/generate-speech-overrides.py's
             // own module docstring and comments for the full reasoning.
+            // Bumped to v16: a reader reported Psalm 36:1 ("耶和華的僕人"/
+            // "耶和华的仆人") sounding wrong. Found a new zh-hans-only
+            // merge bug: 僕 (pú, servant) and 仆 (pū, fall) are two
+            // separate characters in zh-hant but merge into one, 仆, in
+            // zh-hans. Both readings are substituted explicitly (nothing
+            // left as an unmarked default), since the reported verse was
+            // specifically the majority/default reading, not the rare one.
+            // See scripts/generate-speech-overrides.py's own classify_pu
+            // comment for the full reasoning, including a false-positive
+            // guard for 臣僕到/臣仆到.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v15",
+              cacheName: "bible-speech-overrides-v16",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
