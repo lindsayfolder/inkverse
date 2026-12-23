@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Fifty-three characters so far. The first nine, each flagged directly by a reader:
+Fifty-four characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -24,7 +24,8 @@ plus three more (斗, 占, 脏) found while checking a batch of candidates
 the same reader asked about directly, plus six more (擔/担, 盛, 圈, 縫/缝,
 興/兴, 量) from the rest of that same batch, plus one more (儹) found
 while re-auditing 長/长 after a reader reported it still sounding wrong
-in places -- fifty-three characters in
+in places, plus one more (難/难) flagged directly by a reader --
+fifty-four characters in
 total now. The twenty-one are, roughly in
 order of how much of this corpus they touch: 只 (zhī, an animal/object
 measure word -- a
@@ -134,6 +135,22 @@ character for the modern standard 攢/攒 -- rare enough that this app's
 real TTS voices apparently mispronounce it even though pypinyin's own
 dictionary happens to have it right, so it's substituted unconditionally
 with the modern standard character for the same word and reading.
+
+難/难 ("nán", difficult/hard -- 困難/困难, 難過/难过, 難道/难道, 難以/难以,
+etc. -- vs "nàn", disaster/calamity/suffering -- 災難/灾难, 患難/患难,
+苦難/苦难, 急難/急难, etc., plus a third bucket of proper nouns built on
+this syllable, always "nán") was flagged directly by a reader (急難/急难,
+Psalm 22:11). Genuinely bidirectional like 倒/縫/缝/量 -- 487 occurrences,
+256 nàn / 172 nán / 59 proper-noun, nothing left to a default. This is
+the one character in this whole file where the substitution itself
+carries a real, acknowledged risk: there is no common, everyday
+single-character homophone for "nàn" in standard Mandarin (an exhaustive
+search found only an obscure name-only character, 婻, as a last resort),
+unlike every other substitute here. See classify_nan's own comment for
+the full reasoning and the five coincidental leading/trailing-compound
+collisions (e.g. 苦難/苦难 immediately followed by 擔憂/担忧 or 得以, which
+would otherwise wrongly split as 難擔/难担 or 難得/难得) that had to be
+resolved first.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -1794,6 +1811,141 @@ def classify_zan(text, i):
     return True
 
 
+# 難/难 (nán, "difficult/hard" -- 困難/困难, 難過/难过, 難道/难道, 難以/难以,
+# 難題/难题, 難免/难免, 難怪/难怪, 難處/难处 "a difficulty" [NOT 長處/长处
+# "merit", a different character handled by classify_chang above] -- vs
+# nàn, "disaster/calamity/suffering/to blame" -- 災難/灾难, 患難/患难,
+# 苦難/苦难, 難民/难民, 遇難/遇难, 責難/责难, 急難/急难, 大難/大难).
+# Genuinely bidirectional in this corpus, the same shape as 倒/縫/缝/量:
+# 487 total occurrences, exhaustively hand-reviewed (not sampled, given
+# the volume), every single one resolved to one reading or the other --
+# plus a third bucket, proper nouns built on this syllable (哈難/哈难
+# "Hanan", 約哈難/约哈难 "Johanan", 伊勒哈難/伊勒哈难 "Elhanan", 亞珥難/
+# 亚珥难 "Arnan", 亞難/亚难 "Ananiah", 亞難尼/亚难尼, 亞難雅/亚难雅, 哈薩
+# 以難/哈萨以难 "Hazar-enan"), which read nán by convention, confirmed by
+# pypinyin defaulting every one of them to nan2. 256 are nàn, 172 are
+# nán, 59 are proper-noun -- nothing left to a safe default, unlike every
+# minority-flagging classifier above.
+#
+# A reader flagged 急難/急难 specifically (Psalm 22:11, "急難臨近了"),
+# expecting nàn; confirmed as a real bug by testing plain pypinyin against
+# all 32 real 急難/急难 occurrences in this corpus -- it got 100% of them
+# wrong, always defaulting to nán, the same failure shape documented
+# throughout this file.
+#
+# Five genuine coincidental-split false positives were found and fixed by
+# checking trailing (X難) compounds BEFORE leading (難X) compounds: 苦難|
+# 擔憂 (Amos 6:6) would otherwise wrongly split as 苦+難擔; 苦難|得以
+# (Hebrews 2:10) as 苦+難得; 急難|為何 (Judges 11:7) as 急+難為; 那災難|
+# 以後 (Mark 13:24) as 那災+難以; 苦難|成了 (Psalm 78:49) as 苦+難成 -- all
+# five found by an exhaustive full-corpus search for every leading/trailing
+# compound pair that can coincide on the same 難/难, not guessed at. A
+# sixth, 約哈難|說 (Jeremiah 40:16, "Johanan said") would coincidentally
+# also match the leading compound 難說, but since proper nouns are checked
+# first and both resolve to nán anyway, it's harmless either way --
+# 難說 has zero genuine (non-proper-noun) occurrences in this corpus.
+#
+# 難道/难道 (53 occurrences, the rhetorical "could it be that...") and
+# 難得/难得 (2 occurrences, "rare/hard to get") are both confirmed safe:
+# every 難道/难道 is genuine, and 難得/难得's only non-genuine candidate is
+# the Hebrews 2:10 collision above, already resolved by the
+# trailing-before-leading check order.
+#
+# IMPORTANT CAVEAT, unique to this character: no safe single-character
+# homophone substitute exists in standard Mandarin for nàn (256 of 487
+# occurrences -- the majority, and the exact direction Psalm 22:11 needs).
+# An exhaustive search of pypinyin's own dictionary for single-reading-only
+# nan4 characters found exactly two real candidates: 婻 (used in a handful
+# of given/ethnic names, its only reading is nan4, stable in real sentence
+# context) and 㬮 (a CJK Extension A character, essentially unused/unknown).
+# Every other nan4-tagged character pypinyin lists (攤/灘/諵) defaults to
+# its own much more common unrelated reading (tān) in real sentence
+# context instead -- a database artifact, not a usable reading. 婻 is used
+# here, but unlike every other substitute in this file (all common,
+# everyday characters), it has NOT been confirmed against a real OS TTS
+# voice -- worth a direct listen test on Psalm 22:11 specifically before
+# trusting this one.
+NAN_LEADING_NAN2 = {
+    "zh-hant": ["難過", "難道", "難以", "難題", "難免", "難怪", "難處", "難得",
+                "難看", "難說", "難懂", "難測", "難尋", "難解", "難斷", "難擔",
+                "難成", "難守", "難行", "難保", "難堪", "難當", "難言",
+                "難上加難", "難明白", "難為"],
+    "zh-hans": ["难过", "难道", "难以", "难题", "难免", "难怪", "难处", "难得",
+                "难看", "难说", "难懂", "难测", "难寻", "难解", "难断", "难担",
+                "难成", "难守", "难行", "难保", "难堪", "难当", "难言",
+                "难上加难", "难明白", "难为"],
+}
+NAN_TRAILING_NAN2 = {
+    "zh-hant": ["艱難", "為難", "刁難", "困難", "問難", "作難", "犯難",
+                "產難", "兩難", "生產之難", "甚難"],
+    "zh-hans": ["艰难", "为难", "刁难", "困难", "问难", "作难", "犯难",
+                "产难", "两难", "生产之难", "甚难"],
+}
+NAN_ONEOFF_NAN2 = {
+    "zh-hant": ["何等的難", "堅固城還難", "實在是難", "又大又難"],
+    "zh-hans": ["何等的难", "坚固城还难", "实在是难", "又大又难"],
+}
+NAN_TRAILING_NAN4 = {
+    "zh-hant": ["災難", "患難", "苦難", "遇難", "責難", "大難", "急難",
+                "危難", "國難", "多難", "死難", "受難", "殉難", "罹難",
+                "避難", "遭難", "磨難"],
+    "zh-hans": ["灾难", "患难", "苦难", "遇难", "责难", "大难", "急难",
+                "危难", "国难", "多难", "死难", "受难", "殉难", "罹难",
+                "避难", "遭难", "磨难"],
+}
+NAN_ONEOFF_NAN4 = {"zh-hant": ["所遭的難"], "zh-hans": ["所遭的难"]}
+NAN_PROPER_NOUN = {
+    "zh-hant": ["哈難", "約哈難", "伊勒哈難", "亞珥難", "亞難尼", "亞難雅",
+                "亞難", "哈薩以難"],
+    "zh-hans": ["哈难", "约哈难", "伊勒哈难", "亚珥难", "亚难尼", "亚难雅",
+                "亚难", "哈萨以难"],
+}
+NAN_CHAR = {"zh-hant": "難", "zh-hans": "难"}
+
+
+def classify_nan(text, i, lang):
+    """i is the index of 難/难. Returns "nan4" (disaster/calamity, noun) or
+    "nan2" (difficult/hard, adjective -- also every proper noun built on
+    this syllable) -- always one or the other, never left unclassified,
+    the same shape as classify_dao/classify_feng/classify_liang above.
+    Checked in this order: one-off literal phrases, proper nouns, THEN
+    trailing nàn compounds before trailing nán compounds before leading
+    nán compounds -- trailing-before-leading is load-bearing, not
+    stylistic: see this function's own comment above for five confirmed
+    coincidental-split false positives a leading-first check would create."""
+    char = NAN_CHAR[lang]
+    for w in NAN_ONEOFF_NAN2[lang]:
+        start = i - w.index(char)
+        if start >= 0 and text[start : start + len(w)] == w:
+            return "nan2"
+    for w in NAN_ONEOFF_NAN4[lang]:
+        start = i - w.index(char)
+        if start >= 0 and text[start : start + len(w)] == w:
+            return "nan4"
+    for w in NAN_PROPER_NOUN[lang]:
+        for pos, c in enumerate(w):
+            if c == char:
+                start = i - pos
+                if start >= 0 and text[start : start + len(w)] == w:
+                    return "nan2"
+    for w in NAN_TRAILING_NAN4[lang]:
+        start = i - len(w) + 1
+        if start >= 0 and text[start : i + 1] == w:
+            return "nan4"
+    for w in NAN_TRAILING_NAN2[lang]:
+        start = i - len(w) + 1
+        if start >= 0 and text[start : i + 1] == w:
+            return "nan2"
+    for w in NAN_LEADING_NAN2[lang]:
+        if text[i : i + len(w)] == w:
+            return "nan2"
+    before1 = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before1 == "是" and after1 == "的":
+        return "nan2"  # 是難的/是难的, e.g. Matt 19:23, Acts 26:14
+    return "nan4"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -1807,6 +1959,7 @@ SUBS = {
         "hong4": "訌", "dou4": "豆", "zhan4": "站", "zang1": "贓",
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "鳳",
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
+        "nan2": "男", "nan4": "婻",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1820,11 +1973,12 @@ SUBS = {
         "hong4": "讧", "dou4": "豆", "zhan4": "站", "zang1": "赃",
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "凤",
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
+        "nan2": "男", "nan4": "婻",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹難",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹难",
 }
 
 
@@ -1919,6 +2073,7 @@ def process(lang):
     xingmood_char = "興" if lang == "zh-hant" else "兴"
     liang_char = "量"  # identical in both scripts
     zan_char = "儹"  # identical in both scripts
+    nan_char = NAN_CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -1931,7 +2086,7 @@ def process(lang):
         "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
-        "liang2": 0, "zan3": 0, "verses_changed": 0,
+        "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -1992,6 +2147,7 @@ def process(lang):
                     and xingmood_char not in t
                     and liang_char not in t
                     and zan_char not in t
+                    and nan_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -2339,6 +2495,12 @@ def process(lang):
                         new_chars[i] = subs["zan3"]
                         stats["zan3"] += 1
                         changed = True
+                for m in re.finditer(nan_char, t):
+                    i = m.start()
+                    cls = classify_nan(t, i, lang)
+                    new_chars[i] = subs[cls]
+                    stats[cls] += 1
+                    changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text

@@ -1,12 +1,13 @@
 import type { LangKey } from "../data/languages";
 
 // Per-verse text substitutions for read-aloud only, never shown on screen.
-// Fifty-three Chinese polyphone/pronunciation characters disambiguated so far
-// -- the first nine flagged by readers directly (為/为 "wéi"/"wèi", 得
+// Fifty-four Chinese polyphone/pronunciation characters disambiguated so far
+// -- the first ten flagged by readers directly (為/为 "wéi"/"wèi", 得
 // "dé"/toneless "de", 地 "dì"/toneless "de", 長/长 "cháng"/"zhǎng", 覺/觉
-// "jué"/"jiào", 差 "chāi"/"chà", 惡/恶 "è"/"wù", 行 "xíng"/"háng", plus 兒/儿
-// "ér" sounding clipped when standalone), the other forty-four from five
-// rounds of a broader proactive sweep of common Mandarin polyphones checked
+// "jué"/"jiào", 差 "chāi"/"chà", 惡/恶 "è"/"wù", 行 "xíng"/"háng", 難/难
+// "nán"/"nàn", plus 兒/儿 "ér" sounding clipped when standalone), the other
+// forty-four from five rounds of a broader proactive sweep of common
+// Mandarin polyphones checked
 // against this app's own corpus -- see scripts/generate-speech-overrides.py's
 // own module docstring for the complete list and the reasoning behind each
 // one. There's no reliable per-character pronunciation override API on

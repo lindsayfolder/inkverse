@@ -353,7 +353,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // fifty-three Chinese polyphone/pronunciation characters
+            // fifty-four Chinese polyphone/pronunciation characters
             // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
@@ -453,10 +453,21 @@ export default defineConfig({
             // after bible-text-v24's 镕->熔 fix (Psalm 22:14, Ezekiel 22:22,
             // Ezekiel 24:11 each had a stale speech-text entry still
             // quoting the old character).
+            // Bumped to v14: a reader flagged 難/难 directly (急難/急难,
+            // Psalm 22:11) -- genuinely bidirectional like 倒/縫/缝/量, 487
+            // occurrences, 256 nàn / 172 nán / 59 proper-noun. UNLIKE every
+            // other character in this file, the nàn substitute (婻) is an
+            // obscure name-only character that hasn't been confirmed
+            // against a real OS TTS voice -- no common, everyday
+            // single-character homophone exists for this reading in
+            // standard Mandarin at all. Worth a direct listen test on
+            // Psalm 22:11 before trusting this one. See
+            // scripts/generate-speech-overrides.py's own module docstring
+            // and classify_nan's own comment for the full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v13",
+              cacheName: "bible-speech-overrides-v14",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
