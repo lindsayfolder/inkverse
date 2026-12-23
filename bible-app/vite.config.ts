@@ -195,7 +195,16 @@ export default defineConfig({
               // brief GitHub Pages CDN-propagation window right after the
               // v22 deploy. CacheFirst never revalidates an entry once
               // it's cached, so only a fresh cache name forces a redo.
-              cacheName: "bible-text-v23",
+              // Bumped again to v24: zh-hans only -- 11 occurrences of 镕
+              // (róng), a rare archaic variant character today used mainly
+              // in proper nouns, changed to 熔, the modern standard
+              // character for "to melt" this word actually means in every
+              // one of its occurrences here (镕化/熔化, e.g. Psalm 22:14) --
+              // see scripts/fix-rong-melt.py. zh-hant's own 鎔 (the direct,
+              // non-drifted OpenCC source of zh-hans's 镕) is unchanged, a
+              // reader having scoped this request to the Simplified
+              // edition only.
+              cacheName: "bible-text-v24",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -334,7 +343,9 @@ export default defineConfig({
               // already correct. Regenerated from the current source files;
               // en/zh-hant/zh-hans changed, web didn't (nothing in web was
               // touched across those fixes).
-              cacheName: "bible-search-index-v11",
+              // Bumped again to v12 alongside bible-text-v24 (镕->熔,
+              // zh-hans only). Regenerated from the current source files.
+              cacheName: "bible-search-index-v12",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -438,10 +449,14 @@ export default defineConfig({
             // for the same word. See scripts/generate-speech-
             // overrides.py's own module docstring and comments for the
             // full reasoning.
+            // Bumped to v13: no character-list change, just a regeneration
+            // after bible-text-v24's 镕->熔 fix (Psalm 22:14, Ezekiel 22:22,
+            // Ezekiel 24:11 each had a stale speech-text entry still
+            // quoting the old character).
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v12",
+              cacheName: "bible-speech-overrides-v13",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
