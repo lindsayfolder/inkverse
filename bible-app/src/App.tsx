@@ -315,6 +315,15 @@ export default function App() {
   // visible below it rather than splitting evenly. Skipped when the row's
   // already close enough to that position so short, quick verses don't
   // cause jittery back-to-back micro-scrolls.
+  //
+  // chapterCharacters.length is also a dependency, not just spokenVerseNum:
+  // the "People in this chapter" row above the verse list pops in
+  // asynchronously (see its own effect's comment) and can mount AFTER this
+  // effect has already positioned verse 1, pushing the whole verse list
+  // down by the row's height with nothing to re-settle the scroll offset
+  // for that shift. Re-running this effect when the row's presence changes
+  // re-measures and corrects for it -- harmless when not actively playing,
+  // since the spokenVerseNum === null guard above still applies.
   useEffect(() => {
     if (spokenVerseNum === null) return;
     const container = listScrollRef.current;
@@ -326,7 +335,7 @@ export default function App() {
     if (Math.abs(delta) > 40) {
       container.scrollBy({ top: delta, behavior: "smooth" });
     }
-  }, [spokenVerseNum]);
+  }, [spokenVerseNum, chapterCharacters.length]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--font-scale", String(settings.fontScale));
