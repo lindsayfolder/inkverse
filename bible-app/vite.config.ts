@@ -342,7 +342,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // fifty-two Chinese polyphone/pronunciation characters
+            // fifty-three Chinese polyphone/pronunciation characters
             // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
@@ -426,10 +426,22 @@ export default defineConfig({
             // character available). See scripts/generate-speech-
             // overrides.py's own module docstring and comments for the
             // full reasoning.
+            // Bumped to v12: a reader reported 長/长 still sounding wrong
+            // in places -- a full re-audit found and fixed four more
+            // genuine "cháng" patterns the original fix had missed (長
+            // 處/长处, 長衣/长衣, 甚長/甚长, 很長/很长, 拖長/拖长, plus two
+            // rare one-off phrases). The same pass also found a different
+            // kind of bug: 儹 ("zǎn", always in 積儹/积儹 "to lay up
+            // treasure", Matthew 6:19,20 and James 5:3) is a rare archaic
+            // variant character this app's real TTS voices apparently
+            // can't read, substituted with the modern standard character
+            // for the same word. See scripts/generate-speech-
+            // overrides.py's own module docstring and comments for the
+            // full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v11",
+              cacheName: "bible-speech-overrides-v12",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },

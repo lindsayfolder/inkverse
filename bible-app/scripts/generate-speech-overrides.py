@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Fifty-two characters so far. The first nine, each flagged directly by a reader:
+Fifty-three characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -22,7 +22,9 @@ follow-up sweep after the same question was asked again, plus eleven
 more (參/参, 奔, 塞, 倒, 撒, 禁, 解, 便, 扎, 嚼, 哄) added in a third sweep,
 plus three more (斗, 占, 脏) found while checking a batch of candidates
 the same reader asked about directly, plus six more (擔/担, 盛, 圈, 縫/缝,
-興/兴, 量) from the rest of that same batch -- fifty-two characters in
+興/兴, 量) from the rest of that same batch, plus one more (儹) found
+while re-auditing 長/长 after a reader reported it still sounding wrong
+in places -- fifty-three characters in
 total now. The twenty-one are, roughly in
 order of how much of this corpus they touch: 只 (zhī, an animal/object
 measure word -- a
@@ -112,6 +114,26 @@ same shape as 冠; and 切's own alternate reading (qiē, to cut, 11 of
 1554 occurrences) is real but has no safe single-character homophone
 substitute available in standard Mandarin at all -- a known, documented
 gap rather than a risky forced fix.
+
+長/长's own original fix (see the first nine, above) was re-audited after
+a reader reported it still sounding wrong in places, by grouping every
+real occurrence in this corpus by its immediate context and checking
+each group by hand rather than sampling. Found and fixed four more
+genuine "cháng" patterns the original rule set had missed entirely: 長
+處/长处 ("merit/strong point") and 長衣/长衣 ("a long robe") added to the
+existing cháng-leading compound list; 甚長/甚长 ("so/very long"), 很長/
+很长 ("very long"), and 拖長/拖长 ("drawn out/lengthened") added to the
+existing cháng-trailing preceding-character set; and two rare,
+single-occurrence fixed phrases (多寬多長/多宽多长 "how wide and how
+long", 樹大條長/树大条长 "the tree was tall, its branches long") handled
+as their own one-off literal whitelist. The same re-audit also surfaced
+a different kind of bug entirely: 儹 (zǎn, "to accumulate/save up",
+always in 積儹/积儹 "to lay up [treasure]", Matthew 6:19,20 and James
+5:3) is an archaic, 19th-century-Union-Version-specific variant
+character for the modern standard 攢/攒 -- rare enough that this app's
+real TTS voices apparently mispronounce it even though pypinyin's own
+dictionary happens to have it right, so it's substituted unconditionally
+with the modern standard character for the same word and reading.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -554,11 +576,38 @@ def classify_er(text, i, lang):
 # rules) -- always "chángcháng", never "zhǎngzhǎng" (reduplicating "to grow"
 # this way isn't idiomatic Chinese), so both characters in the pair are
 # "cháng".
+#
+# A reader reported 長/长 still sounding wrong in places after the original
+# fix above shipped. A full audit of every real occurrence in this corpus
+# (grouping by immediate before/after context, not sampling) found four
+# more genuine "cháng" patterns the original rule set missed entirely,
+# all now covered below: 長處/长处 ("merit/strong point", Eccl 6:8, Rom
+# 3:1, Matt 5:47 -- added to CHANG_LEADING) and 長衣/长衣 ("a long robe",
+# Mark 12:38, Luke 20:46, 1 Sam 28:14, Isa 47:2, Rev 1:13 -- also added to
+# CHANG_LEADING); 甚長/甚长 ("so/very long", 1 Kings 8:8, 2 Chr 5:9, Ps
+# 129:3), 很長/很长 ("very long", of the Pharisees' prayers, Matt 23:14,
+# Mark 12:40, Luke 20:47), and 拖長/拖长 ("drawn out/lengthened" -- a
+# trumpet blast in Josh 6:5/Exo 19:13, evening shadows in Jer 6:4) --
+# CHANG_TRAILING_PRECEDING generalized from the single character 延 to a
+# small set, confirmed by direct count that none of 甚/很/拖 ever precedes
+# the "zhǎng" reading anywhere else in this corpus (3/3, 3/3, 3/3 all
+# "cháng"). Two more are rare, single-occurrence fixed phrases, handled as
+# their own literal whitelist since neither fits any pattern above: 多寬
+# 多長/多宽多长 ("how wide and how long", Zechariah 2:2 -- genuinely
+# ambiguous from "多" alone, since "許多長大痲瘋的"/"许多长大痲疯的", Luke
+# 4:27, coincidentally also has "多" immediately before 長/长 but is really
+# 許多/许多 "many" followed by the unrelated verb 長大痲瘋/长大痲疯 "to
+# develop leprosy" -- zhǎng, correctly left at the default); and 樹大條長/
+# 树大条长 ("the tree was tall, its branches/boughs long", Ezekiel 31:7).
 CHANG_LEADING = {
-    "zh-hant": ["長存", "長久", "長壽", "長遠", "長闊", "長寬", "長短", "長頭髮"],
-    "zh-hans": ["长存", "长久", "长寿", "长远", "长阔", "长宽", "长短", "长头发"],
+    "zh-hant": ["長存", "長久", "長壽", "長遠", "長闊", "長寬", "長短", "長頭髮", "長處", "長衣"],
+    "zh-hans": ["长存", "长久", "长寿", "长远", "长阔", "长宽", "长短", "长头发", "长处", "长衣"],
 }
-CHANG_TRAILING_PRECEDING = {"zh-hant": "延", "zh-hans": "延"}
+CHANG_TRAILING_PRECEDING = {"zh-hant": set("延甚很拖"), "zh-hans": set("延甚很拖")}
+CHANG_ONEOFF = {
+    "zh-hant": ["多寬多長", "樹大條長"],
+    "zh-hans": ["多宽多长", "树大条长"],
+}
 CHANG_NUMBERS = set("一二三四五六七八九十百千萬万兩两")
 CHANG_TITLE_GUARD = {"zh-hant": set("族夫官司軍伶省衛"), "zh-hans": set("族夫官司军伶省卫")}
 CHANG_CHAR = {"zh-hant": "長", "zh-hans": "长"}
@@ -576,7 +625,9 @@ def classify_chang(text, i, lang):
         return True
     if any(text[i : i + len(c)] == c for c in CHANG_LEADING[lang]):
         return True
-    if before == CHANG_TRAILING_PRECEDING[lang]:
+    if before in CHANG_TRAILING_PRECEDING[lang]:
+        return True
+    if any(text[i - len(w) + 1 : i + 1] == w for w in CHANG_ONEOFF[lang]):
         return True
     if after1 in CHANG_NUMBERS and before not in CHANG_TITLE_GUARD[lang]:
         return True
@@ -1725,6 +1776,24 @@ def classify_liang(text, i):
     return "liang2"
 
 
+# 儹 (zǎn, "to accumulate/save up") -- identical in both scripts (this
+# archaic Union-Version character has no separate simplified form), always
+# in the fixed phrase 積儹/积儹 "to lay up [treasure]" (Matthew 6:19,20;
+# James 5:3, 3 occurrences). pypinyin itself already resolves bare 儹 to
+# "zan3" correctly, unlike every other character in this file -- but a
+# reader directly reported it mispronounced by this app's real TTS voices
+# regardless, which is plausible for a character this rare (effectively
+# absent from modern written Chinese outside this one 19th-century
+# translation choice) even though it happens to be in pypinyin's own
+# dictionary. Substituted unconditionally with 攢/攒, the modern standard
+# character for the same word and reading (積攢/积攒, 攢錢/攒钱 "to save
+# money" are both everyday vocabulary any TTS voice should know).
+def classify_zan(text, i):
+    """i is the index of 儹. Always True -- substituted unconditionally,
+    like 率."""
+    return True
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -1737,7 +1806,7 @@ SUBS = {
         "sa3": "灑", "jin1": "金", "jie4": "介", "pian2": "駢", "za1": "匝", "jiao4b": "叫",
         "hong4": "訌", "dou4": "豆", "zhan4": "站", "zang1": "贓",
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "鳳",
-        "xing4": "性", "liang4": "亮", "liang2": "良",
+        "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1750,12 +1819,12 @@ SUBS = {
         "sa3": "洒", "jin1": "金", "jie4": "介", "pian2": "骈", "za1": "匝", "jiao4b": "叫",
         "hong4": "讧", "dou4": "豆", "zhan4": "站", "zang1": "赃",
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "凤",
-        "xing4": "性", "liang4": "亮", "liang2": "良",
+        "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹",
 }
 
 
@@ -1849,6 +1918,7 @@ def process(lang):
     feng_char = "縫" if lang == "zh-hant" else "缝"
     xingmood_char = "興" if lang == "zh-hant" else "兴"
     liang_char = "量"  # identical in both scripts
+    zan_char = "儹"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -1861,7 +1931,7 @@ def process(lang):
         "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
-        "liang2": 0, "verses_changed": 0,
+        "liang2": 0, "zan3": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -1921,6 +1991,7 @@ def process(lang):
                     and feng_char not in t
                     and xingmood_char not in t
                     and liang_char not in t
+                    and zan_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -2262,6 +2333,12 @@ def process(lang):
                     new_chars[i] = subs[cls]
                     stats[cls] += 1
                     changed = True
+                for m in re.finditer(zan_char, t):
+                    i = m.start()
+                    if classify_zan(t, i):
+                        new_chars[i] = subs["zan3"]
+                        stats["zan3"] += 1
+                        changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
