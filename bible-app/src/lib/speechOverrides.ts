@@ -1,11 +1,11 @@
 import type { LangKey } from "../data/languages";
 
 // Per-verse text substitutions for read-aloud only, never shown on screen.
-// Forty-six Chinese polyphone/pronunciation characters disambiguated so far
+// Fifty-two Chinese polyphone/pronunciation characters disambiguated so far
 // -- the first nine flagged by readers directly (為/为 "wéi"/"wèi", 得
 // "dé"/toneless "de", 地 "dì"/toneless "de", 長/长 "cháng"/"zhǎng", 覺/觉
 // "jué"/"jiào", 差 "chāi"/"chà", 惡/恶 "è"/"wù", 行 "xíng"/"háng", plus 兒/儿
-// "ér" sounding clipped when standalone), the other thirty-seven from four
+// "ér" sounding clipped when standalone), the other forty-three from five
 // rounds of a broader proactive sweep of common Mandarin polyphones checked
 // against this app's own corpus -- see scripts/generate-speech-overrides.py's
 // own module docstring for the complete list and the reasoning behind each

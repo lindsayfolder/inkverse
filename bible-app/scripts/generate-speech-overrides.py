@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Forty-six characters so far. The first nine, each flagged directly by a reader:
+Fifty-two characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -21,8 +21,9 @@ exist here in meaningful numbers, plus two more (空, 磨) added in a
 follow-up sweep after the same question was asked again, plus eleven
 more (參/参, 奔, 塞, 倒, 撒, 禁, 解, 便, 扎, 嚼, 哄) added in a third sweep,
 plus three more (斗, 占, 脏) found while checking a batch of candidates
-the same reader asked about directly -- forty-six characters in total
-now. The twenty-one are, roughly in
+the same reader asked about directly, plus six more (擔/担, 盛, 圈, 縫/缝,
+興/兴, 量) from the rest of that same batch -- fifty-two characters in
+total now. The twenty-one are, roughly in
 order of how much of this corpus they touch: 只 (zhī, an animal/object
 measure word -- a
 zh-hans-only fix, see ZHI_MEASURE_PRECEDING's own comment for why
@@ -89,6 +90,28 @@ divine", always and only 占卜; 臟 zàng "internal organs" vs 髒 zāng
 every case by an exact count match (zh-hans's merged total equals the
 sum of zh-hant's two separate characters' counts) before writing the
 fix.
+
+The six from the rest of that batch: 擔/担 ("dàn", a burden/load, noun --
+only 重擔/重担 and 擔子/担子 -- vs "dān", the dominant default to carry/
+bear/undertake), 盛 ("chéng", to hold/contain/serve a substance, verb --
+盛水/盛酒/盛滿/盛满 -- vs "shèng", the dominant default flourishing/
+abundant adjective -- 強盛/强盛, 豐盛/丰盛, 盛行), 圈 ("juàn", a pen/fold
+for livestock -- 羊圈 "sheepfold" is confirmed juàn, not quān, by
+standard dictionaries -- vs "quān", the dominant default circle/ring,
+or the 圈套 "trap" idiom; a third reading, "juān" to confine, was
+investigated for three figurative Galatians/Romans verses and declined,
+the same bar 給/给 and 傳/传 didn't clear), 縫/缝 (genuinely bidirectional
+like 倒: "féng" to sew vs "fèng" a seam/crack, an exact 8/8 split), 興/兴
+("xìng", mood/happy, only in 高興/高兴 -- vs "xīng", the dominant default
+to rise/flourish/begin), and 量 (genuinely bidirectional like 倒: "liàng"
+an amount/capacity noun vs "liáng" to measure, a verb, a near-even
+136/127 split). Two more from this same round of candidates, 畜 and 切,
+were investigated and declined: 畜's only candidate alternate reading
+(xù, to raise/rear animals) never occurs in this corpus at all, the
+same shape as 冠; and 切's own alternate reading (qiē, to cut, 11 of
+1554 occurrences) is real but has no safe single-character homophone
+substitute available in standard Mandarin at all -- a known, documented
+gap rather than a risky forced fix.
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -1541,6 +1564,167 @@ def classify_zang(text, i):
     return text[i - 1 : i + 1] in ZANG1_PRECEDING
 
 
+# 擔/担 (dān, "to carry/bear/undertake", verb -- the dominant default:
+# 擔當/担当, 擔憂/担忧, 擔負/担负, 擔罪/担罪, 承擔/承担, and bare transitive
+# uses like 擔他們主的工作) vs 擔/担 (dàn, "a burden/load", noun -- only
+# 重擔/重担 and 擔子/担子, 35 of 140 occurrences). No lang parameter needed:
+# the context checks (重 before, 子 after) are identical in both scripts
+# even though the trigger character itself differs.
+def classify_dan(text, i):
+    """i is the index of 擔/担. True for the "dàn" noun reading (重擔/重担,
+    擔子/担子), False for the default "dān" verb reading."""
+    if i > 0 and text[i - 1] == "重":
+        return True
+    return i + 1 < len(text) and text[i + 1] == "子"
+
+
+# 盛 (chéng, "to hold/contain/serve [a substance]", verb -- 盛水/盛酒/盛油/
+# 盛滿/盛满/盛在/盛上, the minority) vs 盛 (shèng, "flourishing/abundant",
+# adjective -- the dominant default: 強盛/强盛, 豐盛/丰盛, 茂盛, 昌盛, 興盛/
+# 兴盛, 繁盛, 盛筵/盛宴 "a sumptuous feast", 盛行 "to be rampant" [dictionary
+# shèngxíng, not chéngxíng]). Three standalone adjective idioms where 盛 is
+# the clause-final predicate, not leading a 2-char compound, are guarded
+# separately: 何其盛 (Daniel 4:3, Zechariah 9:17), 日增月盛 (Genesis 26:13),
+# and 極豐極盛/极丰极盛 (Genesis 41:47).
+SHENG4_ADJ_COMPOUNDS = {
+    "zh-hant": ["強盛", "豐盛", "茂盛", "昌盛", "興盛", "繁盛", "盛筵", "盛宴", "盛行"],
+    "zh-hans": ["强盛", "丰盛", "茂盛", "昌盛", "兴盛", "繁盛", "盛筵", "盛宴", "盛行"],
+}
+SHENG4_IDIOM_TRAILING = {
+    "zh-hant": ["何其盛", "日增月盛", "極豐極盛"],
+    "zh-hans": ["何其盛", "日增月盛", "极丰极盛"],
+}
+
+
+def classify_sheng_cheng(text, i, lang):
+    """i is the index of 盛. True for "chéng" (to hold/contain/serve,
+    verb), False to leave it as the default "shèng" (flourishing/
+    abundant, adjective)."""
+    for compound in SHENG4_ADJ_COMPOUNDS[lang]:
+        pos = compound.index("盛")
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return False
+    for idiom in SHENG4_IDIOM_TRAILING[lang]:
+        start = i - len(idiom) + 1
+        if start >= 0 and text[start : i + 1] == idiom:
+            return False
+    return True
+
+
+# 圈 (juàn, noun "a pen/fold for livestock" -- 羊圈 "sheepfold" [confirmed
+# juàn, not quān, by standard Mandarin dictionaries, distinct from the
+# "circle/ring" quān below], 馬圈/马圈, 牲畜...圈, 群畜的圈, and bare
+# references back to a flock's fold such as 本圈/你圈/他們的圈) vs 圈 (quān,
+# the dominant default -- a literal circle/ring/band: 鐵圈/铁圈, 銅圈/铜圈,
+# 月牙圈, 圓圈/圆圈, 花圈, 地球大圈; the fixed idiom 圈套 "a trap/snare"; and
+# every verb sense, including "to fence/hedge around" [圈上籬笆/圈上篱笆, cf.
+# 圈地 "land enclosure", always quān] and "to catch in a net" [圈住]). 立 is
+# a real false-positive risk, preceding 圈 in both a genuine juàn compound
+# (立圈, "erect pens", 2 Chronicles 32:28) and a quān one (設立圈套/设立圈套,
+# "set a trap", Jeremiah 5:26) -- resolved by checking the 圈套 guard
+# unconditionally first. Habakkuk 3:17's "圈中絕了羊/圈中绝了羊" has no
+# preceding lexical trigger at all (clause-initial); caught instead by its
+# own following character. A genuine-looking third reading, "juān" (to
+# confine/imprison, e.g. 把雞圈起來/把鸡圈起来), was investigated for three
+# metaphorical "圈在/圈到...裡/中" verses (Galatians 3:22,23; Romans 11:32,
+# "shut up under sin/disobedience/the law") and declined, the same bar
+# 給/给 and 傳/传 didn't clear -- left at the default quān.
+QUAN_JUAN4_PRECEDING = {
+    "zh-hant": set("羊馬如像立壘本你的之這"),
+    "zh-hans": set("羊马如像立垒本你的之这"),
+}
+
+
+def classify_quan(text, i, lang):
+    """i is the index of 圈. True for "juàn" (a pen/fold for livestock),
+    False to leave it as the default "quān" (circle/ring, or the 圈套 trap
+    idiom)."""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if after1 == "套":
+        return False
+    if after1 == "中":
+        return True  # Habakkuk 3:17's bare "圈中絕了羊/圈中绝了羊"
+    before1 = text[i - 1] if i > 0 else ""
+    return before1 in QUAN_JUAN4_PRECEDING[lang]
+
+
+# 縫/缝 (féng, verb "to sew" -- 縫補/缝补, 縫嚴/缝严, 縫麻布/缝麻布, 縫在/缝在,
+# 縫靠枕/缝靠枕, and 補縫/补缝 "to caulk" [Ezekiel 27:9,27 -- the same
+# verb-verb compound as 縫補/缝补 in reversed order]) vs 縫/缝 (fèng, noun
+# "a seam/crack/gap" -- 出氣之縫/出气之缝, 縫兒/缝儿 [the seamless robe, John
+# 19:23], 骨縫/骨缝, 甲縫/甲缝, 離縫/离缝, 錯縫/错缝). An exhaustive, even 8/8
+# split with nothing left unclassified -- like 倒's own classifier
+# elsewhere in this file, always resolves to one reading or the other.
+FENG2_FOLLOWING = {"zh-hant": set("補嚴麻在靠"), "zh-hans": set("补严麻在靠")}
+FENG2_PRECEDING = {"zh-hant": "補", "zh-hans": "补"}
+
+
+def classify_feng(text, i, lang):
+    """i is the index of 縫/缝. Returns "feng2" (to sew, verb) or "feng4"
+    (a seam/crack, noun) -- always one or the other, never left
+    unclassified."""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if after1 in FENG2_FOLLOWING[lang]:
+        return "feng2"
+    before1 = text[i - 1] if i > 0 else ""
+    if before1 == FENG2_PRECEDING[lang]:
+        return "feng2"
+    return "feng4"
+
+
+# 興/兴 ("xìng", mood/happy -- 高興/高兴 "happy", the ONLY genuine xìng word
+# found in this corpus, confirmed by an exhaustive full-corpus search for
+# every other real xìng vocabulary item [興趣/興致/雅興/助興/掃興/即興/興頭/
+# 興味/乘興/盡興, zero found]) vs "xīng", to rise/flourish/begin/prosper,
+# the overwhelmingly dominant default: 興起/興旺/復興/興盛/振興/奮興/興兵/
+# 興工/興家立業, and many more. 11 of 174 occurrences are genuine xìng (all
+# 高興/高兴). Identical in both scripts -- no lang parameter needed, the
+# check is on the preceding character 高 alone, which doesn't simplify.
+def classify_xing_mood(text, i):
+    """i is the index of 興/兴. True for the "xìng" reading (高興/高兴,
+    happy/pleased), False for the default "xīng" (rise/flourish/begin)."""
+    return i > 0 and text[i - 1] == "高"
+
+
+# 量 genuinely splits close to evenly in this corpus between liàng (noun,
+# "amount/capacity/quantity" -- 力量/膽量/胆量/身量/分量/飯量/饭量/限量/無量/
+# 无量, plus three lexicalized exceptions that read liàng despite looking
+# verb-like: 較量/较量, 酌量 [to contend/exercise discretion] and 量力[而行]
+# [according to one's ability], plus two one-off literary noun uses, 其量/
+# 之量 ["the measure of...", Job 11:9, Jeremiah 51:13]) and liáng (verb "to
+# measure" -- 商量/思量/衡量/丈量/審量/审量/度量/測量/测量 [lexicalized
+# "V+liang" compounds], 量器/量度/量帶/量带 [verb-attributive "a device for
+# measuring"], and the fully productive "量+object" construction that
+# saturates Ezekiel 40-47's temple-measuring vision and Revelation 11/21's
+# city-measuring -- 量地/量牆/量门/量殿/量院/量祭壇/量那城/量城牆/量那門/
+# 量衛房/量內院/量外院/量四面/量四圍/量諸水/量蒼天/量上天/東量/南量/西量/北量/
+# 量一量/量了X肘/量起/量到/量給/量出, and more). Like 倒, genuinely
+# bidirectional with nothing left to a default: 136 of 263 are liàng, 127
+# are liáng -- both substituted unconditionally. Identical in both
+# scripts, but this classifier takes no lang parameter (same as
+# classify_e), so every preceding-character set below holds both scripts'
+# forms directly.
+LIANG4_NOUN_PRECEDING = set("力膽胆身分飯饭限無无")
+LIANG4_EXCEPTION_PRECEDING = set("較较酌")  # 較量/较量, 酌量
+LIANG4_ONEOFF = ("其量", "之量")  # Job 11:9, Jeremiah 51:13
+
+
+def classify_liang(text, i):
+    """i is the index of 量. Returns "liang4" (amount/capacity, noun) or
+    "liang2" (to measure, verb) -- always one or the other, never left
+    unclassified."""
+    before1 = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if before1 in LIANG4_NOUN_PRECEDING or before1 in LIANG4_EXCEPTION_PRECEDING:
+        return "liang4"
+    if after1 == "力":
+        return "liang4"  # 量力(而行)/量力捐, Ezra 2:69 -- lexicalized liang4
+    if text[i - 1 : i + 1] in LIANG4_ONEOFF:
+        return "liang4"
+    return "liang2"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -1552,6 +1736,8 @@ SUBS = {
         "shen1": "深", "ben4": "笨", "sai4": "賽", "se4": "瑟", "dao3": "島", "dao4": "到",
         "sa3": "灑", "jin1": "金", "jie4": "介", "pian2": "駢", "za1": "匝", "jiao4b": "叫",
         "hong4": "訌", "dou4": "豆", "zhan4": "站", "zang1": "贓",
+        "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "鳳",
+        "xing4": "性", "liang4": "亮", "liang2": "良",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1563,11 +1749,13 @@ SUBS = {
         "shen1": "深", "ben4": "笨", "sai4": "赛", "se4": "瑟", "dao3": "岛", "dao4": "到",
         "sa3": "洒", "jin1": "金", "jie4": "介", "pian2": "骈", "za1": "匝", "jiao4b": "叫",
         "hong4": "讧", "dou4": "豆", "zhan4": "站", "zang1": "赃",
+        "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "凤",
+        "xing4": "性", "liang4": "亮", "liang2": "良",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量",
 }
 
 
@@ -1655,6 +1843,12 @@ def process(lang):
     dou_char = "斗"  # zh-hans only -- zh-hant's own 鬥 is a different character
     zhan_char = "占"  # zh-hans only -- zh-hant's own 佔 is a different character
     zang_char = "脏"  # zh-hans only -- zh-hant's own 臟/髒 are different characters
+    dan_char = "擔" if lang == "zh-hant" else "担"
+    sheng_char2 = "盛"  # identical in both scripts
+    quan_char = "圈"  # identical in both scripts
+    feng_char = "縫" if lang == "zh-hant" else "缝"
+    xingmood_char = "興" if lang == "zh-hant" else "兴"
+    liang_char = "量"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -1665,7 +1859,9 @@ def process(lang):
         "xiu3": 0, "xiu4": 0, "du1": 0, "zhu4": 0, "he4": 0, "huo2": 0, "zhongsow": 0,
         "jiao1": 0, "kong4": 0, "mo4": 0, "shen1": 0, "ben4": 0, "sai4": 0, "se4": 0,
         "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
-        "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "verses_changed": 0,
+        "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
+        "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
+        "liang2": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -1719,6 +1915,12 @@ def process(lang):
                     and (lang != "zh-hans" or dou_char not in t)
                     and (lang != "zh-hans" or zhan_char not in t)
                     and (lang != "zh-hans" or zang_char not in t)
+                    and dan_char not in t
+                    and sheng_char2 not in t
+                    and quan_char not in t
+                    and feng_char not in t
+                    and xingmood_char not in t
+                    and liang_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -2024,6 +2226,42 @@ def process(lang):
                             new_chars[i] = subs["zang1"]
                             stats["zang1"] += 1
                             changed = True
+                for m in re.finditer(dan_char, t):
+                    i = m.start()
+                    if classify_dan(t, i):
+                        new_chars[i] = subs["dan4"]
+                        stats["dan4"] += 1
+                        changed = True
+                for m in re.finditer(sheng_char2, t):
+                    i = m.start()
+                    if classify_sheng_cheng(t, i, lang):
+                        new_chars[i] = subs["cheng2"]
+                        stats["cheng2"] += 1
+                        changed = True
+                for m in re.finditer(quan_char, t):
+                    i = m.start()
+                    if classify_quan(t, i, lang):
+                        new_chars[i] = subs["juan4"]
+                        stats["juan4"] += 1
+                        changed = True
+                for m in re.finditer(feng_char, t):
+                    i = m.start()
+                    cls = classify_feng(t, i, lang)
+                    new_chars[i] = subs[cls]
+                    stats[cls] += 1
+                    changed = True
+                for m in re.finditer(xingmood_char, t):
+                    i = m.start()
+                    if classify_xing_mood(t, i):
+                        new_chars[i] = subs["xing4"]
+                        stats["xing4"] += 1
+                        changed = True
+                for m in re.finditer(liang_char, t):
+                    i = m.start()
+                    cls = classify_liang(t, i)
+                    new_chars[i] = subs[cls]
+                    stats[cls] += 1
+                    changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text

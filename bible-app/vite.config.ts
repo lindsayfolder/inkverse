@@ -342,7 +342,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // forty-six Chinese polyphone/pronunciation characters
+            // fifty-two Chinese polyphone/pronunciation characters
             // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
@@ -416,10 +416,20 @@ export default defineConfig({
             // (鬥/斗, 佔/占, 臟/髒), zh-hans merges each pair into one
             // glyph. See scripts/generate-speech-overrides.py's own module
             // docstring and comments for the full reasoning.
+            // Bumped to v11: six more characters from the rest of that
+            // same candidate batch (擔/担, 盛, 圈, 縫/缝, 興/兴, 量) --
+            // 圈's own fix needed particular care: 羊圈 "sheepfold" turned
+            // out to be "juàn", not "quān", confirmed against standard
+            // dictionaries. 畜 and 切 were also checked in this round and
+            // declined (畜 has no genuine alternate reading in this
+            // corpus; 切's real minority has no safe substitute
+            // character available). See scripts/generate-speech-
+            // overrides.py's own module docstring and comments for the
+            // full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v10",
+              cacheName: "bible-speech-overrides-v11",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
