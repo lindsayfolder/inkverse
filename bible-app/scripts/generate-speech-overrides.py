@@ -2,7 +2,7 @@
 """Generate public/speech-text/{zh-hant,zh-hans}.json: a sparse, read-aloud-
 only override for Chinese polyphonic (多音字) characters that a reader found
 the OS's own Chinese TTS voices mispronouncing often enough to flag directly.
-Fifty-four characters so far. The first nine, each flagged directly by a reader:
+Fifty-nine characters so far. The first nine, each flagged directly by a reader:
 為/为 ("wéi", to be/become/act/serve as, vs "wèi", for/because of/for the
 sake of), 得 ("dé", to obtain/get/be able, vs the toneless "de" structural
 particle), 地 ("dì", earth/ground/land, vs the toneless "de" adverbial
@@ -24,8 +24,9 @@ plus three more (斗, 占, 脏) found while checking a batch of candidates
 the same reader asked about directly, plus six more (擔/担, 盛, 圈, 縫/缝,
 興/兴, 量) from the rest of that same batch, plus one more (儹) found
 while re-auditing 長/长 after a reader reported it still sounding wrong
-in places, plus one more (難/难) flagged directly by a reader --
-fifty-four characters in
+in places, plus one more (難/难) flagged directly by a reader, plus five
+more (看, 樂/乐, 處/处, 挑, 累) from a sixth, systematic sweep --
+fifty-nine characters in
 total now. The twenty-one are, roughly in
 order of how much of this corpus they touch: 只 (zhī, an animal/object
 measure word -- a
@@ -151,6 +152,25 @@ the full reasoning and the five coincidental leading/trailing-compound
 collisions (e.g. 苦難/苦难 immediately followed by 擔憂/担忧 or 得以, which
 would otherwise wrongly split as 難擔/难担 or 難得/难得) that had to be
 resolved first.
+
+The five from a sixth, systematic sweep -- this time checking a broad
+set of common Mandarin polyphones against this corpus's own real
+occurrence counts directly, rather than relying only on characters
+flagged by name: 看 ("kān", to watch over/guard/tend -- 看守, 看門/看门,
+看管 -- vs "kàn", the dominant default to see/look/watch), 樂/乐 ("yuè",
+music -- 樂器/乐器, 奏樂/奏乐, 作樂/作乐 -- vs "lè", the dominant default
+happy/joyful), 處/处 ("chǔ", to handle/deal with/be situated -- 處事/
+处事, 處死/处死, 處治/处治, 相處/相处, only 8 of 812 occurrences, kept
+despite the tiny count since it's exhaustively enumerable and costs
+nothing extra in risk, the same reasoning as 中's own small-count fix),
+挑 ("tiǎo", to incite/provoke/stir up -- 挑唆, 挑啟爭端/挑起爭端 "stir up
+strife", 挑旺 "fan into flame" -- vs "tiāo", the dominant default to
+select/carry/pick out), and 累 (a genuine three-way split, plus a
+zh-hans-only fourth merged-in reading: default "lèi" tired/burdened,
+"lěi" to accumulate/implicate -- 連累/连累, 累代 -- and "léi" entangled/
+piled-up/burdensome -- 累贅/累赘, 纏累/缠累, and in zh-hans only the
+merged-in reading of the separate traditional character 纍, the same
+zh-hans-only merge shape as 只/扎/哄/斗/占/脏).
 
 There is no reliable per-character pronunciation override on either
 platform's native TTS engine: AVSpeechSynthesizer's SSML and IPA-hint paths
@@ -1946,6 +1966,169 @@ def classify_nan(text, i, lang):
     return "nan4"
 
 
+# 看 (kàn, "to see/look/watch" -- the overwhelmingly dominant default:
+# 看見/看见, 看哪, 觀看/观看, 看為/看为, etc.) vs 看 (kān, "to watch over/
+# guard/tend" -- 看守, 看門/看门, 看管, 108 of 2319 occurrences). Every
+# other dictionary-attested kān compound (看押, 看家, 看牛, 看羊, 看場/看场,
+# 看護/看护) was checked and never occurs here. 看顧/看顾 ("to care for",
+# 37 occurrences) was also checked against pypinyin's own curated phrase
+# dictionary, which gives it as kàn, not kān, despite the superficial
+# semantic similarity to 看管/看護 -- correctly left at the default.
+KAN_LEADING_KAN1 = {
+    "zh-hant": ["看守", "看門", "看管"],
+    "zh-hans": ["看守", "看门", "看管"],
+}
+
+
+def classify_kan(text, i, lang):
+    """i is the index of 看. True for the "kān" reading (to watch over/
+    guard/tend), False for the default "kàn" (to see/look/watch)."""
+    for w in KAN_LEADING_KAN1[lang]:
+        if text[i : i + len(w)] == w:
+            return True
+    return False
+
+
+# 樂/乐 (lè, "happy/joyful" -- the dominant default: 喜樂/喜乐, 快樂/快乐,
+# 歡樂/欢乐, 樂意/乐意, etc.) vs 樂/乐 (yuè, "music" -- 樂器/乐器, 奏樂/奏乐,
+# 作樂/作乐, 43 of 524 occurrences). 作樂/作乐 is genuinely ambiguous in
+# Mandarin (can mean "make merry" = zuòlè, or "make music" = zuòyuè), but
+# every one of its 9 occurrences here is a music/instrument context (e.g.
+# Ezekiel 33:32 "你如善於奏樂", Revelation 18:22 "彈琴、作樂、吹笛、吹號").
+# 樂工/樂師/樂声/樂手/樂隊/乐工/乐师/乐声/乐手/乐队 were all checked and
+# never occur here; 絲弦樂器/丝弦乐器 (Psalm 45:8) is just 樂器/乐器 with a
+# descriptive prefix, already covered by the leading check.
+LE_CHAR = {"zh-hant": "樂", "zh-hans": "乐"}
+YUE_LEADING = {"zh-hant": ["樂器"], "zh-hans": ["乐器"]}
+YUE_TRAILING = {"zh-hant": ["奏樂", "作樂"], "zh-hans": ["奏乐", "作乐"]}
+
+
+def classify_le(text, i, lang):
+    """i is the index of 樂/乐. True for the "yuè" reading (music -- 樂器/
+    乐器, 奏樂/奏乐, 作樂/作乐), False for the default "lè" (happy/joyful)."""
+    for w in YUE_LEADING[lang]:
+        if text[i : i + len(w)] == w:
+            return True
+    for w in YUE_TRAILING[lang]:
+        start = i - len(w) + 1
+        if start >= 0 and text[start : i + 1] == w:
+            return True
+    return False
+
+
+# 處/处 (chù, "a place" -- the overwhelmingly dominant default: 之處/之处,
+# 益處/益处, 住處/住处, 難處/难处 "a difficulty" [NOT 長處/长处 "merit", a
+# different character handled by classify_chang above], 處女/处女
+# "virgin", the reduplicated adverb 處處/处处 "everywhere", etc.) vs 處/处
+# (chǔ, "to handle/deal with/be situated" -- 處事/处事, 處死/处死, 處治/
+# 处治, 相處/相处, only 8 of 812 occurrences). 到處治病/到处治病 (Luke 9:6)
+# is a real coincidental split -- 到處/到处 ("everywhere") + 治病 ("heal
+# disease"), NOT 處治/处治 -- guarded against explicitly, the same shape
+# as 難/难's own coincidental-split collisions elsewhere in this file.
+CHU_CHAR = {"zh-hant": "處", "zh-hans": "处"}
+CHU3_LEADING = {
+    "zh-hant": ["處事", "處死", "處治"],
+    "zh-hans": ["处事", "处死", "处治"],
+}
+CHU3_TRAILING = {"zh-hant": ["相處"], "zh-hans": ["相处"]}
+
+
+def classify_chu(text, i, lang):
+    """i is the index of 處/处. True for the "chǔ" reading (to handle/
+    deal with/be situated), False for the default "chù" (a place)."""
+    before1 = text[i - 1] if i > 0 else ""
+    for w in CHU3_TRAILING[lang]:
+        if text[i - 1 : i + 1] == w:
+            return True
+    for w in CHU3_LEADING[lang]:
+        if text[i : i + 2] == w:
+            if w in ("處治", "处治") and before1 == "到":
+                return False  # 到處治病/到处治病, Luke 9:6 -- see comment above
+            return True
+    return False
+
+
+# 挑 (tiāo, "to select/carry on a shoulder pole/pick out" -- the dominant
+# default: 挑選/挑选, 挑取, 挑水, 挑出, 挑錯/挑错, etc.) vs 挑 (tiǎo, "to
+# incite/provoke/stir up" -- 挑唆, 挑啟爭端/挑起爭端/挑启争端/挑起争端 "stir
+# up strife", 挑旺 "fan into flame", 11 of 51 occurrences). 挑戰/挑战 ("to
+# challenge", a reading sometimes disputed between tiāo/tiǎo in modern
+# usage) never occurs in this corpus, so that dispute never comes up here.
+TIAO_CHAR = "挑"  # identical in both scripts
+TIAO3_LEADING = {
+    "zh-hant": ["挑唆", "挑旺", "挑啟爭端", "挑起爭端"],
+    "zh-hans": ["挑唆", "挑旺", "挑启争端", "挑起争端"],
+}
+
+
+def classify_tiao(text, i, lang):
+    """i is the index of 挑. True for the "tiǎo" reading (to incite/
+    provoke/stir up), False for the default "tiāo" (to select/carry/pick
+    out)."""
+    for w in TIAO3_LEADING[lang]:
+        if text[i : i + len(w)] == w:
+            return True
+    return False
+
+
+# 累 -- a genuine three-way split, plus (zh-hans only) a fourth merged-in
+# reading. Default "lèi" (tired/burdened -- 受累, 累著/累着, 累心, 累昏,
+# 勞累/劳累, 覺累/觉累, 所累, 累住, and the proper noun 迦累得 "Galeed",
+# declined the same way 給/给 and 傳/传 were). "lei3" (lěi, to accumulate/
+# implicate -- 連累/连累, 累代). "lei2" (léi, entangled/piled-up/
+# burdensome -- 累贅/累赘, 纏累/缠累). zh-hans only: 纍 (always léi,
+# "piled up/hanging in clusters") is a separate character in zh-hant --
+# already fully unambiguous there, the same shape as 只/扎/哄/斗/占/脏's
+# own zh-hans-only merges -- but zh-hans's OpenCC conversion merges it
+# into 累. Confirmed by an exact count match (32 zh-hant 累 occurrences +
+# 5 zh-hant 纍 occurrences = 37 zh-hans 累 occurrences). Covers the
+# reduplicated adverb 累累/纍纍 ("in clusters/hanging heavily", Song of
+# Solomon 7:7,7:8 -- detected by either neighbor also being 累) and the
+# single 厚密累垂/厚密纍垂 (Song of Solomon 5:11).
+#
+# 累代 (lěi) and 纏累/缠累 (léi) are a softer call than anything else in
+# this block: pypinyin's own bare-word lookup disagrees (gives lèi for
+# both), but 累代 fits the same "repeated-over-time" morphological family
+# as 累次/累月/累年/累世 (all lěi) -- and pypinyin's own phrase-level entry
+# for the 4-char idiom 經年累月/经年累月 correctly tags THAT lěi even
+# though its bare 2-char lookups are wrong, which is internal
+# inconsistency in pypinyin's own data, not real evidence against lěi
+# here. 纏累/缠累's léi reading is a single-occurrence judgment call on
+# the same "entangling encumbrance" semantic family as 累贅/纍纍.
+LEI_CHAR = "累"  # identical in both scripts
+LEI3_TRAILING = {"zh-hant": ["連累"], "zh-hans": ["连累"]}
+LEI3_LEADING = ["累代"]  # identical in both scripts
+LEI2_LEADING = {"zh-hant": ["累贅"], "zh-hans": ["累赘"]}
+LEI2_TRAILING = {"zh-hant": ["纏累"], "zh-hans": ["缠累"]}
+
+
+def classify_lei(text, i, lang):
+    """i is the index of 累. Returns "lei3" (lěi, to accumulate/implicate),
+    "lei2" (léi, entangled/piled-up/burdensome -- also, zh-hans only, the
+    merged-in reading of the separate traditional character 纍), or None
+    to leave it as the default "lèi" (tired/burdened)."""
+    before1 = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if lang == "zh-hans":
+        if before1 == LEI_CHAR or after1 == LEI_CHAR:
+            return "lei2"
+        if text[i - 1 : i + 2] == "密累垂":
+            return "lei2"
+    for w in LEI3_TRAILING[lang]:
+        if text[i - len(w) + 1 : i + 1] == w:
+            return "lei3"
+    for w in LEI3_LEADING:
+        if text[i : i + len(w)] == w:
+            return "lei3"
+    for w in LEI2_LEADING[lang]:
+        if text[i : i + len(w)] == w:
+            return "lei2"
+    for w in LEI2_TRAILING[lang]:
+        if text[i - len(w) + 1 : i + 1] == w:
+            return "lei2"
+    return None
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "決", "jiao": "叫",
@@ -1960,6 +2143,8 @@ SUBS = {
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "鳳",
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
         "nan2": "男", "nan4": "婻",
+        "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
+        "lei3": "蕾", "lei2": "鐳",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "jue": "决", "jiao": "叫",
@@ -1974,11 +2159,13 @@ SUBS = {
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "凤",
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
         "nan2": "男", "nan4": "婻",
+        "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
+        "lei3": "蕾", "lei2": "镭",
     },
 }
 CHARS = {
-    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹難",
-    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹难",
+    "zh-hant": "為得地兒長覺差惡行只應將相省中還結重喪當數率曾強宿都著和種教空磨參奔塞倒撒禁解便扎嚼哄斗占臟擔盛圈縫興量儹難看樂處挑累",
+    "zh-hans": "为得地儿长觉差恶行只应将相省中还结重丧当数率曾强宿都著和种教空磨参奔塞倒撒禁解便扎嚼哄斗占脏担盛圈缝兴量儹难看乐处挑累",
 }
 
 
@@ -2074,6 +2261,11 @@ def process(lang):
     liang_char = "量"  # identical in both scripts
     zan_char = "儹"  # identical in both scripts
     nan_char = NAN_CHAR[lang]
+    kan_char = "看"  # identical in both scripts
+    le_char = LE_CHAR[lang]
+    chu_char = CHU_CHAR[lang]
+    tiao_char = TIAO_CHAR
+    lei_char = LEI_CHAR
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2086,7 +2278,8 @@ def process(lang):
         "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
-        "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "verses_changed": 0,
+        "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
+        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
         for ci, chapter in enumerate(chapters):
@@ -2148,6 +2341,11 @@ def process(lang):
                     and liang_char not in t
                     and zan_char not in t
                     and nan_char not in t
+                    and kan_char not in t
+                    and le_char not in t
+                    and chu_char not in t
+                    and tiao_char not in t
+                    and lei_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -2501,6 +2699,37 @@ def process(lang):
                     new_chars[i] = subs[cls]
                     stats[cls] += 1
                     changed = True
+                for m in re.finditer(kan_char, t):
+                    i = m.start()
+                    if classify_kan(t, i, lang):
+                        new_chars[i] = subs["kan1"]
+                        stats["kan1"] += 1
+                        changed = True
+                for m in re.finditer(le_char, t):
+                    i = m.start()
+                    if classify_le(t, i, lang):
+                        new_chars[i] = subs["yue4"]
+                        stats["yue4"] += 1
+                        changed = True
+                for m in re.finditer(chu_char, t):
+                    i = m.start()
+                    if classify_chu(t, i, lang):
+                        new_chars[i] = subs["chu3"]
+                        stats["chu3"] += 1
+                        changed = True
+                for m in re.finditer(tiao_char, t):
+                    i = m.start()
+                    if classify_tiao(t, i, lang):
+                        new_chars[i] = subs["tiao3"]
+                        stats["tiao3"] += 1
+                        changed = True
+                for m in re.finditer(lei_char, t):
+                    i = m.start()
+                    cls = classify_lei(t, i, lang)
+                    if cls:
+                        new_chars[i] = subs[cls]
+                        stats[cls] += 1
+                        changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text

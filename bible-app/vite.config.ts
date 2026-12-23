@@ -353,7 +353,7 @@ export default defineConfig({
           {
             // Per-verse read-aloud-only pronunciation overrides (lib/
             // speechOverrides.ts, scripts/generate-speech-overrides.py) --
-            // fifty-four Chinese polyphone/pronunciation characters
+            // fifty-nine Chinese polyphone/pronunciation characters
             // disambiguated so far; see that script's own module docstring for the full
             // list and reasoning. Sparse (only zh-hant/zh-hans exist; en/web 404, handled
             // gracefully there), fetched lazily the first time the chapter
@@ -461,13 +461,19 @@ export default defineConfig({
             // against a real OS TTS voice -- no common, everyday
             // single-character homophone exists for this reading in
             // standard Mandarin at all. Worth a direct listen test on
-            // Psalm 22:11 before trusting this one. See
+            // Psalm 22:11 before trusting this one -- confirmed sounding
+            // correct on a real device before this shipped. See
             // scripts/generate-speech-overrides.py's own module docstring
             // and classify_nan's own comment for the full reasoning.
+            // Bumped to v15: a sixth, systematic sweep checking a broad
+            // set of common Mandarin polyphones against this corpus's own
+            // real occurrence counts -- five more warranted a fix (看, 樂/
+            // 乐, 處/处, 挑, 累). See scripts/generate-speech-overrides.py's
+            // own module docstring and comments for the full reasoning.
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v14",
+              cacheName: "bible-speech-overrides-v15",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
