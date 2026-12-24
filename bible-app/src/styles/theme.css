@@ -1057,12 +1057,17 @@ button { font-family: inherit; }
   :root:not([data-theme="dark"]) .plan-badge:not(.book):not(.done) { background: var(--ot-panel); border-color: #d9c79e; }
 }
 /* Dark mode only, at a reader's request (matching a reference sample): a
-   flat amber instead of the gold gradient above, for both the flame
-   badge and the "more plans" book badge -- the "done"/trophy badge keeps
-   its own green, untouched. */
-:root[data-theme="dark"] .plan-badge:not(.done) { background: #F2A93B; border-color: #F5C477; }
+   flat amber instead of the gold gradient above, for the "more plans"
+   book badge -- the "done"/trophy badge keeps its own green, untouched.
+   The flame badge (in-progress plans) was briefly this same amber too,
+   but a reader's follow-up asked for its background specifically to go
+   blue instead, matching the progress-bar fill color -- see the
+   dedicated rule just below. */
+:root[data-theme="dark"] .plan-badge.book { background: #F2A93B; border-color: #F5C477; }
+:root[data-theme="dark"] .plan-badge:not(.book):not(.done) { background: #80B9D2; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-badge:not(.done) { background: #F2A93B; border-color: #F5C477; }
+  :root:not([data-theme="light"]) .plan-badge.book { background: #F2A93B; border-color: #F5C477; }
+  :root:not([data-theme="light"]) .plan-badge:not(.book):not(.done) { background: #80B9D2; }
 }
 /* In-progress rows only: title, meta row and progress bar stacked in their
    own column beside the badge, so the bar and meta line up under the
@@ -1131,6 +1136,13 @@ button { font-family: inherit; }
    button sat right where a thumb naturally lands, so a reader who meant
    to open the plan kept canceling it by mistake instead. */
 .plan-trash { flex: none; width: 21px; height: 21px; border-radius: 7px; border: 1.5px solid var(--hairline); background: var(--paper); color: var(--red-letter); display: flex; align-items: center; justify-content: center; font-size: 9.5px; cursor: pointer; opacity: 0.85; }
+/* Dark mode only, at a reader's request: a quiet muted gray (matching
+   this screen's own secondary text) instead of the red "danger" tint
+   above, so it reads as a quiet utility icon rather than an alert. */
+:root[data-theme="dark"] .plan-trash { color: #C5C5C0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plan-trash { color: #C5C5C0; }
+}
 .plan-trash:active { transform: scale(0.92); }
 
 .explain-block { margin-top: 20px; padding-top: 18px; border-top: 1.5px solid var(--hairline); }
