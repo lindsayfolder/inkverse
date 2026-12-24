@@ -344,11 +344,6 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   // part of that request).
   const quoteWatermarkColor = isLight ? "#EED9B9" : "#F2B23E";
   const quoteWatermarkAlpha = isLight ? 1 : 0.1;
-  // The small quote marks bookending the verse text itself: their own
-  // distinct color in light mode (a reader's request) vs. the same color
-  // as the verse text in dark mode (unchanged -- dark mode was never asked
-  // to split these out).
-  const smallQuoteColor = isLight ? "#493326" : verseInk;
   const badgeBg = isLight ? gold : "#5A432C";
   const badgeBgAlpha = isLight ? 0.16 : 1;
   const badgeTextColor = isLight ? gold : "#F7C14B";
@@ -394,40 +389,18 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
 
     paintQuoteMark(ctx, y + 40, quoteWatermarkColor, quoteWatermarkAlpha);
 
+    // No quote marks around the verse text itself -- a reader pointed out
+    // that wrapping every verse in “ ” reads as if it's always someone's
+    // spoken dialogue, which most verses aren't (narrative, instruction,
+    // poetry, etc.). The large faded background quote mark above is kept
+    // as a design flourish; this is just the plain verse text now.
+    ctx.fillStyle = verseInk;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.font = `italic 600 ${fontSize}px Georgia, "Times New Roman", serif`;
-    lines.forEach((line, i) => {
+    lines.forEach((line) => {
       y += lineHeight;
-      const openQuote = lines.length === 1 || i === 0;
-      const closeQuote = lines.length === 1 || i === lines.length - 1;
-      // The bookending “ ” marks get their own color (smallQuoteColor),
-      // distinct from the verse text itself in light mode -- drawn as
-      // separate fillText calls, centered as a group, rather than folded
-      // into one colored string the way this used to work.
-      const core = line;
-      const openWidth = openQuote ? ctx.measureText("“").width : 0;
-      const closeWidth = closeQuote ? ctx.measureText("”").width : 0;
-      const coreWidth = (() => {
-        ctx.font = `italic 600 ${fontSize}px Georgia, "Times New Roman", serif`;
-        return ctx.measureText(core).width;
-      })();
-      const totalWidth = openWidth + coreWidth + closeWidth;
-      let x = CARD_WIDTH / 2 - totalWidth / 2;
-      ctx.textAlign = "left";
-      if (openQuote) {
-        ctx.fillStyle = smallQuoteColor;
-        fillWeightedText(ctx, "“", x, y, fontSize);
-        x += openWidth;
-      }
-      ctx.fillStyle = verseInk;
-      fillWeightedText(ctx, core, x, y, fontSize);
-      x += coreWidth;
-      if (closeQuote) {
-        ctx.fillStyle = smallQuoteColor;
-        fillWeightedText(ctx, "”", x, y, fontSize);
-      }
-      ctx.textAlign = "center";
+      fillWeightedText(ctx, line, CARD_WIDTH / 2, y, fontSize);
     });
 
     paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, dividerColor, referenceColor);
