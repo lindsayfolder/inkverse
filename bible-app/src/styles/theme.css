@@ -962,16 +962,18 @@ button { font-family: inherit; }
 .plans-group-pill.more { background: var(--ot-panel); color: #35291F; /* espresso -- see the dark-mode reset below */ box-shadow: none; border: 1.5px solid var(--hairline); }
 .plans-group-head .plans-group-line { flex: 1; height: 1.5px; background: var(--hairline); }
 /* Dark mode only: went through a muted amber (#B98232, keeping
-   .plans-group-pill.more on its own separate cream look), now this
-   steel-blue "section button" treatment applied to BOTH pills uniformly,
-   at a reader's later request/reference sample -- supersedes the "More
-   Plans stays cream" distinction above for dark mode specifically; light
-   mode is unchanged. Comes after .more's own rule above so it wins on
-   specificity ties (both are two-class selectors). */
+   .plans-group-pill.more on its own separate cream look), then one
+   unified steel-blue #315365 for both pills -- a reader's follow-up
+   asked for "More Plans" to go back to its own distinct (if no longer
+   cream) color, a little darker: #263C48, same border family. Comes
+   after .more's own light-mode rule above so it wins on specificity
+   ties (both are two-class selectors); light mode is unchanged. */
 :root[data-theme="dark"] .plans-group-pill { background: #315365; border: 1.5px solid #64899A; box-shadow: none; }
+:root[data-theme="dark"] .plans-group-pill.more { background: #263C48; }
 :root[data-theme="dark"] .plans-group-head .plans-group-line { background: #46535C; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .plans-group-pill { background: #315365; border: 1.5px solid #64899A; box-shadow: none; }
+  :root:not([data-theme="light"]) .plans-group-pill.more { background: #263C48; }
   :root:not([data-theme="light"]) .plans-group-head .plans-group-line { background: #46535C; }
 }
 
