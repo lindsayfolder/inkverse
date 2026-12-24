@@ -1090,26 +1090,25 @@ button { font-family: inherit; }
 .explain-points li { font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.6; color: var(--ink); }
 /* Dark mode only, at a reader's request (matching a reference sample):
    the "Extended Interpretation" section under Insights' three AI points
-   gets its own deeper-navy summary/application cards (distinct from the
-   AI point-detail page's own .caption-box styling -- scoped to
+   gets its own deeper-navy summary card (distinct from the AI
+   point-detail page's own .caption-box styling -- scoped to
    .explain-block so the two don't collide), a steel-blue section
    heading/bullet-marker color, and its own tag-pill/verse-button
-   treatments. The summary card keeps the primary warm-ivory text; the
-   application card (.callout) uses the dimmer secondary gray, matching
-   its lower-emphasis "footnote" role. The page background behind all of
-   this is left alone -- the reference sample's dotted texture runs
-   uninterrupted behind the section, with no separate panel fill. */
+   treatments. The application card (.callout, the second card) is
+   explicitly excluded throughout -- a reader asked to keep it at its
+   original (un-scoped, gold-tinted) look rather than this section's new
+   palette. The page background behind all of this is left alone -- the
+   reference sample's dotted texture runs uninterrupted behind the
+   section, with no separate panel fill. */
 :root[data-theme="dark"] .explain-head { color: #80B9D2; }
-:root[data-theme="dark"] .explain-block .caption-box { background: #14232B; border-color: #526D79; color: #E8E2D6; }
-:root[data-theme="dark"] .explain-block .caption-box.callout { background: #19272F; color: #C5C5C0; }
+:root[data-theme="dark"] .explain-block .caption-box:not(.callout) { background: #14232B; border-color: #526D79; color: #E8E2D6; }
 :root[data-theme="dark"] .explain-block .theme-tag { background: #263C48; color: #E8E2D6; }
 :root[data-theme="dark"] .explain-points li::marker { color: #80B9D2; }
 :root[data-theme="dark"] .explain-points li { color: #E8E2D6; }
 :root[data-theme="dark"] .verse-tag { background: #172630; border-color: #789EAD; color: #E8E2D6; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .explain-head { color: #80B9D2; }
-  :root:not([data-theme="light"]) .explain-block .caption-box { background: #14232B; border-color: #526D79; color: #E8E2D6; }
-  :root:not([data-theme="light"]) .explain-block .caption-box.callout { background: #19272F; color: #C5C5C0; }
+  :root:not([data-theme="light"]) .explain-block .caption-box:not(.callout) { background: #14232B; border-color: #526D79; color: #E8E2D6; }
   :root:not([data-theme="light"]) .explain-block .theme-tag { background: #263C48; color: #E8E2D6; }
   :root:not([data-theme="light"]) .explain-points li::marker { color: #80B9D2; }
   :root:not([data-theme="light"]) .explain-points li { color: #E8E2D6; }
