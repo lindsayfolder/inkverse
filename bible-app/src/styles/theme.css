@@ -129,9 +129,13 @@
      --ink already has good contrast on it, so no text-color override is
      needed here. A reader later found even the gold border itself too
      distracting while reading, so both the border and this wash moved to
-     a quiet neutral grey instead (see --speaking-highlight below). */
+     a quiet neutral grey instead (see --speaking-highlight below). Then
+     tried again as a flat dark slate-blue, #20222D, at the same
+     reader's request -- a trial to compare against live, so a literal
+     rather than folded into --speaking-highlight (which other rules,
+     like .verse-card.jump-target's border/glow, still use unchanged). */
   --speaking-highlight: #9a9a9a;
-  --highlight-overlay: color-mix(in srgb, var(--speaking-highlight) 6%, transparent);
+  --highlight-overlay: #20222D;
   --highlight-text: var(--ink);
   --highlight-redletter-text: var(--red-letter);
 }
@@ -158,7 +162,7 @@
     --mark-pink: #5a3245;
     --red-letter: #D97860; /* a reader's request, dark mode only */
     --speaking-highlight: #9a9a9a;
-    --highlight-overlay: color-mix(in srgb, var(--speaking-highlight) 6%, transparent);
+    --highlight-overlay: #20222D;
     --highlight-text: var(--ink);
     --highlight-redletter-text: var(--red-letter);
   }
