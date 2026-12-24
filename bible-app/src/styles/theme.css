@@ -1050,15 +1050,18 @@ button { font-family: inherit; }
    the intended dark-brown. First tried #E6E1D9 (the same off-white used
    for text), but as a solid fill covering a whole pill that still read
    as near-white -- switched to --ink-soft (#c9c2ab), the dark theme's
-   own dimmer, more muted tone one step down from --ink. */
+   own dimmer, more muted tone one step down from --ink. A reader later
+   found that tan still too warm and asked for a cool slate blue-grey
+   instead, #7a8a9a -- no existing token matches it, so it's a literal
+   here like .point-arrow's own reader-specified gray above. */
 :root[data-theme="dark"] .lang-row:not(.compare-row) .lang-pill.active,
 :root[data-theme="dark"] .tab-btn.active {
-  background: var(--ink-soft);
+  background: #7a8a9a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lang-row:not(.compare-row) .lang-pill.active,
   :root:not([data-theme="light"]) .tab-btn.active {
-    background: var(--ink-soft);
+    background: #7a8a9a;
   }
 }
 
