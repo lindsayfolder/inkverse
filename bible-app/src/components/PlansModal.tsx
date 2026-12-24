@@ -244,7 +244,7 @@ export function PlansModal({
   const behind = progress && !isCompleted ? daysBehind(plan, progress) : 0;
 
   return (
-    <div className={`modal-screen${open ? " open" : ""}`}>
+    <div className={`modal-screen plan-detail-modal${open ? " open" : ""}`}>
       <div className="modal-head">
         <div className="modal-head-icon"><BookIcon /></div>
         <h2 className="plan-modal-title">{plan.title[lang]}</h2>

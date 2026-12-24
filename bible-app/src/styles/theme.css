@@ -1674,6 +1674,37 @@ button { font-family: inherit; }
   text-decoration: underline; cursor: pointer; padding: 6px 2px; flex: none;
 }
 
+/* Dark mode only, at a reader's request (matching a reference sample): a
+   single plan's detail screen (progress, today's reading, mark-complete)
+   gets its own deep-charcoal palette, distinct from the Reading Plans
+   list screen's warm amber look above, which is untouched. */
+:root[data-theme="dark"] .plan-detail-modal { background: #090A0C; }
+:root[data-theme="dark"] .plan-detail-modal .modal-head { background: #15191D; }
+:root[data-theme="dark"] .plan-detail-modal .plan-desc-card { background: #151B20; border-color: #46535C; box-shadow: none; }
+:root[data-theme="dark"] .plan-detail-modal .plan-desc-icon, :root[data-theme="dark"] .plan-detail-modal .plan-reading-icon, :root[data-theme="dark"] .plan-detail-modal .plan-jump-icon { background: transparent; border-color: #46535C; color: #E8E2D6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-desc-text, :root[data-theme="dark"] .plan-detail-modal .plan-reading-ref, :root[data-theme="dark"] .plan-detail-modal .plan-jump-label { color: #E8E2D6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-progress-row, :root[data-theme="dark"] .plan-detail-modal .plan-step, :root[data-theme="dark"] .plan-detail-modal .plan-reading-count { color: #C5C5C0; }
+:root[data-theme="dark"] .plan-detail-modal .plan-progress-row b { color: #E8E2D6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-progress-bar { background: #46535C; border-color: #46535C; }
+:root[data-theme="dark"] .plan-detail-modal .plan-progress-fill { background: #607989; }
+:root[data-theme="dark"] .plan-detail-modal .plan-step-num { background: #607989; color: #E8E2D6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-reading-group, :root[data-theme="dark"] .plan-detail-modal .plan-jump-row { background: #1B2228; border-color: #46535C; box-shadow: none; }
+:root[data-theme="dark"] .plan-detail-modal .goto-chapter-btn { background: #607989; border-color: #788E9C; color: #E8E2D6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plan-detail-modal { background: #090A0C; }
+  :root:not([data-theme="light"]) .plan-detail-modal .modal-head { background: #15191D; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-card { background: #151B20; border-color: #46535C; box-shadow: none; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-icon, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-icon, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-icon { background: transparent; border-color: #46535C; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-text, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-ref, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-label { color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row, :root:not([data-theme="light"]) .plan-detail-modal .plan-step, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-count { color: #C5C5C0; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row b { color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-bar { background: #46535C; border-color: #46535C; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-fill { background: #607989; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-step-num { background: #607989; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-group, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-row { background: #1B2228; border-color: #46535C; box-shadow: none; }
+  :root:not([data-theme="light"]) .plan-detail-modal .goto-chapter-btn { background: #607989; border-color: #788E9C; color: #E8E2D6; }
+}
+
 /* Sits in .chapter-bar, next to the share/select-mode icon -- a reader
    found the full Today card (an earlier version of this entry point)
    blocked their normal reading when they weren't actively working a plan,
