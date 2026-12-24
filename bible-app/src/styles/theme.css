@@ -298,11 +298,12 @@ button { font-family: inherit; }
    with .tabbar below, to a dark background/border pair, at the same
    reader's request -- the first background tried (#222431) still read
    as navy rather than charcoal, so it moved to a neutral grey
-   (#2a2a2c, R/G/B nearly equal) with the slate-blue border kept as is.
-   No existing token matches either, so they're literals. */
-:root[data-theme="dark"] .lang-row:not(.compare-row) { background: #2a2a2c; border-color: #344258; }
+   (#2a2a2c), then darker still to #19191B, with the slate-blue border
+   kept as is throughout. No existing token matches either, so they're
+   literals. */
+:root[data-theme="dark"] .lang-row:not(.compare-row) { background: #19191B; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { background: #2a2a2c; border-color: #344258; }
+  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { background: #19191B; border-color: #344258; }
 }
 .lang-row:not(.compare-row) .lang-pill,
 .lang-row:not(.compare-row) .compare-toggle-btn {
@@ -659,9 +660,9 @@ button { font-family: inherit; }
 .tabbar { display: flex; gap: 2px; margin: 2px 2px 16px; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 4px; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16); }
 /* Dark mode only: same neutral-charcoal background with a slate-blue
    border as the version-picker row above, at a reader's request. */
-:root[data-theme="dark"] .tabbar { background: #2a2a2c; border-color: #344258; }
+:root[data-theme="dark"] .tabbar { background: #19191B; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tabbar { background: #2a2a2c; border-color: #344258; }
+  :root:not([data-theme="light"]) .tabbar { background: #19191B; border-color: #344258; }
 }
 .tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 12px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
 /* Warmed from a flat ink fill to the version-picker's dark-brown
