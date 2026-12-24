@@ -439,22 +439,23 @@ button { font-family: inherit; }
 }
 /* Dark mode only: the "参见" badge and its reference links above read as
    a muted brown-grey (--ink-faint) -- too dim against the near-black
-   card at a reader's request. Switched to a light beige-gold, #d9bf8c
-   (no existing token matches it, so it's a literal, same as the active-
-   pill blue-grey above). */
-:root[data-theme="dark"] .xref-label,
+   card at a reader's request. The links kept a light beige-gold,
+   #d9bf8c (no existing token matches it, so it's a literal, same as
+   the active-pill blue-grey above); the badge itself was refined
+   further at the same reader's request to a gold text (--gold-strong)
+   on an orange-gold border (--gold), using the app's own existing
+   tokens instead of another literal. */
+:root[data-theme="dark"] .xref-label { color: var(--gold-strong); border-color: var(--gold); }
 :root[data-theme="dark"] .xref-tag {
   color: #d9bf8c;
+  text-decoration-color: color-mix(in srgb, #d9bf8c 70%, transparent);
 }
-:root[data-theme="dark"] .xref-label { border-color: #d9bf8c; }
-:root[data-theme="dark"] .xref-tag { text-decoration-color: color-mix(in srgb, #d9bf8c 70%, transparent); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .xref-label,
+  :root:not([data-theme="light"]) .xref-label { color: var(--gold-strong); border-color: var(--gold); }
   :root:not([data-theme="light"]) .xref-tag {
     color: #d9bf8c;
+    text-decoration-color: color-mix(in srgb, #d9bf8c 70%, transparent);
   }
-  :root:not([data-theme="light"]) .xref-label { border-color: #d9bf8c; }
-  :root:not([data-theme="light"]) .xref-tag { text-decoration-color: color-mix(in srgb, #d9bf8c 70%, transparent); }
 }
 /* The "Back to X" breadcrumb a key-verse/cross-reference jump leaves
    behind (see goToChapter's rememberFrom) -- sits right above the
