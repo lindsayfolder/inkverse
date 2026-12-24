@@ -899,10 +899,11 @@ button { font-family: inherit; }
 .point-card:active { transform: translateY(1px) scale(0.99); }
 /* Dark mode only: first matched .verse-card's own flatten (--paper),
    then moved again at the same reader's request to #19191B, matching
-   the button bars/bottom player bar/Settings cards instead. */
-:root[data-theme="dark"] .point-card { background: #19191B; }
+   the button bars/bottom player bar/Settings cards instead. Border
+   color then set to the same slate-blue as those button bars. */
+:root[data-theme="dark"] .point-card { background: #19191B; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .point-card { background: #19191B; }
+  :root:not([data-theme="light"]) .point-card { background: #19191B; border-color: #344258; }
 }
 .point-num {
   flex: none; width: 38px; height: 38px; border-radius: 50%;
@@ -1759,10 +1760,11 @@ button { font-family: inherit; }
 
 .settings-card { background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 18px; padding: 2px 16px; margin-bottom: 14px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 /* Dark mode only: same background as the version-picker row, tabbar,
-   and bottom chapter-player bar, at a reader's request. */
-:root[data-theme="dark"] .settings-card { background: #19191B; }
+   and bottom chapter-player bar, at a reader's request. Border color
+   then set to the same slate-blue as those button bars. */
+:root[data-theme="dark"] .settings-card { background: #19191B; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .settings-card { background: #19191B; }
+  :root:not([data-theme="light"]) .settings-card { background: #19191B; border-color: #344258; }
 }
 .settings-item { padding: 15px 0; }
 .settings-item + .settings-item { border-top: 1.5px solid var(--hairline); }
