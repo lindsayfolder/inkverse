@@ -1354,6 +1354,15 @@ button { font-family: inherit; }
   font-weight: 500; font-size: calc(17.55px * var(--font-scale, 1)); /* reduced 35% at a reader's request */ line-height: 1.65; letter-spacing: 0.2px; color: var(--ink); margin: 0 0 16px;
 }
 .devotional-para:last-child { margin-bottom: 0; }
+/* Dark mode only, at a reader's request: a literal warm-ivory body text
+   color, replacing the theme-driven --ink above. Applies to both
+   English and Chinese (the .zh-specific dark override just below is
+   updated to the same value, rather than removed, to keep this file's
+   usual one-rule-per-language-variant structure). */
+:root[data-theme="dark"] .devotional-para { color: #E8E0D0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .devotional-para { color: #E8E0D0; }
+}
 
 /* Chinese keeps the earlier Playfair Display treatment -- see the
    comment on the Great Vibes/Dancing Script @font-faces above for why
@@ -1372,12 +1381,12 @@ button { font-family: inherit; }
   font-family: "Playfair Display", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", serif;
   font-weight: 450; font-size: calc(13.2px * var(--font-scale, 1)); line-height: 1.8; letter-spacing: normal;
 }
-/* Dark mode only, Chinese devotional body text -- switched to the same
-   --ink-soft tone as the Scripture page's body text/verse numbers at a
-   reader's request. English .devotional-para is unaffected. */
-:root[data-theme="dark"] .devotional-block.zh .devotional-para { color: var(--ink-soft); }
+/* Dark mode only, Chinese devotional body text -- went through
+   --ink-soft, now this same literal warm-ivory #E8E0D0 the English rule
+   above uses, at a reader's follow-up request covering both languages. */
+:root[data-theme="dark"] .devotional-block.zh .devotional-para { color: #E8E0D0; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .devotional-block.zh .devotional-para { color: var(--ink-soft); }
+  :root:not([data-theme="light"]) .devotional-block.zh .devotional-para { color: #E8E0D0; }
 }
 /* Light mode only, Chinese devotional body text -- switched to the same
    literal espresso brown used elsewhere (.plan-title, .settings-title) at
