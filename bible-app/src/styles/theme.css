@@ -1810,12 +1810,13 @@ button { font-family: inherit; }
 .settings-body.zh .settings-group-head h3 { font-size: 22px; }
 
 .settings-card { background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 18px; padding: 2px 16px; margin-bottom: 14px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
-/* Dark mode only: same background as the version-picker row, tabbar,
-   and bottom chapter-player bar, at a reader's request. Border color
-   then set to the same slate-blue as those button bars. */
-:root[data-theme="dark"] .settings-card { background: #19191B; border-color: #344258; }
+/* Dark mode only, at a reader's request. Border color is the same
+   slate-blue as the Scripture page's button bars. Background refined
+   from an earlier #19191B (matching the version-picker row/tabbar/
+   bottom player bar) to this slightly darker #17191F. */
+:root[data-theme="dark"] .settings-card { background: #17191F; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .settings-card { background: #19191B; border-color: #344258; }
+  :root:not([data-theme="light"]) .settings-card { background: #17191F; border-color: #344258; }
 }
 .settings-item { padding: 15px 0; }
 .settings-item + .settings-item { border-top: 1.5px solid var(--hairline); }
