@@ -96,7 +96,11 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #1b1a22;
+  /* Darkened from #1b1a22 toward near-black at a reader's request --
+     was a visibly lighter purple-grey than --page-bg (#100f14, the
+     outer letterbox color outside .app-shell on a wide screen), so the
+     two didn't read as the same dark. */
+  --paper: #0a0a0c;
   --paper-panel: #232230;
   --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
   --ink-soft: #c9c2ab;
@@ -134,7 +138,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #1b1a22;
+    --paper: #0a0a0c;
     --paper-panel: #232230;
     --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
     --ink-soft: #c9c2ab;
