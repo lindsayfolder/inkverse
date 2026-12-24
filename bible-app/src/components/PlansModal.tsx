@@ -93,7 +93,7 @@ export function PlansModal({
     const moreRows = rows.filter((r) => !r.prog);
 
     return (
-      <div className={`modal-screen${open ? " open" : ""}`}>
+      <div className={`modal-screen plans-list-modal${open ? " open" : ""}`}>
         <div className="plans-hero">
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
             &#10005;
