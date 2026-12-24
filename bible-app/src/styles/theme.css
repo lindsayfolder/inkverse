@@ -1064,11 +1064,14 @@ button { font-family: inherit; }
    The flame badge (in-progress plans) was briefly this same amber too,
    but a reader's follow-up asked for its background specifically to go
    blue instead, matching the progress-bar fill color -- see the
-   dedicated rule just below. */
-:root[data-theme="dark"] .plan-badge.book { background: #F2A93B; border-color: #F5C477; }
+   dedicated rule just below. A later reference sample asked for the book
+   badge itself to go dark/charcoal instead of amber, so it reads as a
+   quiet chip on the card rather than a bright call-to-action -- colors
+   sampled directly from that reference image. */
+:root[data-theme="dark"] .plan-badge.book { background: #121C25; border-color: #39474F; }
 :root[data-theme="dark"] .plan-badge:not(.book):not(.done) { background: #80B9D2; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-badge.book { background: #F2A93B; border-color: #F5C477; }
+  :root:not([data-theme="light"]) .plan-badge.book { background: #121C25; border-color: #39474F; }
   :root:not([data-theme="light"]) .plan-badge:not(.book):not(.done) { background: #80B9D2; }
 }
 /* In-progress rows only: title, meta row and progress bar stacked in their
