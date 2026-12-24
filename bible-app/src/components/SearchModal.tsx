@@ -168,6 +168,20 @@ export function SearchModal({
         </button>
       </div>
       <div className="search-controls">
+        <div className="search-input-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="6" stroke="var(--ink-faint)" strokeWidth="2" />
+            <path d="M20 20l-4.5-4.5" stroke="var(--ink-faint)" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <input
+            className="search-input"
+            type="text"
+            placeholder={searchT.searchPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+          />
+        </div>
         <div className="scope-row">
           <button type="button" className={`scope-btn${scope === "all" ? " active" : ""}`} onClick={() => setScope("all")}>
             {searchT.scopeAll}
@@ -191,20 +205,6 @@ export function SearchModal({
               {l.label}
             </button>
           ))}
-        </div>
-        <div className="search-input-row">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="6" stroke="var(--ink-faint)" strokeWidth="2" />
-            <path d="M20 20l-4.5-4.5" stroke="var(--ink-faint)" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <input
-            className="search-input"
-            type="text"
-            placeholder={searchT.searchPlaceholder}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoComplete="off"
-          />
         </div>
       </div>
 

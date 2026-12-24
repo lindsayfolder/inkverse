@@ -1630,7 +1630,7 @@ button { font-family: inherit; }
 .verse-cell.current { background: var(--azure); border-color: var(--azure); color: #fff; }
 
 .scope-row { display: flex; gap: 6px; margin-bottom: 10px; }
-.scope-btn { flex: 1; border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 10px; padding: 6px 4px; font-weight: 800; font-size: 16.5px; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
+.scope-btn { flex: 1; border: 2px solid var(--ink); background: var(--paper-panel); border-radius: 10px; padding: 7px 4px; font-weight: 800; font-size: 16.5px; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
 .scope-btn.active { background: var(--ink); color: var(--paper); }
 /* Dark mode only: rounder corners and a gold active fill instead of
    plain cream, at a reader's request (matching a reference
@@ -1641,29 +1641,31 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .scope-btn { border-radius: 16px; }
   :root:not([data-theme="light"]) .scope-btn.active { background: var(--gold-strong); color: #1c1207; border-color: var(--gold-strong); }
 }
-.lang-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.lang-chip { border: 2px solid var(--azure); background: var(--azure-soft); color: var(--azure); border-radius: 20px; padding: 5px 11px; font-weight: 800; font-size: 16px; cursor: pointer; opacity: 0.45; display: inline-flex; align-items: center; gap: 6px; }
+.lang-chip-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.lang-chip { flex: 1; border: 2px solid var(--azure); background: var(--azure-soft); color: var(--azure); border-radius: 20px; padding: 7px 4px; font-weight: 800; font-size: 16px; cursor: pointer; opacity: 0.45; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .lang-chip.on { opacity: 1; background: var(--azure); color: var(--paper-panel); }
 /* The small glyph (book/globe icon, or a 繁/简 badge) added before each
    chip's label, at a reader's request. */
 .lang-chip svg { flex: none; }
 .lang-chip-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; font-size: 10.5px; font-weight: 800; background: color-mix(in srgb, currentColor 20%, transparent); }
-.search-input-row { display: flex; align-items: center; gap: 8px; border: 2.5px solid var(--ink); border-radius: 12px; padding: 9px 12px; background: var(--paper-panel); margin-bottom: 14px; }
-/* Dark mode only: a glowing gold border instead of the plain cream
+.search-input-row { display: flex; align-items: center; gap: 8px; border: 2.5px solid var(--ink); border-radius: 12px; padding: 9px 12px; background: var(--paper-panel); margin-bottom: 10px; }
+/* Dark mode only: a thin glowing gold border instead of the plain cream
    outline, at a reader's request (matching a reference screenshot),
    with the search icon recolored to match -- the icon's stroke is set
    via inline SVG attributes in SearchModal.tsx, but an ordinary CSS
-   rule still takes precedence over that presentation attribute. */
+   rule still takes precedence over that presentation attribute. Border
+   width is thinned from the light-mode 2.5px to 1.5px, and the glow
+   softened slightly, to match the reference's thinner outline. */
 :root[data-theme="dark"] .search-input-row {
-  border-color: var(--gold-strong); border-radius: 18px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-strong) 35%, transparent), 0 0 16px color-mix(in srgb, var(--gold-strong) 45%, transparent);
+  border-width: 1.5px; border-color: var(--gold-strong); border-radius: 18px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-strong) 30%, transparent), 0 0 10px color-mix(in srgb, var(--gold-strong) 40%, transparent);
 }
 :root[data-theme="dark"] .search-input-row svg circle,
 :root[data-theme="dark"] .search-input-row svg path { stroke: var(--gold-strong); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .search-input-row {
-    border-color: var(--gold-strong); border-radius: 18px;
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-strong) 35%, transparent), 0 0 16px color-mix(in srgb, var(--gold-strong) 45%, transparent);
+    border-width: 1.5px; border-color: var(--gold-strong); border-radius: 18px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-strong) 30%, transparent), 0 0 10px color-mix(in srgb, var(--gold-strong) 40%, transparent);
   }
   :root:not([data-theme="light"]) .search-input-row svg circle,
   :root:not([data-theme="light"]) .search-input-row svg path { stroke: var(--gold-strong); }
