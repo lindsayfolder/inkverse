@@ -1431,15 +1431,32 @@ button { font-family: inherit; }
 }
 /* Dark mode only, at a reader's request (matching reference samples): the
    Contents screen (book grid, then a book's own chapter grid) gets its
-   own near-black page background and a warm-amber Old Testament palette
-   vs. a cool-blue New Testament one for every book/chapter card -- see
-   the .book-cell/.book-chip/.chapter-cell overrides further below for
-   the per-testament colors themselves. */
-:root[data-theme="dark"] .contents-modal { background: #0B0C0E; }
-:root[data-theme="dark"] .contents-modal .modal-head { border-bottom-color: #D0C8B8; }
+   own near-black page background. The book grid still keeps a warm-amber
+   Old Testament palette vs. a cool-blue New Testament one (see the
+   .book-cell/.book-chip overrides further below); the chapter-number
+   grid, back button, chapter-title card, and "Go to Chapter" button
+   (further below / next to .chapter-cell and .back-tab) instead share
+   one unified slate/steel-blue palette across both testaments, per a
+   reader's follow-up sample that didn't distinguish them. Background
+   #090A0C (was a very slightly different #0B0C0E) and the header divider
+   #46535C (was #D0C8B8) are this same follow-up's refinements, applying
+   everywhere in this modal since the reader gave one value for each,
+   not a per-screen pair. */
+:root[data-theme="dark"] .contents-modal { background: #090A0C; }
+:root[data-theme="dark"] .contents-modal .modal-head { background: #15191D; border-bottom-color: #46535C; }
+:root[data-theme="dark"] .contents-modal .chapter-head { background: #151B20; border-color: #52616A; box-shadow: none; }
+:root[data-theme="dark"] .contents-modal .chapter-head-icon { background: transparent; border-color: #52616A; color: #E8E2D6; }
+:root[data-theme="dark"] .contents-modal .chapter-title { color: #E8E2D6; }
+:root[data-theme="dark"] .contents-modal .back-tab { background: #263A45; border-color: #465761; color: #C5C5C0; }
+:root[data-theme="dark"] .contents-modal .goto-chapter-btn { background: #607F8F; color: #F1EEE7; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .contents-modal { background: #0B0C0E; }
-  :root:not([data-theme="light"]) .contents-modal .modal-head { border-bottom-color: #D0C8B8; }
+  :root:not([data-theme="light"]) .contents-modal { background: #090A0C; }
+  :root:not([data-theme="light"]) .contents-modal .modal-head { background: #15191D; border-bottom-color: #46535C; }
+  :root:not([data-theme="light"]) .contents-modal .chapter-head { background: #151B20; border-color: #52616A; box-shadow: none; }
+  :root:not([data-theme="light"]) .contents-modal .chapter-head-icon { background: transparent; border-color: #52616A; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .contents-modal .chapter-title { color: #E8E2D6; }
+  :root:not([data-theme="light"]) .contents-modal .back-tab { background: #263A45; border-color: #465761; color: #C5C5C0; }
+  :root:not([data-theme="light"]) .contents-modal .goto-chapter-btn { background: #607F8F; color: #F1EEE7; }
 }
 
 .modal-screen { position: absolute; inset: 0; background: var(--paper); transform: translateY(100%); visibility: hidden; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; z-index: 15; display: flex; flex-direction: column; }
@@ -1730,22 +1747,18 @@ button { font-family: inherit; }
    with the same soft gradient every other cell gets -- a reader wanted
    to see at a glance which one that is while browsing the rest. */
 .chapter-cell.current { background: var(--gold-strong); border-color: var(--gold-strong); color: #fff; }
-/* Dark mode only, at a reader's request (matching reference samples): the
-   chapter-number grid (after opening a book) picks up the same
-   per-testament palette as the book grid above -- OT flat charcoal/amber,
-   NT blue-gray gradient -- via the .ot/.nt class ContentsModal.tsx now
-   adds alongside .chapter-cell. */
-:root[data-theme="dark"] .chapter-cell.ot:not(.current) { background: #191D21; border-color: #303B44; color: #E4DDCC; }
-:root[data-theme="dark"] .chapter-cell.ot.current { background: #E5A344; border-color: #F5B653; }
-:root[data-theme="dark"] .chapter-cell.nt:not(.current) { background: linear-gradient(180deg, #26343C, #11171B); border-color: #40505A; color: #A6D5F0; box-shadow: inset 0 1px 0 color-mix(in srgb, #526B7A 55%, transparent); }
-:root[data-theme="dark"] .chapter-cell.nt:not(.current):active { background: #526B7A; }
-:root[data-theme="dark"] .chapter-cell.nt.current { background: #29485A; border-color: #75B8DC; }
+/* Dark mode only, at a reader's request (matching a reference sample):
+   the chapter-number grid (after opening a book) gets one unified
+   slate/steel-blue palette regardless of testament -- replaces an
+   earlier, shorter-lived per-testament amber/blue split (see this same
+   file's git history) that a reader's follow-up samples superseded.
+   :not(.verse-cell) keeps the separate verse-number grid (same
+   .chapter-cell base class) on its own existing azure look, untouched. */
+:root[data-theme="dark"] .contents-modal .chapter-cell:not(.verse-cell) { background: #19272F; border-color: #465761; color: #E8E2D6; }
+:root[data-theme="dark"] .contents-modal .chapter-cell.current:not(.verse-cell) { color: #80B5D0; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .chapter-cell.ot:not(.current) { background: #191D21; border-color: #303B44; color: #E4DDCC; }
-  :root:not([data-theme="light"]) .chapter-cell.ot.current { background: #E5A344; border-color: #F5B653; }
-  :root:not([data-theme="light"]) .chapter-cell.nt:not(.current) { background: linear-gradient(180deg, #26343C, #11171B); border-color: #40505A; color: #A6D5F0; box-shadow: inset 0 1px 0 color-mix(in srgb, #526B7A 55%, transparent); }
-  :root:not([data-theme="light"]) .chapter-cell.nt:not(.current):active { background: #526B7A; }
-  :root:not([data-theme="light"]) .chapter-cell.nt.current { background: #29485A; border-color: #75B8DC; }
+  :root:not([data-theme="light"]) .contents-modal .chapter-cell:not(.verse-cell) { background: #19272F; border-color: #465761; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .contents-modal .chapter-cell.current:not(.verse-cell) { color: #80B5D0; }
 }
 .verse-cell { background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--azure-soft)), var(--azure-soft)); border-color: var(--hairline); color: var(--azure); }
 .verse-cell:active { background: var(--azure); color: #fff; }

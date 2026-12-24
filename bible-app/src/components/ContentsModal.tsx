@@ -138,9 +138,7 @@ export function ContentsModal({
               <button
                 key={c}
                 type="button"
-                className={`chapter-cell ${selectedBook.testament === "OT" ? "ot" : "nt"}${
-                  selectedBookId === currentBookId && c === currentChapter ? " current" : ""
-                }`}
+                className={`chapter-cell${selectedBookId === currentBookId && c === currentChapter ? " current" : ""}`}
                 onClick={() => openChapter(c)}
               >
                 {c}
