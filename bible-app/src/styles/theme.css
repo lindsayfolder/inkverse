@@ -1183,6 +1183,14 @@ button { font-family: inherit; }
   color: var(--ink); padding: 9px 16px; margin-bottom: 14px; cursor: pointer;
 }
 .point-back-tab:active { transform: translateY(1px) scale(0.97); }
+/* Dark mode only, at a reader's request (matching a reference sample):
+   the AI point-detail page (back button, highlighted title banner, AI
+   badge, and the explanation cards below) gets its own deep-charcoal/
+   steel-blue palette. */
+:root[data-theme="dark"] .point-back-tab { background: #263A45; color: #C5C5C0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .point-back-tab { background: #263A45; color: #C5C5C0; }
+}
 /* Light mode only, at a reader's request: character-bio, reading-plan
    detail, and Contents' chapter-list back buttons switched from
    .back-tab's shared azure look to the same neutral cream pill
@@ -1231,21 +1239,48 @@ button { font-family: inherit; }
 .splash-banner.point-banner .point-num { border: 1px solid var(--hairline); }
 .splash-banner .point-num { background: var(--paper-panel); }
 .splash-title { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 19px; letter-spacing: 0.02em; line-height: 1.2; }
+/* Dark mode only, at a reader's request (matching a reference sample):
+   the point-detail banner's own section-highlight color, replacing the
+   gold gradient above -- the character-bio banner (plain .splash-banner,
+   unscoped) is untouched. The number circle switches to the AI badge's
+   own dark navy for contrast against this now-lighter banner. */
+:root[data-theme="dark"] .splash-banner.point-banner { background: #315365; border-color: #789EAD; color: #E8E2D6; box-shadow: none; }
+:root[data-theme="dark"] .splash-banner.point-banner .point-num { background: #1B2932; border-color: #40535E; color: #E8E2D6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .splash-banner.point-banner { background: #315365; border-color: #789EAD; color: #E8E2D6; box-shadow: none; }
+  :root:not([data-theme="light"]) .splash-banner.point-banner .point-num { background: #1B2932; border-color: #40535E; color: #E8E2D6; }
+}
 
 .ai-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--azure); background: #B8BABC; /* reader-specified gray */ border-radius: 20px; padding: 4px 10px; margin-bottom: 12px; }
 .ai-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--azure); }
 /* Dark mode only: the flat gray background above reads as an
    out-of-place bright patch on a near-black page -- switched to the same
    dark pill look as .person-tag (the Scripture page's name pills) and
-   the --ink-soft text color, at a reader's request. */
-:root[data-theme="dark"] .ai-tag { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+   the --ink-soft text color, at a reader's request. Later refined to
+   this literal #1B2932 navy, matching the rest of this page's own
+   reference sample. */
+:root[data-theme="dark"] .ai-tag { background: #1B2932; color: var(--ink-soft); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ai-tag { background: color-mix(in srgb, var(--paper-panel), var(--ink) 6%); color: var(--ink-soft); }
+  :root:not([data-theme="light"]) .ai-tag { background: #1B2932; color: var(--ink-soft); }
 }
 
 .caption-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
 .caption-box b { color: var(--ink); }
 .caption-box.callout { border-color: var(--gold); border-style: solid; background: color-mix(in srgb, var(--gold) 10%, var(--paper-panel)); }
+/* Dark mode only, at a reader's request (matching a reference sample):
+   the AI point-detail page's explanation cards -- plain paragraphs get a
+   near-black card, the final ("callout") paragraph a slightly lighter
+   secondary card, both sharing the same border and warm-ivory/soft-gray
+   text. Scoped to the point-detail view so Insights' and the devotional
+   page's own .caption-box uses elsewhere are unaffected. */
+:root[data-theme="dark"] .view.detail .caption-box:not(.bio-box) { background: #111A20; border-color: #40535E; color: #C5C5C0; }
+:root[data-theme="dark"] .view.detail .caption-box:not(.bio-box) b { color: #E8E2D6; }
+:root[data-theme="dark"] .view.detail .caption-box.callout:not(.bio-box) { background: #17232B; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .view.detail .caption-box:not(.bio-box) { background: #111A20; border-color: #40535E; color: #C5C5C0; }
+  :root:not([data-theme="light"]) .view.detail .caption-box:not(.bio-box) b { color: #E8E2D6; }
+  :root:not([data-theme="light"]) .view.detail .caption-box.callout:not(.bio-box) { background: #17232B; }
+}
 
 /* Meant to be read slowly, not scanned like Insights' study-note cards —
    roomier line-height and a dedicated title treatment rather than reusing
