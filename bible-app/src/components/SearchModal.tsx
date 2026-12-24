@@ -3,6 +3,30 @@ import { useApp } from "../context/AppContext";
 import { UI, LANGUAGES, type LangKey } from "../data/languages";
 import { BOOKS, bookAbbr } from "../data/books";
 import { searchScripture, type SearchHit } from "../lib/search";
+import { BookIcon } from "./BookIcon";
+
+// A small glyph before each language chip's label, at a reader's
+// request (matching a reference screenshot) -- KJV/WEB get the app's
+// existing book icon and a plain globe outline; 繁體/简体 get a
+// single-character badge of their own script, since there's no
+// equivalent "Chinese vs. English" icon pairing to draw instead.
+function langChipIcon(key: LangKey) {
+  switch (key) {
+    case "en":
+      return <BookIcon size={14} />;
+    case "web":
+      return (
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+          <path d="M3 12h18M12 3c2.5 2.5 3.8 6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-6-3.8-9s1.3-6.5 3.8-9Z" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      );
+    case "zh-hant":
+      return <span className="lang-chip-badge">繁</span>;
+    case "zh-hans":
+      return <span className="lang-chip-badge">简</span>;
+  }
+}
 
 function refLabel(hit: SearchHit, lang: LangKey): string {
   const book = BOOKS.find((b) => b.id === hit.bookId);
@@ -163,6 +187,7 @@ export function SearchModal({
               className={`lang-chip${activeLang === l.key ? " on" : ""}`}
               onClick={() => setActiveLang(l.key)}
             >
+              {langChipIcon(l.key)}
               {l.label}
             </button>
           ))}
