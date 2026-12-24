@@ -1424,6 +1424,18 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .drawer-item-icon { color: #EBAE52; }
   :root:not([data-theme="light"]) .drawer-item.active { background: #D99A3F; border-color: #F2B653; }
 }
+/* Dark mode only, at a reader's request (matching reference samples): the
+   Contents screen (book grid, then a book's own chapter grid) gets its
+   own near-black page background and a warm-amber Old Testament palette
+   vs. a cool-blue New Testament one for every book/chapter card -- see
+   the .book-cell/.book-chip/.chapter-cell overrides further below for
+   the per-testament colors themselves. */
+:root[data-theme="dark"] .contents-modal { background: #0B0C0E; }
+:root[data-theme="dark"] .contents-modal .modal-head { border-bottom-color: #D0C8B8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .contents-modal { background: #0B0C0E; }
+  :root:not([data-theme="light"]) .contents-modal .modal-head { border-bottom-color: #D0C8B8; }
+}
 
 .modal-screen { position: absolute; inset: 0; background: var(--paper); transform: translateY(100%); visibility: hidden; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; z-index: 15; display: flex; flex-direction: column; }
 .modal-screen.open { transform: translateY(0); visibility: visible; transition: transform 0.32s cubic-bezier(.2,.8,.2,1); }
@@ -1510,6 +1522,38 @@ button { font-family: inherit; }
 .book-cell.zh .glyph { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 17.4px; }
 .book-cell.zh .code { font-family: inherit; }
 .contents-hint { font-size: 16.5px; color: var(--ink-faint); line-height: 1.5; margin-bottom: 12px; }
+/* Dark mode only, at a reader's request (matching reference samples): a
+   flat charcoal Old Testament card vs. a cool-blue-gray gradient New
+   Testament one, each with its own border/icon/label/secondary-text/
+   selected colors, on both the book-chip strip and the book-cell grid. */
+:root[data-theme="dark"] .book-chip.ot:not(.current), :root[data-theme="dark"] .book-cell.ot:not(.current) { background: #191D21; border-color: #303B44; }
+:root[data-theme="dark"] .book-cell.ot:not(.current) .glyph, :root[data-theme="dark"] .book-cell.ot:not(.current) .book-cell-icon, :root[data-theme="dark"] .book-chip.ot:not(.current) { color: #F0B45D; }
+:root[data-theme="dark"] .book-cell.ot:not(.current) .code { color: #8C897C; }
+:root[data-theme="dark"] .book-chip.ot.current, :root[data-theme="dark"] .book-cell.ot.current { background: #E5A344; border-color: #F5B653; }
+:root[data-theme="dark"] .book-chip.ot.current::after { background: #F5B653; }
+
+:root[data-theme="dark"] .book-chip.nt:not(.current), :root[data-theme="dark"] .book-cell.nt:not(.current) { background: linear-gradient(180deg, #26343C, #11171B); border-color: #40505A; box-shadow: inset 0 1px 0 color-mix(in srgb, #526B7A 55%, transparent); }
+:root[data-theme="dark"] .book-cell.nt:not(.current):active { background: #526B7A; }
+:root[data-theme="dark"] .book-cell.nt:not(.current) .glyph, :root[data-theme="dark"] .book-cell.nt:not(.current) .book-cell-icon, :root[data-theme="dark"] .book-chip.nt:not(.current) { color: #A6D5F0; }
+:root[data-theme="dark"] .book-cell.nt:not(.current) .book-cell-icon { color: #8CC6E8; }
+:root[data-theme="dark"] .book-cell.nt:not(.current) .code { color: #A69D87; }
+:root[data-theme="dark"] .book-chip.nt.current, :root[data-theme="dark"] .book-cell.nt.current { background: #29485A; border-color: #75B8DC; }
+:root[data-theme="dark"] .book-chip.nt.current::after { background: #75B8DC; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .book-chip.ot:not(.current), :root:not([data-theme="light"]) .book-cell.ot:not(.current) { background: #191D21; border-color: #303B44; }
+  :root:not([data-theme="light"]) .book-cell.ot:not(.current) .glyph, :root:not([data-theme="light"]) .book-cell.ot:not(.current) .book-cell-icon, :root:not([data-theme="light"]) .book-chip.ot:not(.current) { color: #F0B45D; }
+  :root:not([data-theme="light"]) .book-cell.ot:not(.current) .code { color: #8C897C; }
+  :root:not([data-theme="light"]) .book-chip.ot.current, :root:not([data-theme="light"]) .book-cell.ot.current { background: #E5A344; border-color: #F5B653; }
+  :root:not([data-theme="light"]) .book-chip.ot.current::after { background: #F5B653; }
+
+  :root:not([data-theme="light"]) .book-chip.nt:not(.current), :root:not([data-theme="light"]) .book-cell.nt:not(.current) { background: linear-gradient(180deg, #26343C, #11171B); border-color: #40505A; box-shadow: inset 0 1px 0 color-mix(in srgb, #526B7A 55%, transparent); }
+  :root:not([data-theme="light"]) .book-cell.nt:not(.current):active { background: #526B7A; }
+  :root:not([data-theme="light"]) .book-cell.nt:not(.current) .glyph, :root:not([data-theme="light"]) .book-cell.nt:not(.current) .book-cell-icon, :root:not([data-theme="light"]) .book-chip.nt:not(.current) { color: #A6D5F0; }
+  :root:not([data-theme="light"]) .book-cell.nt:not(.current) .book-cell-icon { color: #8CC6E8; }
+  :root:not([data-theme="light"]) .book-cell.nt:not(.current) .code { color: #A69D87; }
+  :root:not([data-theme="light"]) .book-chip.nt.current, :root:not([data-theme="light"]) .book-cell.nt.current { background: #29485A; border-color: #75B8DC; }
+  :root:not([data-theme="light"]) .book-chip.nt.current::after { background: #75B8DC; }
+}
 
 .goto-chapter-btn {
   display: block;
@@ -1650,6 +1694,23 @@ button { font-family: inherit; }
    with the same soft gradient every other cell gets -- a reader wanted
    to see at a glance which one that is while browsing the rest. */
 .chapter-cell.current { background: var(--gold-strong); border-color: var(--gold-strong); color: #fff; }
+/* Dark mode only, at a reader's request (matching reference samples): the
+   chapter-number grid (after opening a book) picks up the same
+   per-testament palette as the book grid above -- OT flat charcoal/amber,
+   NT blue-gray gradient -- via the .ot/.nt class ContentsModal.tsx now
+   adds alongside .chapter-cell. */
+:root[data-theme="dark"] .chapter-cell.ot:not(.current) { background: #191D21; border-color: #303B44; color: #E4DDCC; }
+:root[data-theme="dark"] .chapter-cell.ot.current { background: #E5A344; border-color: #F5B653; }
+:root[data-theme="dark"] .chapter-cell.nt:not(.current) { background: linear-gradient(180deg, #26343C, #11171B); border-color: #40505A; color: #A6D5F0; box-shadow: inset 0 1px 0 color-mix(in srgb, #526B7A 55%, transparent); }
+:root[data-theme="dark"] .chapter-cell.nt:not(.current):active { background: #526B7A; }
+:root[data-theme="dark"] .chapter-cell.nt.current { background: #29485A; border-color: #75B8DC; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chapter-cell.ot:not(.current) { background: #191D21; border-color: #303B44; color: #E4DDCC; }
+  :root:not([data-theme="light"]) .chapter-cell.ot.current { background: #E5A344; border-color: #F5B653; }
+  :root:not([data-theme="light"]) .chapter-cell.nt:not(.current) { background: linear-gradient(180deg, #26343C, #11171B); border-color: #40505A; color: #A6D5F0; box-shadow: inset 0 1px 0 color-mix(in srgb, #526B7A 55%, transparent); }
+  :root:not([data-theme="light"]) .chapter-cell.nt:not(.current):active { background: #526B7A; }
+  :root:not([data-theme="light"]) .chapter-cell.nt.current { background: #29485A; border-color: #75B8DC; }
+}
 .verse-cell { background: linear-gradient(180deg, color-mix(in srgb, white 16%, var(--azure-soft)), var(--azure-soft)); border-color: var(--hairline); color: var(--azure); }
 .verse-cell:active { background: var(--azure); color: #fff; }
 .verse-cell.current { background: var(--azure); border-color: var(--azure); color: #fff; }
