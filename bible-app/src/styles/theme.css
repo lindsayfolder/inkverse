@@ -1335,6 +1335,13 @@ button { font-family: inherit; }
 .toolbar-nav-btn:active { background: var(--gold); transform: translateY(1px) scale(0.96); }
 .toolbar-nav-btn:disabled { opacity: 0.35; cursor: default; }
 .toolbar-nav-btn:disabled:active { transform: none; background: var(--paper); }
+/* Dark mode only: softened from the plain --ink off-white to a warm
+   ivory, #D8D0BE, at a reader's request -- both the arrow icon
+   (color) and the button's own outline (border-color). */
+:root[data-theme="dark"] .toolbar-nav-btn { color: #D8D0BE; border-color: #D8D0BE; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toolbar-nav-btn { color: #D8D0BE; border-color: #D8D0BE; }
+}
 /* Centered in the toolbar's remaining space between the two fixed-size
    nav arrows, same way .toolbar-chapter-label used to be — but sized and
    shaped to match those arrows (not a pill) since it now sits as a third
