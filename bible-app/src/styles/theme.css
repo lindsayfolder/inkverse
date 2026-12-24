@@ -290,10 +290,13 @@ button { font-family: inherit; }
 }
 /* Dark mode only: the literal espresso border above is nearly invisible
    on the dark panel background -- kept as the existing neutral hairline
-   there instead, at a reader's request. */
-:root[data-theme="dark"] .lang-row:not(.compare-row) { border-color: var(--hairline); }
+   there instead, at a reader's request. Later refined again, together
+   with .tabbar below, to a dark slate-blue border/background pair, at
+   the same reader's request -- no existing token matches either, so
+   they're literals. */
+:root[data-theme="dark"] .lang-row:not(.compare-row) { background: #222431; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { border-color: var(--hairline); }
+  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { background: #222431; border-color: #344258; }
 }
 .lang-row:not(.compare-row) .lang-pill,
 .lang-row:not(.compare-row) .compare-toggle-btn {
@@ -648,6 +651,12 @@ button { font-family: inherit; }
    same recipe as the version-picker row above, so the two segmented
    controls read as one family. */
 .tabbar { display: flex; gap: 2px; margin: 2px 2px 16px; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 4px; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16); }
+/* Dark mode only: same dark slate-blue border/background pair as the
+   version-picker row above, at a reader's request. */
+:root[data-theme="dark"] .tabbar { background: #222431; border-color: #344258; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tabbar { background: #222431; border-color: #344258; }
+}
 .tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 12px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
 /* Warmed from a flat ink fill to the version-picker's dark-brown
    ink/gold-strong gradient, matching it exactly. */
@@ -881,6 +890,13 @@ button { font-family: inherit; }
   box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.15);
 }
 .point-card:active { transform: translateY(1px) scale(0.99); }
+/* Dark mode only: matches .verse-card's own flatten (see its comment)
+   at the same reader's request, so the Insights page's cards and the
+   Scripture page's verse cards read as the same dark. */
+:root[data-theme="dark"] .point-card { background: var(--paper); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .point-card { background: var(--paper); }
+}
 .point-num {
   flex: none; width: 38px; height: 38px; border-radius: 50%;
   background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong));
