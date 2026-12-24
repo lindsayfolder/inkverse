@@ -1276,10 +1276,17 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .view.detail .caption-box:not(.bio-box) { background: #111A20; border-color: #40535E; color: #C5C5C0; }
 :root[data-theme="dark"] .view.detail .caption-box:not(.bio-box) b { color: #E8E2D6; }
 :root[data-theme="dark"] .view.detail .caption-box.callout:not(.bio-box) { background: #17232B; }
+/* The first of the (usually two) explanation cards only, at a reader's
+   follow-up request: a thin hairline border instead of the shared 2px
+   one above -- :first-child rather than :not(.callout), so this still
+   picks out just the first card on a point with more than two
+   paragraphs (only the last one is ever .callout). */
+:root[data-theme="dark"] .view.detail .caption-box:not(.bio-box):first-child { border-width: 1px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .view.detail .caption-box:not(.bio-box) { background: #111A20; border-color: #40535E; color: #C5C5C0; }
   :root:not([data-theme="light"]) .view.detail .caption-box:not(.bio-box) b { color: #E8E2D6; }
   :root:not([data-theme="light"]) .view.detail .caption-box.callout:not(.bio-box) { background: #17232B; }
+  :root:not([data-theme="light"]) .view.detail .caption-box:not(.bio-box):first-child { border-width: 1px; }
 }
 
 /* Meant to be read slowly, not scanned like Insights' study-note cards —
