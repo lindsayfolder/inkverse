@@ -144,11 +144,16 @@ etc. -- vs "nàn", disaster/calamity/suffering -- 災難/灾难, 患難/患难,
 this syllable, always "nán") was flagged directly by a reader (急難/急难,
 Psalm 22:11). Genuinely bidirectional like 倒/縫/缝/量 -- 487 occurrences,
 256 nàn / 172 nán / 59 proper-noun, nothing left to a default. This is
-the one character in this whole file where the substitution itself
-carries a real, acknowledged risk: there is no common, everyday
-single-character homophone for "nàn" in standard Mandarin (an exhaustive
-search found only an obscure name-only character, 婻, as a last resort),
-unlike every other substitute here. See classify_nan's own comment for
+the one character in this whole file substituted with a whole-word
+synonym rather than a single-character homophone: there is no common,
+everyday single-character homophone for "nàn" in standard Mandarin (an
+exhaustive search found only an obscure name-only character, 婻, as a
+last resort -- tried first, but it shipped for a while before a reader
+reported 難/难 still mispronounced in many places, traced to exactly
+this: 婻 is unknown to real device TTS voices, which fall back to its
+phonetic component 南's own "nán" reading, the very bug this exists to
+avoid). See nan4_substitution's own comment for the word-by-word
+synonym list this was replaced with, and classify_nan's own comment for
 the full reasoning and the five coincidental leading/trailing-compound
 collisions (e.g. 苦難/苦难 immediately followed by 擔憂/担忧 or 得以, which
 would otherwise wrongly split as 難擔/难担 or 難得/难得) that had to be
@@ -1897,15 +1902,33 @@ def classify_zan(text, i):
 # occurrences -- the majority, and the exact direction Psalm 22:11 needs).
 # An exhaustive search of pypinyin's own dictionary for single-reading-only
 # nan4 characters found exactly two real candidates: 婻 (used in a handful
-# of given/ethnic names, its only reading is nan4, stable in real sentence
-# context) and 㬮 (a CJK Extension A character, essentially unused/unknown).
-# Every other nan4-tagged character pypinyin lists (攤/灘/諵) defaults to
-# its own much more common unrelated reading (tān) in real sentence
-# context instead -- a database artifact, not a usable reading. 婻 is used
-# here, but unlike every other substitute in this file (all common,
-# everyday characters), it has NOT been confirmed against a real OS TTS
-# voice -- worth a direct listen test on Psalm 22:11 specifically before
-# trusting this one.
+# of given/ethnic names) and 㬮 (a CJK Extension A character, essentially
+# unused/unknown). Every other nan4-tagged character pypinyin lists
+# (攤/灘/諵) defaults to its own much more common unrelated reading (tān)
+# in real sentence context instead -- a database artifact, not a usable
+# reading.
+#
+# 婻 was tried first here and shipped for a while, but a reader reported
+# 難/难 still mispronounced in many places afterward -- confirmed on
+# closer look to be exactly this substitute: 婻 is so rare that neither
+# iOS's nor Android's actual TTS voice has it in its own pronunciation
+# lexicon the way pypinyin's dictionary does, and real engines fall back
+# on an unknown character's phonetic component instead of its intended
+# reading -- 婻 is 女 + phonetic 南 (nán), so it very plausibly gets read
+# nán, the exact wrong reading this whole mechanism exists to avoid,
+# defeating the substitution silently (no error, just the same bug back
+# again). So instead of a single-character homophone, every nàn-reading
+# 難/难 is substituted together with the rest of its real word for a
+# genuine, common, unambiguous Mandarin synonym of the same word (e.g.
+# 患難/患难 -> 禍患/祸患, 苦難/苦难 -> 苦楚/苦楚, 急難/急难 -> 禍患/祸患)
+# -- see NAN4_SYNONYM_TRAILING, NAN4_SYNONYM_SPECIAL and
+# NAN4_SYNONYM_ONEOFF and nan4_substitution's own comment below for the
+# full word list and the reasoning for each. This changes what's actually
+# "said" more than every other substitute in this file (which all swap in
+# a same-meaning-adjacent homophone for one character, not a whole word),
+# but is the only reliable fix given 婻's demonstrated failure mode: every
+# synonym here is a common, everyday word any real TTS voice will have in
+# its own lexicon, so there's no unknown-character fallback risk left.
 NAN_LEADING_NAN2 = {
     "zh-hant": ["難過", "難道", "難以", "難題", "難免", "難怪", "難處", "難得",
                 "難看", "難說", "難懂", "難測", "難尋", "難解", "難斷", "難擔",
@@ -1985,6 +2008,85 @@ def classify_nan(text, i, lang):
     if before1 == "是" and after1 == "的":
         return "nan2"  # 是難的/是难的, e.g. Matt 19:23, Acts 26:14
     return "nan4"
+
+
+# Whole-word synonym replacements for the nàn ("disaster/calamity") reading
+# -- see the IMPORTANT CAVEAT comment above classify_nan for why this is a
+# word-for-word synonym swap and not a single-character homophone like
+# every other substitute in this file. Checked in this priority order
+# (oneoff literal phrase, then the one 3-character special case, then the
+# plain 2-character trailing words), matching NAN_ONEOFF_NAN4/
+# NAN_TRAILING_NAN4's own structure and reasoning above -- every word here
+# is one of those same confirmed-genuine words, so no new context-checking
+# logic was needed, only a synonym for each.
+#
+# 避難所/避难所 ("refuge", a fixed 3-character noun, 所 = "place") is its
+# own entry rather than falling out of the plain 避難/避难 ("flee
+# disaster") entry below, because 21 of its 22 occurrences in this corpus
+# are the 3-character word, and swapping only 難/难 would leave a
+# non-word, 避禍所/避祸所. 庇護所/庇护所 ("shelter/sanctuary") is a common,
+# unambiguous modern synonym for the whole word.
+#
+# 死難/死难, 殉難/殉难, 罹難/罹难, 國難/国难, 多難/多难, 危難/危难, 責難/
+# 责难 and 受難/受难 have zero occurrences in this corpus (checked
+# directly against every book) -- synonyms are still given for all of
+# them, for the same "never left unhandled" reason the rest of this file
+# gives a synonym/homophone even for single-digit-occurrence cases: a
+# future corpus edit (translation update, added footnote) could introduce
+# one.
+NAN4_SYNONYM_ONEOFF = {
+    "zh-hant": {"所遭的難": "所遭的禍"},
+    "zh-hans": {"所遭的难": "所遭的祸"},
+}
+NAN4_SYNONYM_SPECIAL = {
+    "zh-hant": {"避難所": "庇護所"},
+    "zh-hans": {"避难所": "庇护所"},
+}
+NAN4_SYNONYM_TRAILING = {
+    "zh-hant": {
+        "災難": "災禍", "患難": "禍患", "苦難": "苦楚", "遇難": "遇禍",
+        "責難": "責怪", "大難": "大禍", "急難": "禍患", "危難": "禍患",
+        "國難": "國禍", "多難": "多禍", "死難": "遇禍", "受難": "受苦",
+        "殉難": "殉道", "罹難": "罹禍", "避難": "避禍", "遭難": "遭禍",
+        "磨難": "折磨",
+    },
+    "zh-hans": {
+        "灾难": "灾祸", "患难": "祸患", "苦难": "苦楚", "遇难": "遇祸",
+        "责难": "责怪", "大难": "大祸", "急难": "祸患", "危难": "祸患",
+        "国难": "国祸", "多难": "多祸", "死难": "遇祸", "受难": "受苦",
+        "殉难": "殉道", "罹难": "罹祸", "避难": "避祸", "遭难": "遭祸",
+        "磨难": "折磨",
+    },
+}
+
+
+def nan4_substitution(text, i, lang):
+    """i is the index of a 難/难 classify_nan has already called "nan4".
+    Returns (start, end, synonym): the span [start, end) to replace (not
+    just i -- the synonym replaces the whole word, same as the lookups in
+    classify_nan itself) and the real, unambiguous Mandarin word to put in
+    its place. Checked oneoff phrase, then the one 3-character special
+    case, then the plain trailing words -- longest/most specific match
+    first, so 避難所/避难所 isn't mistaken for 避難/避难 plus a stray 所.
+    Always returns a span (falls back to swapping in the single character
+    禍/祸 -- disaster, its own single, unambiguous reading -- for just i),
+    but every nan4 occurrence actually in this corpus today matches one of
+    the specific words above, so that fallback is a safety net, not a
+    path exercised today."""
+    char = NAN_CHAR[lang]
+    for w, syn in NAN4_SYNONYM_ONEOFF[lang].items():
+        start = i - w.index(char)
+        if start >= 0 and text[start : start + len(w)] == w:
+            return start, start + len(w), syn
+    for w, syn in NAN4_SYNONYM_SPECIAL[lang].items():
+        start = i - w.index(char)
+        if start >= 0 and text[start : start + len(w)] == w:
+            return start, start + len(w), syn
+    for w, syn in NAN4_SYNONYM_TRAILING[lang].items():
+        start = i - len(w) + 1
+        if start >= 0 and text[start : i + 1] == w:
+            return start, i + 1, syn
+    return i, i + 1, "禍" if lang == "zh-hant" else "祸"
 
 
 # 看 (kàn, "to see/look/watch" -- the overwhelmingly dominant default:
@@ -2207,7 +2309,7 @@ SUBS = {
         "hong4": "訌", "dou4": "豆", "zhan4": "站", "zang1": "贓",
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "鳳",
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
-        "nan2": "男", "nan4": "婻",
+        "nan2": "男", "nan4": "禍",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
         "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩",
     },
@@ -2223,7 +2325,7 @@ SUBS = {
         "hong4": "讧", "dou4": "豆", "zhan4": "站", "zang1": "赃",
         "dan4": "旦", "cheng2": "成", "juan4": "倦", "feng2": "逢", "feng4": "凤",
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
-        "nan2": "男", "nan4": "婻",
+        "nan2": "男", "nan4": "祸",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
         "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩",
     },
@@ -2765,9 +2867,15 @@ def process(lang):
                 for m in re.finditer(nan_char, t):
                     i = m.start()
                     cls = classify_nan(t, i, lang)
-                    new_chars[i] = subs[cls]
                     stats[cls] += 1
                     changed = True
+                    if cls == "nan2":
+                        new_chars[i] = subs["nan2"]
+                    else:
+                        start, end, syn = nan4_substitution(t, i, lang)
+                        new_chars[start] = syn
+                        for k in range(start + 1, end):
+                            new_chars[k] = ""
                 for m in re.finditer(kan_char, t):
                     i = m.start()
                     if classify_kan(t, i, lang):
