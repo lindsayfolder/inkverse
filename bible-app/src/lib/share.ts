@@ -315,20 +315,30 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   const scratch = document.createElement("canvas").getContext("2d");
   if (!scratch) return null;
 
-  const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper-panel").trim() || "#f2e7d3";
-  const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1c1a17";
   const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#c97a12";
-  // Light mode only, at a reader's request: a literal cream background
-  // (#f2e7d3, matching a reader's reference sample exactly -- replaces
-  // the earlier stacked-brightness approach) and espresso verse text
-  // instead of the theme's plain paper/ink -- dark mode keeps the
-  // theme-driven colors so contrast isn't broken on an already-dark card.
-  // Mirrors the :root[data-theme]/prefers-color-scheme logic used
+  // Both light and dark mode now use their own literal card colors rather
+  // than the theme's own --paper-panel/--ink (light: a cream background
+  // matching a reader's reference sample; dark: a deep-midnight-blue
+  // background with its own gold/bronze accents, matching a later
+  // reference sample -- see the palette below). --gold is kept as the
+  // light-mode accent/border/badge color, since light mode wasn't asked to
+  // change. Mirrors the :root[data-theme]/prefers-color-scheme logic used
   // throughout theme.css, just evaluated once here in JS.
   const themeAttr = document.documentElement.getAttribute("data-theme");
   const isLight = themeAttr === "light" || (themeAttr !== "dark" && !window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const cardBg = isLight ? "#f2e7d3" : paper;
-  const verseInk = isLight ? "#35291F" : ink;
+  // Dark mode only, at a reader's request (matching a reference sample): a
+  // literal deep-midnight-blue card with a soft navy radial glow behind the
+  // content, warm-ivory text, and its own gold/bronze accents distinct from
+  // the theme's own --gold -- replaces the earlier plain theme-driven
+  // paper/ink/gold used here before. Light mode is untouched.
+  const cardBg = isLight ? "#f2e7d3" : "#0E223A";
+  const verseInk = isLight ? "#35291F" : "#F0ECE4";
+  const accentGold = isLight ? gold : "#F2B23E";
+  const frameColor = isLight ? gold : "#E7A233";
+  const glowColor = isLight ? null : "#163253";
+  const badgeBg = isLight ? gold : "#5A432C";
+  const badgeBgAlpha = isLight ? 0.16 : 1;
+  const badgeTextColor = isLight ? gold : "#F7C14B";
   const margin = 96;
   const maxWidth = CARD_WIDTH - margin * 2;
 
@@ -364,12 +374,12 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     canvas.height = cardHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    paintFrame(ctx, CARD_WIDTH, cardHeight, cardBg, gold);
-    paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink, input.lang);
+    paintFrame(ctx, CARD_WIDTH, cardHeight, cardBg, frameColor, glowColor);
+    paintDateStamp(ctx, CARD_WIDTH, cardHeight, verseInk, input.lang);
 
     let y = (cardHeight - (totalHeight + FOOTER_BLOCK_HEIGHT)) / 2 + lineHeight * 0.3;
 
-    paintQuoteMark(ctx, y + 40, gold);
+    paintQuoteMark(ctx, y + 40, accentGold);
 
     ctx.fillStyle = verseInk;
     ctx.textAlign = "center";
@@ -381,7 +391,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
       fillWeightedText(ctx, decorated, CARD_WIDTH / 2, y, fontSize);
     });
 
-    paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, gold);
+    paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, accentGold);
 
     return toFile(canvas);
   }
@@ -416,21 +426,21 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   canvas.height = cardHeight;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  paintFrame(ctx, CARD_WIDTH, cardHeight, cardBg, gold);
-  paintDateStamp(ctx, CARD_WIDTH, cardHeight, ink, input.lang);
+  paintFrame(ctx, CARD_WIDTH, cardHeight, cardBg, frameColor, glowColor);
+  paintDateStamp(ctx, CARD_WIDTH, cardHeight, verseInk, input.lang);
 
   ctx.textBaseline = "alphabetic";
   let y = (cardHeight - groupHeight) / 2 + fontSize;
   for (const block of blocks) {
     const badgeCenterY = y - fontSize * 0.33;
     ctx.beginPath();
-    ctx.fillStyle = gold;
-    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = badgeBg;
+    ctx.globalAlpha = badgeBgAlpha;
     ctx.arc(margin + badgeRadius, badgeCenterY, badgeRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = gold;
+    ctx.fillStyle = badgeTextColor;
     ctx.font = `700 ${Math.round(fontSize * 0.85)}px Georgia, "Times New Roman", serif`;
     ctx.textAlign = "center";
     fillWeightedText(ctx, block.num, margin + badgeRadius, badgeCenterY + fontSize * 0.3, fontSize * 0.85);
@@ -445,16 +455,27 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     y += lineHeight * 0.4;
   }
 
-  paintFooter(ctx, CARD_WIDTH, y + 40, input.reference, gold);
+  paintFooter(ctx, CARD_WIDTH, y + 40, input.reference, accentGold);
 
   return toFile(canvas);
 }
 
-// Top and bottom gold bars framing the card.
-function paintFrame(ctx: CanvasRenderingContext2D, w: number, h: number, paper: string, gold: string): void {
-  ctx.fillStyle = paper;
+// Flat background, an optional soft radial glow behind the content (dark
+// mode only, at a reader's request -- a literal center-lit gradient from
+// glow to the flat background color, matching a reference sample), and the
+// top/bottom border bars.
+function paintFrame(ctx: CanvasRenderingContext2D, w: number, h: number, bg: string, borderColor: string, glow: string | null): void {
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = gold;
+  if (glow) {
+    const radius = Math.max(w, h) * 0.65;
+    const gradient = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, radius);
+    gradient.addColorStop(0, glow);
+    gradient.addColorStop(1, bg);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.fillStyle = borderColor;
   ctx.fillRect(0, 0, w, 14);
   ctx.fillRect(0, h - 14, w, 14);
 }
