@@ -1302,10 +1302,12 @@ button { font-family: inherit; }
 .chapter-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
 /* Dark mode only: went through #2a2a2c, then #202022, then settled
    back on matching the version-picker row and tabbar exactly,
-   #19191B, at a reader's request. */
-:root[data-theme="dark"] .chapter-toolbar { background: #19191B; }
+   #19191B, at a reader's request. The top border was also softened
+   from the plain --ink off-white to the same warm ivory,
+   #D8D0BE, used for the nav arrows below it. */
+:root[data-theme="dark"] .chapter-toolbar { background: #19191B; border-top-color: #D8D0BE; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .chapter-toolbar { background: #19191B; }
+  :root:not([data-theme="light"]) .chapter-toolbar { background: #19191B; border-top-color: #D8D0BE; }
 }
 .select-share-bar {
   /* Side padding matches .chapter-bar/.appbar's 18px inset (not the nav
