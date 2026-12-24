@@ -2296,6 +2296,55 @@ def classify_pu(text, i):
     return "pu2"
 
 
+# 的 -- found during a follow-up audit prompted by the 難/难 bug above: not
+# one of the 60-some characters this file already disambiguates (its
+# overwhelming default reading, the toneless possessive/attributive
+# particle "de", is correct for all but a literal handful of this
+# character's 97,692 occurrences -- by far the single most common
+# character in this corpus), but it does have two real, rare alternate
+# readings, and one of them turns out to be genuinely attested here: dí,
+# as in 的確/的确 ("indeed/certainly/truly"), 2 genuine occurrences
+# (Genesis 15:13 "你要的確知道"/"你要的确知道", "know of a surety", and
+# Psalm 93:5 "你的法度最的確"/"你的法度最的确", "thy testimonies are very
+# sure") -- both confirmed by reading the actual verse, not guessed from
+# the substring alone. A third, coincidental match (Hebrews 11:1, "是未見
+# 之事的確據"/"是未见之事的确据", "the evidence of things not seen") is a
+# false positive exactly like this file's other leading/trailing-compound
+# collisions: that's "...之事的" (particle) + "確據/确据" ("evidence", a
+# real, unrelated word) splitting the same way, not the word 的確/的确 at
+# all -- guarded by excluding 據/确 as the next character, the one word
+# that can coincide here (checked against every occurrence in this
+# corpus, not guessed).
+#
+# No single-character homophone substitute is needed here (unlike 難/难's
+# own nàn): 的確/的确 is replaced with its whole-word synonym 確實/确实
+# (quèshí, "indeed/certainly" -- an unrelated but completely common,
+# single-reading word), the same whole-word-synonym approach nan4 now
+# uses and for the same reason -- a word-level swap is simpler and more
+# certain to be read correctly than hunting for a rare homophone for a
+# character whose default reading is this dominant.
+DI_WORD = {"zh-hant": "的確", "zh-hans": "的确"}
+DI_SYNONYM = {"zh-hant": "確實", "zh-hans": "确实"}
+DI_FOLLOWING_EXCLUDE = {"zh-hant": "據", "zh-hans": "据"}
+
+
+def di_substitution(text, i, lang):
+    """i is the index of a 的 that might start the word 的確/的确 (dí,
+    "indeed/certainly"). Returns (start, end, synonym) if this is a
+    genuine occurrence of that word, or None if it's the default
+    particle reading (including the one coincidental 的+確據/确据 split
+    in this corpus) -- most 的 occurrences never reach this function at
+    all (see the main loop below, which only calls it when the very next
+    character is 確/确 in the first place)."""
+    w = DI_WORD[lang]
+    if text[i : i + len(w)] != w:
+        return None
+    after2 = text[i + len(w)] if i + len(w) < len(text) else ""
+    if after2 == DI_FOLLOWING_EXCLUDE[lang]:
+        return None
+    return i, i + len(w), DI_SYNONYM[lang]
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2434,6 +2483,7 @@ def process(lang):
     tiao_char = TIAO_CHAR
     lei_char = LEI_CHAR
     pu_char = "仆"  # zh-hans only -- zh-hant's own 僕 is a different character
+    dique_char = "的"  # identical in both scripts -- NOT the same as di_char (地) above
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2447,7 +2497,7 @@ def process(lang):
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
-        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0,
+        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2516,6 +2566,7 @@ def process(lang):
                     and tiao_char not in t
                     and lei_char not in t
                     and (lang != "zh-hans" or pu_char not in t)
+                    and dique_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -2913,6 +2964,16 @@ def process(lang):
                         cls = classify_pu(t, i)
                         new_chars[i] = subs[cls]
                         stats[cls] += 1
+                        changed = True
+                for m in re.finditer(dique_char, t):
+                    i = m.start()
+                    result = di_substitution(t, i, lang)
+                    if result:
+                        start, end, syn = result
+                        new_chars[start] = syn
+                        for k in range(start + 1, end):
+                            new_chars[k] = ""
+                        stats["di_que"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
