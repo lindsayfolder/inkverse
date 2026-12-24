@@ -2383,6 +2383,81 @@ def gei_substitution(text, i, lang):
     return None
 
 
+# 要 -- found the same way as 的/給 above. Default yào ("want/will/need",
+# the vast majority of this character's 16,696 occurrences, and every
+# common compound checked -- 需要, 重要, 必要, 將要/将要, 主要-- stays
+# yào) is correct almost everywhere, including the large majority of
+# cases where 要 happens to be followed by 求 (e.g. 你們要求善/你们要求善,
+# Amos 5:14 "seek good" -- that's "要[求善]", "[you] should [seek good]",
+# not the compound 要求): checked all 27 such occurrences individually,
+# and only 3 are genuinely the compound 要求 (yāoqiú, "to request/
+# demand"): Nehemiah 2:4 "你要求甚麼"/"你要求什么" ("For what dost thou
+# make request"), Acts 23:20 "要求你明天帶下保羅"/"要求你明天带下保罗"
+# ("desire thee that thou wouldest bring down Paul"), and Acts 3:2
+# "要求進殿的人賙濟"/"要求进殿的人赒济" ("asked alms of them that entered
+# into the temple"). Given only 3 genuine occurrences out of 16,696, this
+# is matched as an exact oneoff phrase per occurrence, the same shape as
+# NAN_ONEOFF_NAN4/DI_WORD's own oneoff checks above, rather than a general
+# word-boundary rule that would risk over-triggering on the other ~16,600.
+# Substituted with a single-character homophone, 腰 (yāo, "waist" -- an
+# everyday, unambiguous, single-reading character), since unlike 難/难's
+# nàn or 的/給's rare readings, a safe one exists here.
+YAO1_ONEOFF = {
+    "zh-hant": ["要求甚麼", "要求你明天", "要求進殿的人"],
+    "zh-hans": ["要求什么", "要求你明天", "要求进殿的人"],
+}
+
+
+def yao_substitution(text, i, lang):
+    """i is the index of a 要 that might start one of the 3 known-genuine
+    要求 (yāoqiú) occurrences. Returns True if so (substitute 腰 at i), or
+    False to leave it as the default yào."""
+    for w in YAO1_ONEOFF[lang]:
+        if text[i : i + len(w)] == w:
+            return True
+    return False
+
+
+# 切 -- found the same way. Default qiè (as in 一切/一切, "all/every" --
+# by far the dominant reading here) is correct almost everywhere, but the
+# literal "to cut" reading, qiē, is genuinely attested in this corpus's
+# sacrifice/butchering passages: 切成/切成 ("cut into [pieces]", 9
+# occurrences, e.g. 1 Samuel 11:7 "切成塊子"/"切成块子", Judges 19:29
+# "切成十二塊"/"切成十二块") and 切開/切开 ("cut open", 1 occurrence,
+# 1 Samuel 11:7's own second half, "也必這樣切開他的牛"/"也必这样切开他
+# 的牛"). Two superficially plausible matches, 一切成聖的人/一切成圣的人
+# ("all that are sanctified", Acts 20:32, 26:18) and 一切為奴的/一切为奴
+# 的 and 一切作X ("all who are/do X", 11 occurrences checked), are
+# coincidental leading-compound false positives -- genuinely "一切"
+# (qiè) + "成聖/為奴/作X" (an unrelated following word), not the word
+# 切成/切為/切作 at all -- guarded by excluding a preceding 一.
+#
+# No safe single-character homophone exists for qiē (the only candidates
+# pypinyin lists are obscure CJK-extension characters, the same shape as
+# 難/难's own nàn), so this is substituted with a whole-word synonym
+# instead: 切成 -> 剁成 (duòchéng, "to chop/cut into"), 切開/切开 ->
+# 割開/割开 (gēkāi, "to cut open" -- 割 itself is one of this corpus's
+# most common characters via 割禮/割礼 "circumcision").
+QIE_CHAR = "切"  # identical in both scripts
+QIE_SYNONYM = {
+    "zh-hant": {"切成": "剁成", "切開": "割開"},
+    "zh-hans": {"切成": "剁成", "切开": "割开"},
+}
+
+
+def qie_substitution(text, i, lang):
+    """i is the index of a 切 that might start 切成/切開/切开 (qiē, "to
+    cut"). Returns (start, end, synonym) if so, or None to leave it as
+    the default qiè ("all/every", as in 一切/一切)."""
+    before1 = text[i - 1] if i > 0 else ""
+    for w, syn in QIE_SYNONYM[lang].items():
+        if text[i : i + len(w)] == w:
+            if w.endswith("成") and before1 == "一":
+                continue  # 一切成聖/一切成圣 ("all who are sanctified"), not 切成
+            return i, i + len(w), syn
+    return None
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2523,6 +2598,8 @@ def process(lang):
     pu_char = "仆"  # zh-hans only -- zh-hant's own 僕 is a different character
     dique_char = "的"  # identical in both scripts -- NOT the same as di_char (地) above
     gei_char = GEI_CHAR[lang]
+    yao_char = "要"  # identical in both scripts
+    qie_char = QIE_CHAR
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2537,6 +2614,7 @@ def process(lang):
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
+        "yao1": 0, "qie1": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2607,6 +2685,8 @@ def process(lang):
                     and (lang != "zh-hans" or pu_char not in t)
                     and dique_char not in t
                     and gei_char not in t
+                    and yao_char not in t
+                    and qie_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3024,6 +3104,22 @@ def process(lang):
                         for k in range(start + 1, end):
                             new_chars[k] = ""
                         stats["gei_ji"] += 1
+                        changed = True
+                for m in re.finditer(yao_char, t):
+                    i = m.start()
+                    if yao_substitution(t, i, lang):
+                        new_chars[i] = "腰"
+                        stats["yao1"] += 1
+                        changed = True
+                for m in re.finditer(qie_char, t):
+                    i = m.start()
+                    result = qie_substitution(t, i, lang)
+                    if result:
+                        start, end, syn = result
+                        new_chars[start] = syn
+                        for k in range(start + 1, end):
+                            new_chars[k] = ""
+                        stats["qie1"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
