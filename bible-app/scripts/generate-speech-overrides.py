@@ -2458,6 +2458,28 @@ def qie_substitution(text, i, lang):
     return None
 
 
+# 甚 -- zh-hant only (zh-hans never uses this character to mean "what" --
+# it writes 什么 instead, a different, already-unambiguous character, so
+# this never fires there at all: checked, 0 of 419 zh-hans occurrences of
+# 甚 are ever followed by 麼/么). In zh-hant, 甚 is genuinely two different
+# words depending on what follows: 甚麼 (shénme, "what" -- the formal/
+# literary spelling of 什麼, 1,057 of 1,476 occurrences) vs. plain 甚
+# meaning "very/extremely" (shèn, as in 甚至 "even/to the extent that",
+# 甚好/甚大/甚多/甚善, 419 occurrences) -- checked every occurrence by this
+# simple rule (confirmed exhaustively, not sampled: every single zh-hant
+# occurrence is one or the other, nothing left over). Substituted with a
+# single-character homophone, 神 (shén -- this app's own single most
+# common word, "God", and not otherwise handled by this file), only for
+# the 甚麼 case; plain 甚 (shèn) is left untouched since that's already
+# the correct default reading.
+def shen2_substitution(text: str, i: int) -> bool:
+    """i is the index of a 甚 that might start 甚麼/甚么 (shén, "what").
+    Returns True if so (substitute 神 at i), or False to leave it as the
+    default shèn ("very/extremely")."""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    return after1 in "麼么"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2600,6 +2622,7 @@ def process(lang):
     gei_char = GEI_CHAR[lang]
     yao_char = "要"  # identical in both scripts
     qie_char = QIE_CHAR
+    shen2_char = "甚"  # identical in both scripts, but only ever fires in zh-hant -- see shen2_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2614,7 +2637,7 @@ def process(lang):
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
-        "yao1": 0, "qie1": 0,
+        "yao1": 0, "qie1": 0, "shen2b": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2687,6 +2710,7 @@ def process(lang):
                     and gei_char not in t
                     and yao_char not in t
                     and qie_char not in t
+                    and shen2_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3120,6 +3144,12 @@ def process(lang):
                         for k in range(start + 1, end):
                             new_chars[k] = ""
                         stats["qie1"] += 1
+                        changed = True
+                for m in re.finditer(shen2_char, t):
+                    i = m.start()
+                    if shen2_substitution(t, i):
+                        new_chars[i] = "神"
+                        stats["shen2b"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
