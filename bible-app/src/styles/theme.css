@@ -1294,6 +1294,13 @@ button { font-family: inherit; }
 }
 
 .chapter-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px max(env(safe-area-inset-bottom), 9px); background: var(--paper-panel); border-top: 2.5px solid var(--ink); }
+/* Dark mode only: same neutral charcoal as the version-picker row and
+   tabbar above, at a reader's request, so this bottom bar matches
+   them instead of the bluer --paper-panel. */
+:root[data-theme="dark"] .chapter-toolbar { background: #2a2a2c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chapter-toolbar { background: #2a2a2c; }
+}
 .select-share-bar {
   /* Side padding matches .chapter-bar/.appbar's 18px inset (not the nav
      toolbar's tighter 14px) so Cancel and the action group line up with
