@@ -1114,10 +1114,15 @@ button { font-family: inherit; }
 /* Dark mode only: the muted-brown text above is a literal light-mode
    color and reads as muddy/low-contrast on a near-black pill -- switched
    to a literal warm/muted off-white at a reader's request (replaces the
-   earlier gold-on-dark look, then a brighter #F4F0E9). */
-:root[data-theme="dark"] .person-tag { color: #E6E1D9; }
+   earlier gold-on-dark look, then a brighter #F4F0E9, then this
+   #E4DDCC warm ivory, matching a later reference sample). The pill
+   itself picked up its own slate-blue gradient card/border/highlight at
+   the same time, replacing the plain color-mix background above. */
+:root[data-theme="dark"] .person-tag { background: linear-gradient(180deg, #202A30, #171E23); border-color: #3D4B54; color: #E4DDCC; box-shadow: inset 0 1px 0 color-mix(in srgb, #52636D 55%, transparent); }
+:root[data-theme="dark"] .person-tag:active { background: #52636D; color: #E4DDCC; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .person-tag { color: #E6E1D9; }
+  :root:not([data-theme="light"]) .person-tag { background: linear-gradient(180deg, #202A30, #171E23); border-color: #3D4B54; color: #E4DDCC; box-shadow: inset 0 1px 0 color-mix(in srgb, #52636D 55%, transparent); }
+  :root:not([data-theme="light"]) .person-tag:active { background: #52636D; color: #E4DDCC; }
 }
 /* Dark mode only: the version-picker's active pill and the Scripture/
    Insights/Devotional active tab both blend --ink with --gold-strong,
