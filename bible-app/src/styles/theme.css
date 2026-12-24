@@ -802,6 +802,19 @@ button { font-family: inherit; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-num:not(.bookmarked) { color: var(--ink-soft); }
 }
+/* Dark mode only: now that --paper itself is near-black (see .app-shell's
+   own comment), .verse-card's gradient against --paper-panel (#232230)
+   stood out as a visibly lighter navy block -- at a reader's request,
+   flattened to match --paper exactly so a card only reads by its
+   hairline border, same as the verse-number badge's own background mix
+   below. The highlighted/marked/jump-target variants further down keep
+   their own distinct backgrounds and are unaffected. */
+:root[data-theme="dark"] .verse-card:not([data-mark]):not(.highlighted):not(.jump-target) { background: var(--paper); }
+:root[data-theme="dark"] .verse-num:not(.bookmarked) { background: color-mix(in srgb, var(--paper), var(--ink) 12%); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-card:not([data-mark]):not(.highlighted):not(.jump-target) { background: var(--paper); }
+  :root:not([data-theme="light"]) .verse-num:not(.bookmarked) { background: color-mix(in srgb, var(--paper), var(--ink) 12%); }
+}
 .verse-num.bookmarked { background: var(--gold); color: #1c1207; }
 .verse-text {
   font-size: calc(14px * var(--font-scale, 1)); line-height: 1.75; color: var(--ink); flex: 1;
