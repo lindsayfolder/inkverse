@@ -326,16 +326,29 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
   // throughout theme.css, just evaluated once here in JS.
   const themeAttr = document.documentElement.getAttribute("data-theme");
   const isLight = themeAttr === "light" || (themeAttr !== "dark" && !window.matchMedia("(prefers-color-scheme: dark)").matches);
-  // Dark mode only, at a reader's request (matching a reference sample): a
-  // literal deep-midnight-blue card with a soft navy radial glow behind the
-  // content, warm-ivory text, and its own gold/bronze accents distinct from
-  // the theme's own --gold -- replaces the earlier plain theme-driven
-  // paper/ink/gold used here before. Light mode is untouched.
-  const cardBg = isLight ? "#f2e7d3" : "#0E223A";
-  const verseInk = isLight ? "#35291F" : "#F0ECE4";
-  const accentGold = isLight ? gold : "#F2B23E";
-  const frameColor = isLight ? gold : "#E7A233";
-  const glowColor = isLight ? null : "#163253";
+  // Literal palettes for both modes now, at readers' requests (each
+  // matching its own reference sample) -- replaces the earlier plain
+  // theme-driven paper/ink/gold used here before. Light and dark each give
+  // their own values for every role below; --gold survives only as the
+  // light-mode badge color (multi-verse card), since neither reader's
+  // request touched the verse-number badges.
+  const cardBg = isLight ? "#F8F1E7" : "#0E223A";
+  const glowColor = isLight ? "#FFF9F1" : "#163253";
+  const verseInk = isLight ? "#38271E" : "#F0ECE4";
+  const frameColor = isLight ? "#C77C16" : "#E7A233";
+  const dividerColor = isLight ? "#D5A052" : "#F2B23E";
+  const referenceColor = isLight ? "#B87519" : "#F2B23E";
+  // The big decorative background quote glyph: a literal, fully-opaque
+  // pale color in light mode (a reader's own "quotation watermark" swatch)
+  // vs. the existing translucent gold wash in dark mode (unchanged, not
+  // part of that request).
+  const quoteWatermarkColor = isLight ? "#EED9B9" : "#F2B23E";
+  const quoteWatermarkAlpha = isLight ? 1 : 0.1;
+  // The small quote marks bookending the verse text itself: their own
+  // distinct color in light mode (a reader's request) vs. the same color
+  // as the verse text in dark mode (unchanged -- dark mode was never asked
+  // to split these out).
+  const smallQuoteColor = isLight ? "#493326" : verseInk;
   const badgeBg = isLight ? gold : "#5A432C";
   const badgeBgAlpha = isLight ? 0.16 : 1;
   const badgeTextColor = isLight ? gold : "#F7C14B";
@@ -379,19 +392,45 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
 
     let y = (cardHeight - (totalHeight + FOOTER_BLOCK_HEIGHT)) / 2 + lineHeight * 0.3;
 
-    paintQuoteMark(ctx, y + 40, accentGold);
+    paintQuoteMark(ctx, y + 40, quoteWatermarkColor, quoteWatermarkAlpha);
 
-    ctx.fillStyle = verseInk;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.font = `italic 600 ${fontSize}px Georgia, "Times New Roman", serif`;
     lines.forEach((line, i) => {
       y += lineHeight;
-      const decorated = lines.length === 1 ? `“${line}”` : i === 0 ? `“${line}` : i === lines.length - 1 ? `${line}”` : line;
-      fillWeightedText(ctx, decorated, CARD_WIDTH / 2, y, fontSize);
+      const openQuote = lines.length === 1 || i === 0;
+      const closeQuote = lines.length === 1 || i === lines.length - 1;
+      // The bookending “ ” marks get their own color (smallQuoteColor),
+      // distinct from the verse text itself in light mode -- drawn as
+      // separate fillText calls, centered as a group, rather than folded
+      // into one colored string the way this used to work.
+      const core = line;
+      const openWidth = openQuote ? ctx.measureText("“").width : 0;
+      const closeWidth = closeQuote ? ctx.measureText("”").width : 0;
+      const coreWidth = (() => {
+        ctx.font = `italic 600 ${fontSize}px Georgia, "Times New Roman", serif`;
+        return ctx.measureText(core).width;
+      })();
+      const totalWidth = openWidth + coreWidth + closeWidth;
+      let x = CARD_WIDTH / 2 - totalWidth / 2;
+      ctx.textAlign = "left";
+      if (openQuote) {
+        ctx.fillStyle = smallQuoteColor;
+        fillWeightedText(ctx, "“", x, y, fontSize);
+        x += openWidth;
+      }
+      ctx.fillStyle = verseInk;
+      fillWeightedText(ctx, core, x, y, fontSize);
+      x += coreWidth;
+      if (closeQuote) {
+        ctx.fillStyle = smallQuoteColor;
+        fillWeightedText(ctx, "”", x, y, fontSize);
+      }
+      ctx.textAlign = "center";
     });
 
-    paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, accentGold);
+    paintFooter(ctx, CARD_WIDTH, y + 70, input.reference, dividerColor, referenceColor);
 
     return toFile(canvas);
   }
@@ -455,7 +494,7 @@ async function renderVerseCard(input: ShareVersesInput): Promise<File | null> {
     y += lineHeight * 0.4;
   }
 
-  paintFooter(ctx, CARD_WIDTH, y + 40, input.reference, accentGold);
+  paintFooter(ctx, CARD_WIDTH, y + 40, input.reference, dividerColor, referenceColor);
 
   return toFile(canvas);
 }
@@ -507,11 +546,13 @@ function paintDateStamp(ctx: CanvasRenderingContext2D, w: number, h: number, ink
   ctx.restore();
 }
 
-// Faint decorative quotation mark behind the single-verse quote text.
-function paintQuoteMark(ctx: CanvasRenderingContext2D, topY: number, gold: string): void {
+// Decorative quotation-mark watermark behind the single-verse quote text --
+// a translucent gold wash in dark mode (unchanged), a literal fully-opaque
+// pale color in light mode (a reader's own "quotation watermark" swatch).
+function paintQuoteMark(ctx: CanvasRenderingContext2D, topY: number, color: string, alpha: number): void {
   ctx.save();
-  ctx.globalAlpha = 0.1;
-  ctx.fillStyle = gold;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
   ctx.font = `900 340px Georgia, "Times New Roman", serif`;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -520,9 +561,12 @@ function paintQuoteMark(ctx: CanvasRenderingContext2D, topY: number, gold: strin
 }
 
 // Thin divider + reference citation, sized as part of the centered content
-// group rather than pinned to the card's bottom edge.
-function paintFooter(ctx: CanvasRenderingContext2D, w: number, y: number, reference: string, gold: string): void {
-  ctx.strokeStyle = gold;
+// group rather than pinned to the card's bottom edge. The two now take
+// separate colors -- a reader's light-mode request distinguishes the
+// divider line from the reference text's own color; dark mode passes the
+// same color for both, unchanged.
+function paintFooter(ctx: CanvasRenderingContext2D, w: number, y: number, reference: string, dividerColor: string, referenceColor: string): void {
+  ctx.strokeStyle = dividerColor;
   ctx.globalAlpha = 0.6;
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -531,7 +575,7 @@ function paintFooter(ctx: CanvasRenderingContext2D, w: number, y: number, refere
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  ctx.fillStyle = gold;
+  ctx.fillStyle = referenceColor;
   ctx.font = `700 42px Georgia, "Times New Roman", serif`;
   ctx.textAlign = "center";
   fillWeightedText(ctx, reference, w / 2, y + 62, 42);
