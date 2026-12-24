@@ -2345,6 +2345,44 @@ def di_substitution(text, i, lang):
     return i, i + len(w), DI_SYNONYM[lang]
 
 
+# 給/给 -- found the same way as 的 above (a follow-up audit prompted by
+# the 難/难 bug), and not handled by this file at all before now. Default
+# gěi ("to give") is correct for the overwhelming majority of this
+# character's occurrences, but 供給/供给 (gōngjǐ, "to supply/provide for")
+# is a real, different word using the jǐ reading -- confirmed genuine for
+# all 34 occurrences in this corpus by reading each one (e.g. Philippians
+# 4:16 "也是供給我需用的", "ye also sent... unto my necessity"; Acts 6:1
+# "日用的供給上忽略了他們", "widows were neglected in the daily
+# ministration"). Three other superficially plausible jǐ-reading
+# candidates -- 給以/给以 ("to grant"), 自給/自给 ("self-sufficient"),
+# 日給/日给 and 月給/月给 (wage-related) -- were checked and are ALL
+# coincidental leading/trailing-compound false positives, the same shape
+# as this file's other collisions: every single occurrence is actually
+# 給/给 (gěi, "to give to") immediately preceded or followed by an
+# unrelated word that happens to end or start the same way (給以色列/给
+# 以色列 "to Israel", 親自給/亲自给 "personally give", 昔日給/昔日给
+# "formerly gave", 歲月給/岁月给 "the years to"), never the words
+# themselves -- so, unlike 供給/供给, none of them get a jǐ entry here.
+#
+# Substituted with the whole-word synonym 供應/供应 (gōngyìng, "to
+# supply/provide"), the same approach as 難/难's nàn and 的確/的确 above,
+# rather than a single-character homophone for jǐ.
+GEI_CHAR = {"zh-hant": "給", "zh-hans": "给"}
+GEI_WORD = {"zh-hant": "供給", "zh-hans": "供给"}
+GEI_SYNONYM = {"zh-hant": "供應", "zh-hans": "供应"}
+
+
+def gei_substitution(text, i, lang):
+    """i is the index of a 給/给 that might end the word 供給/供给 (jǐ,
+    "to supply/provide for"). Returns (start, end, synonym) if so, or
+    None to leave it as the default gěi ("to give")."""
+    w = GEI_WORD[lang]
+    start = i - len(w) + 1
+    if start >= 0 and text[start : i + 1] == w:
+        return start, i + 1, GEI_SYNONYM[lang]
+    return None
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2484,6 +2522,7 @@ def process(lang):
     lei_char = LEI_CHAR
     pu_char = "仆"  # zh-hans only -- zh-hant's own 僕 is a different character
     dique_char = "的"  # identical in both scripts -- NOT the same as di_char (地) above
+    gei_char = GEI_CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2497,7 +2536,7 @@ def process(lang):
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
-        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0,
+        "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2567,6 +2606,7 @@ def process(lang):
                     and lei_char not in t
                     and (lang != "zh-hans" or pu_char not in t)
                     and dique_char not in t
+                    and gei_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -2974,6 +3014,16 @@ def process(lang):
                         for k in range(start + 1, end):
                             new_chars[k] = ""
                         stats["di_que"] += 1
+                        changed = True
+                for m in re.finditer(gei_char, t):
+                    i = m.start()
+                    result = gei_substitution(t, i, lang)
+                    if result:
+                        start, end, syn = result
+                        new_chars[start] = syn
+                        for k in range(start + 1, end):
+                            new_chars[k] = ""
+                        stats["gei_ji"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
