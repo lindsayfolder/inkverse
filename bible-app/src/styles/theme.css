@@ -897,12 +897,12 @@ button { font-family: inherit; }
   box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.15);
 }
 .point-card:active { transform: translateY(1px) scale(0.99); }
-/* Dark mode only: matches .verse-card's own flatten (see its comment)
-   at the same reader's request, so the Insights page's cards and the
-   Scripture page's verse cards read as the same dark. */
-:root[data-theme="dark"] .point-card { background: var(--paper); }
+/* Dark mode only: first matched .verse-card's own flatten (--paper),
+   then moved again at the same reader's request to #19191B, matching
+   the button bars/bottom player bar/Settings cards instead. */
+:root[data-theme="dark"] .point-card { background: #19191B; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .point-card { background: var(--paper); }
+  :root:not([data-theme="light"]) .point-card { background: #19191B; }
 }
 .point-num {
   flex: none; width: 38px; height: 38px; border-radius: 50%;
