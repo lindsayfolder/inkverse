@@ -956,6 +956,14 @@ button { font-family: inherit; }
   box-shadow: 0 2px 0 var(--gold-strong);
 }
 .plans-group-pill svg { flex: none; }
+/* Dark mode only: a muted amber instead of the light-mode gold, at a
+   reader's request (matching a reference screenshot). Excludes
+   .plans-group-pill.more, which already keeps its own cream background
+   in dark mode just below. */
+:root[data-theme="dark"] .plans-group-pill:not(.more) { background: #B98232; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plans-group-pill:not(.more) { background: #B98232; }
+}
 /* "More Plans" only -- a reader asked for cream instead of the orange every
    other group pill keeps, so it reads as a calmer, lower-priority group. */
 .plans-group-pill.more { background: var(--ot-panel); color: #35291F; /* espresso -- see the dark-mode reset below */ box-shadow: none; border: 1.5px solid var(--hairline); }
@@ -990,11 +998,12 @@ button { font-family: inherit; }
 
 .plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 .plan-card:active { transform: translateY(1px) scale(0.99); }
-/* Dark mode only: same slate-blue border as the Settings/Insights
-   cards and the Scripture page's button bars, at a reader's request. */
-:root[data-theme="dark"] .plan-card { border-color: #344258; }
+/* Dark mode only: near-black card background and a slate-blue border, at
+   a reader's request (matching a reference screenshot). Border refined
+   from an earlier #344258 to this slightly lighter #354154. */
+:root[data-theme="dark"] .plan-card { background: #1A1D27; border-color: #354154; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-card { border-color: #344258; }
+  :root:not([data-theme="light"]) .plan-card { background: #1A1D27; border-color: #354154; }
 }
 .plan-top { display: flex; align-items: center; gap: 12px; }
 /* The in-progress rows nest their title/meta/bar in .plan-main beside the
