@@ -2661,6 +2661,32 @@ def zuan4_substitution(text: str, i: int, lang: str) -> bool:
     return i >= 2 and text[i - 2 : i] == JINGANG_PRECEDING[lang]
 
 
+# 幾/几 (jǐ, "how many/several" -- the dominant reading, correct for every
+# other occurrence in both scripts: 幾個/几个, 幾時/几时, 幾年/几年, etc.)
+# vs 幾/几 (jī, "almost/nearly", only ever attested in this corpus as
+# 幾乎/几乎 -- 18 occurrences in each script, no other jī-compound, e.g.
+# 庶幾/庶几 or 幾希/几希, appears at all). pypinyin's own phrase dictionary
+# does correctly carry 几乎 -> jī hū for SIMPLIFIED text, but has no
+# equivalent entry for the TRADITIONAL spelling 幾乎 at all, so it falls
+# back to the bare character's dominant single-char jǐ for every one of
+# zh-hant's 18 occurrences (confirmed: looking up "几乎" directly in
+# pypinyin's phrases_dict finds it; "幾乎" isn't there). Simplified text
+# mostly gets this right through the phrase dict, but not reliably --
+# segmentation still misses it in at least one spot (Exodus 13:15's "法
+# 老幾乎不容我們去/法老几乎不容我们去"), giving the wrong jǐ there too.
+# Matched by the following character (the same shape as 落/分/似ʼs own
+# following/preceding-character checks above); harmless to also
+# substitute zh-hans's already-correct 17 positions, same reasoning as
+# those three. Substituted with a single-character homophone, 基 (jī --
+# unambiguous, single-reading, common via 基礎/基础 "foundation"),
+# identical in both scripts.
+def ji1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 幾/几 that might be immediately followed by 乎.
+    Returns True if so (substitute 基 at i), or False to leave it as the
+    default (correct almost everywhere else) jǐ."""
+    return i + 1 < len(text) and text[i + 1] == "乎"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2811,6 +2837,7 @@ def process(lang):
     si4_char = "似"  # identical in both scripts
     sheng4_char = "乘"  # identical in both scripts
     zuan4_char = "鑽" if lang == "zh-hant" else "钻"
+    ji1_char = "幾" if lang == "zh-hant" else "几"
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2826,7 +2853,7 @@ def process(lang):
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
-        "sheng4": 0, "zuan4": 0,
+        "sheng4": 0, "zuan4": 0, "ji1": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2907,6 +2934,7 @@ def process(lang):
                     and si4_char not in t
                     and sheng4_char not in t
                     and zuan4_char not in t
+                    and ji1_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3388,6 +3416,12 @@ def process(lang):
                     if zuan4_substitution(t, i, lang):
                         new_chars[i] = "攥"
                         stats["zuan4"] += 1
+                        changed = True
+                for m in re.finditer(ji1_char, t):
+                    i = m.start()
+                    if ji1_substitution(t, i):
+                        new_chars[i] = "基"
+                        stats["ji1"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
