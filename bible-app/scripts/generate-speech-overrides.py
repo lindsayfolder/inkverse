@@ -2526,6 +2526,34 @@ def xue1_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1] == "刀"
 
 
+# 落 -- pypinyin gets every bare occurrence right (confirmed by checking
+# what follows it across this whole corpus: luò in every single case
+# except two specific following characters). But it defaults wrongly to
+# the colloquial là whenever 落 is immediately followed by 下 or 了 (31 of
+# 32 such occurrences in zh-hant; zh-hans gets 8 of its own 31 right by
+# luck, apparently because its dictionary has phrase entries for 坠落/败落
+# keyed by the simplified characters 坠/败 that zh-hant's own 墜落/敗落
+# don't match -- not worth special-casing since substituting an
+# already-correct position with a luò homophone is still correct).
+# Checked every one of these occurrences' context: all are "to fall/set/
+# decline" (日頭落下/日头落下 "the sun set", 落了空 "came to nothing",
+# 敗落/败落 "declined/fell into ruin", 墜落/坠落 "fell/plunged", 脫落/脱落
+# "came off"), never the genuinely colloquial là sense (e.g. "丟三落四/丢
+# 三落四", "left behind" -- not attested anywhere in this corpus). One
+# exception, Deuteronomy 23:11's "日落了" ("the sun had set"), is already
+# correctly luò by pypinyin (apparently via a direct 日落 dictionary
+# entry) -- harmless to also substitute there, same reasoning as above.
+# Substituted with a single-character homophone, 洛 (luò -- unambiguous,
+# single-reading, common via place names like 洛杉磯/洛杉矶 "Los
+# Angeles"), identical in both scripts.
+def luo_substitution(text: str, i: int) -> bool:
+    """i is the index of a 落 that might be immediately followed by 下 or
+    了. Returns True if so (substitute 洛 at i), or False to leave it as
+    the default (correct everywhere else) luò."""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    return after1 in "下了"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2671,6 +2699,7 @@ def process(lang):
     shen2_char = "甚"  # identical in both scripts, but only ever fires in zh-hant -- see shen2_substitution's own comment
     xue_char = "血"  # identical in both scripts
     xue1_char = "削"  # identical in both scripts
+    luo_char = "落"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2685,7 +2714,7 @@ def process(lang):
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
-        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0,
+        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2761,6 +2790,7 @@ def process(lang):
                     and shen2_char not in t
                     and xue_char not in t
                     and xue1_char not in t
+                    and luo_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3212,6 +3242,12 @@ def process(lang):
                     if xue1_substitution(t, i):
                         new_chars[i] = "靴"
                         stats["xue1"] += 1
+                        changed = True
+                for m in re.finditer(luo_char, t):
+                    i = m.start()
+                    if luo_substitution(t, i):
+                        new_chars[i] = "洛"
+                        stats["luo4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
