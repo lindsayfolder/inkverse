@@ -2480,6 +2480,35 @@ def shen2_substitution(text: str, i: int) -> bool:
     return after1 in "麼么"
 
 
+# 血 -- pypinyin already gets the overwhelming majority of this corpus's
+# 527 occurrences right by context (confirmed: the literary xuè, as in
+# 血氣/血肉/羊羔的血, is correct and left untouched everywhere it's given).
+# But it wrongly falls back to the colloquial xiě for every one of the 39
+# occurrences of 流血 (liúxuè, "to shed blood"/"bloodshed" -- all 39
+# checked are this same formal, literary idiom: 殺人流血/杀人流血 "to
+# murder and shed blood", 流血的罪/冤/事/仇/報, never a casual "cut
+# yourself and bleed" sense). A 40th xiě occurrence, Proverbs 30:33's
+# "出血" (chūxiě, "to bleed" -- a nosebleed), is a genuinely different,
+# correctly-colloquial compound and is left alone; the narrow "preceded
+# by 流" check below doesn't touch it.
+#
+# No safe single-character xuè homophone exists among common characters
+# (血 itself aside, pypinyin's own dictionary lists almost nothing else at
+# this reading above the rarest CJK-extension ideographs) except one:
+# 謔/谑 (xuè, "to joke/jest" -- unambiguous, single-reading, moderately
+# common via 戲謔/戏谑 "to tease"), in Big5/GB2312 respectively.
+XUE_HOMOPHONE = {"zh-hant": "謔", "zh-hans": "谑"}
+
+
+def xue4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 血 that might be the second character of 流血
+    (liúxuè, "to shed blood"). Returns True if so (substitute at i), or
+    False to leave it as the default reading pypinyin already gives
+    correctly everywhere else."""
+    before1 = text[i - 1] if i > 0 else ""
+    return before1 == "流"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2623,6 +2652,7 @@ def process(lang):
     yao_char = "要"  # identical in both scripts
     qie_char = QIE_CHAR
     shen2_char = "甚"  # identical in both scripts, but only ever fires in zh-hant -- see shen2_substitution's own comment
+    xue_char = "血"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2637,7 +2667,7 @@ def process(lang):
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
-        "yao1": 0, "qie1": 0, "shen2b": 0,
+        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2711,6 +2741,7 @@ def process(lang):
                     and yao_char not in t
                     and qie_char not in t
                     and shen2_char not in t
+                    and xue_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3150,6 +3181,12 @@ def process(lang):
                     if shen2_substitution(t, i):
                         new_chars[i] = "神"
                         stats["shen2b"] += 1
+                        changed = True
+                for m in re.finditer(xue_char, t):
+                    i = m.start()
+                    if xue4_substitution(t, i):
+                        new_chars[i] = XUE_HOMOPHONE[lang]
+                        stats["xue4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
