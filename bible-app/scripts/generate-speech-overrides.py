@@ -2916,6 +2916,119 @@ def she4_substitution(text: str, i: int, lang: str) -> bool:
     return False
 
 
+# 卷 (juàn, "a volume/scroll" -- 書卷/书卷 "scroll" [35], 古卷/古卷 "ancient
+# manuscript/textual variant" [69], 經卷/经卷 "scripture scroll", 案卷/案卷
+# "records", 一卷/一卷 "a volume", 皮卷/皮卷 "leather scroll", 按卷上/按卷上
+# [Zechariah 5:3] and 前卷上/前卷上 [Jeremiah 18:32] "[what is written] on
+# the scroll") vs 卷/卷 (juǎn, "to roll/curl" -- 捲起/卷起 "rolled up",
+# 捲刃/卷刃 "the blade curls/dulls", etc). In TRADITIONAL text this is the
+# same split as 舍/捨 and 干/幹 above: the juǎn meaning is always spelled
+# with the separate character 捲 instead (confirmed: every zh-hant 捲
+# occurrence, 10 of them, is a genuine "roll" verb, and every bare 卷
+# occurrence, exhaustively checked, is a volume/scroll noun), so the fix
+# there is unconditional. In SIMPLIFIED text 卷 does double duty (捲merged
+# into it): 書卷/一卷/經卷/案卷/皮卷 are already read correctly (juàn) by
+# pypinyin's own phrase dictionary and left untouched; only 古卷 (its
+# single biggest source, 69 of this fix's occurrences) and the two rarer
+# "X卷上" phrases default wrong and need the override. Substituted with 眷
+# (juàn, unambiguous, single-reading, common via 眷顧/眷顾 "to show
+# favor").
+JUAN4_HANS_LEADING = {"古", "按", "前"}
+
+
+def juan4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of 卷. True for the "juàn" reading (volume/scroll),
+    False to leave it as the default "juǎn" (to roll). Always True in
+    zh-hant; a context classifier in zh-hans."""
+    if lang == "zh-hant":
+        return True
+    before1 = text[i - 1] if i > 0 else ""
+    if before1 == "古":
+        return True
+    if before1 in ("按", "前") and i + 1 < len(text) and text[i + 1] == "上":
+        return True
+    return False
+
+
+# 供 (gòng, "to serve/hold a post" -- 供職/供职 "to serve in office" [32
+# occurrences], or "an offering" -- 供獻/供献 "an offering" [9]) vs 供
+# (gōng, "to supply/provide" -- the dominant default, 供給/供给, 供應/供应,
+# etc.). Found via the hant-vs-hans pypinyin comparison method: zh-hans's
+# own 供职/供献 are already correctly gòng by pypinyin's phrase dictionary,
+# but zh-hant has no equivalent entry for either traditional spelling, so
+# both fall back to the default gōng -- zh-hant-only, the same shape as
+# 耶和華/答應 above. Substituted with 共 (gòng, unambiguous, single-
+# reading, common via 一共 "altogether"), identical in both scripts.
+GONG4_TRAILING = {"職", "獻"}
+
+
+def gong4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 供 that might start traditional-spelled 供職 or
+    供獻. Returns True if so (substitute 共 at i), or False to leave it as
+    the default (correct everywhere else, both scripts) gōng."""
+    return i + 1 < len(text) and text[i + 1] in GONG4_TRAILING
+
+
+# 少壯/少壮 (shàozhuàng, "young and vigorous" -- always describing a young
+# lion in this corpus, e.g. Amos 3:4, Ezekiel 19's "少壯獅子/少壮狮子"
+# "young lion"). 26 occurrences, zh-hant-only bug (zh-hans's 少壮 is
+# already correctly shào by its phrase dictionary; zh-hant has no
+# equivalent entry, falling back to the dominant default shǎo, "few/
+# little" -- the same shape as 供職/供獻 above). Substituted with 紹/绍
+# (shào, unambiguous, single-reading, common via 介紹/介绍 "to
+# introduce").
+SHAO4_WORD = {"zh-hant": "少壯", "zh-hans": "少壮"}
+
+
+def shao4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 少 that might start 少壯/少壮 (TRADITIONAL
+    spelling only -- zh-hans is already correct, so this never fires
+    there). Returns True if so (substitute 紹/绍 at i), or False to leave
+    it as the default (correct everywhere else, both scripts) shǎo."""
+    return lang == "zh-hant" and text[i : i + 2] == SHAO4_WORD[lang]
+
+
+# 更換/更换 (gēnghuàn, "to change/replace") -- 10 occurrences, zh-hant-only
+# bug (zh-hans's 更换 is already correctly gēng by its phrase dictionary;
+# zh-hant has no equivalent entry, falling back to the dominant default
+# gèng, "more/further" -- the same shape as 少壯/供職 above). Substituted
+# with 耕 (gēng, unambiguous, single-reading, common via 耕種/耕种 "to
+# cultivate"), identical in both scripts.
+GENGHUAN_WORD = "更換"  # TRADITIONAL only -- zh-hans is already correct
+
+
+def geng1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 更 that might start traditional-spelled 更換.
+    Returns True if so (substitute 耕 at i), or False to leave it as the
+    default (correct everywhere else, both scripts) gèng."""
+    return text[i : i + len(GENGHUAN_WORD)] == GENGHUAN_WORD
+
+
+# 無干/无干 (wúgān, "unrelated/none of one's business" -- also 相干/相干
+# "relevant", 干犯/干犯 "to transgress", all genuinely gān, left untouched
+# since already correct). 無干 specifically, 10 occurrences, is a
+# zh-hant-only bug: zh-hans's own 无干 is already correctly gān by its
+# phrase dictionary; zh-hant has no equivalent entry, falling back to
+# gàn. (This 干 is itself the "shield/to concern" character, distinct
+# from 乾, "dry", and 幹, "to do/trunk" -- both always spelled separately
+# in this corpus, confirmed exhaustively: 221 occurrences of 乾, all
+# genuine "dry"; 7 of 幹, all genuine "to do". Those other proper-name-
+# adjacent bare-干 contexts this same search turned up, like 亞干/亚干
+# "Achan" and 隱干寧/隐干宁 "En-gannim", are transliterations without a
+# clear correct convention either way and are left alone, the same
+# reasoning as 哈達/哈达 above.) Substituted with 甘 (gān, unambiguous,
+# single-reading, common via 甘心 "willing"), identical in both scripts.
+WUGAN_WORD = "無干"  # TRADITIONAL only -- zh-hans is already correct
+
+
+def gan1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 干 that might be the second character of
+    traditional-spelled 無干 (i.e. immediately preceded by 無). Returns
+    True if so (substitute 甘 at i), or False to leave it as the default
+    (correct everywhere else, both scripts) gàn."""
+    return i > 0 and text[i - 1 : i + 1] == WUGAN_WORD
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3076,6 +3189,11 @@ def process(lang):
     bei1_char = "背"  # identical in both scripts, but only ever fires in zh-hant -- see bei1_substitution's own comment
     tu4_char = "吐"  # identical in both scripts, but only ever fires in zh-hant -- see tu4_substitution's own comment
     she_char = "舍"  # identical in both scripts -- see she4_substitution's own comment
+    juan_char = "卷"  # identical in both scripts -- see juan4_substitution's own comment
+    gong_char = "供"  # identical in both scripts, but only ever fires in zh-hant -- see gong4_substitution's own comment
+    shao_char = "少"  # identical in both scripts, but only ever fires in zh-hant -- see shao4_substitution's own comment
+    geng_char = "更"  # identical in both scripts, but only ever fires in zh-hant -- see geng1_substitution's own comment
+    gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3093,6 +3211,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3183,6 +3302,11 @@ def process(lang):
                     and bei1_char not in t
                     and tu4_char not in t
                     and she_char not in t
+                    and juan_char not in t
+                    and (lang != "zh-hant" or gong_char not in t)
+                    and (lang != "zh-hant" or shao_char not in t)
+                    and (lang != "zh-hant" or geng_char not in t)
+                    and (lang != "zh-hant" or gan_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -3729,6 +3853,37 @@ def process(lang):
                         new_chars[i] = "社"
                         stats["she4"] += 1
                         changed = True
+                for m in re.finditer(juan_char, t):
+                    i = m.start()
+                    if juan4_substitution(t, i, lang):
+                        new_chars[i] = "眷"
+                        stats["juan4b"] += 1
+                        changed = True
+                if lang == "zh-hant":
+                    for m in re.finditer(gong_char, t):
+                        i = m.start()
+                        if gong4_substitution(t, i):
+                            new_chars[i] = "共"
+                            stats["gong4"] += 1
+                            changed = True
+                    for m in re.finditer(shao_char, t):
+                        i = m.start()
+                        if shao4_substitution(t, i, lang):
+                            new_chars[i] = "紹"
+                            stats["shao4"] += 1
+                            changed = True
+                    for m in re.finditer(geng_char, t):
+                        i = m.start()
+                        if geng1_substitution(t, i):
+                            new_chars[i] = "耕"
+                            stats["geng1"] += 1
+                            changed = True
+                    for m in re.finditer(gan_char, t):
+                        i = m.start()
+                        if gan1_substitution(t, i):
+                            new_chars[i] = "甘"
+                            stats["gan1b"] += 1
+                            changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
