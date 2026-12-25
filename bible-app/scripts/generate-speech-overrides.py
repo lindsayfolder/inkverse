@@ -2554,6 +2554,66 @@ def luo_substitution(text: str, i: int) -> bool:
     return after1 in "下了"
 
 
+# 分 (fēn, "to divide/separate" -- the dominant reading in this corpus:
+# 分開/分开 "to divide/separate" on its own, 分為/分为 "divided into",
+# 分別/分别 "to distinguish", bare verb usage) vs 分 (fèn, a noun suffix --
+# 名分/名分 "status", 本分/本分 "duty", 身分/身分 "identity", 分外/分外
+# "exceedingly", 分量/分量 "weight/amount", 年分/年分 "a given year" --
+# also genuinely common here). pypinyin gets the fèn-noun compounds right,
+# and gets every bare 分 right too -- except for 5 occurrences across this
+# whole corpus where 分 is immediately preceded by 水 ("water"): a 水分
+# ("moisture", a fèn-noun in modern Chinese) dictionary entry hijacks the
+# segmentation even though none of these 5 are that word. Checked every
+# one of them individually: Genesis 1:6 "將水分為上下/将水分为上下" ("let
+# it divide the waters from the waters"), Genesis 1:7 "空氣以上的水分開
+# 了/空气以上的水分开了" ("the waters which were above the firmament"),
+# Exodus 14:16 "把水分開/把水分开" ("divide it"), Isaiah 63:12 "將水分開/
+# 将水分开" ("divided the water before them") are all genuinely fēn
+# (divide) misread as fèn; the fifth, Job 38:25 "誰為雨水分道/谁为雨水分
+# 道" ("divided a watercourse"), happens to already be correctly fēn by
+# pypinyin despite the same 水-preceding shape -- harmless to also
+# substitute there, same reasoning as 落's own one already-correct
+# exception above. Substituted with a single-character homophone, 芬
+# (fēn -- unambiguous, single-reading, common via 芬蘭/芬兰 "Finland" and
+# 芬芳 "fragrant"), identical in both scripts.
+def fen1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 分 that might be immediately preceded by 水.
+    Returns True if so (substitute 芬 at i), or False to leave it as the
+    default (correct everywhere else) fēn/fèn."""
+    return i > 0 and text[i - 1] == "水"
+
+
+# 似 (sì, "to resemble/be like" -- the dominant reading in this corpus, and
+# the one pypinyin gets right for its most common compounds: 相似/好似/
+# 恰似/宛似/貌似/类似/似乎, and even 相似的 (the 的 there is a separate
+# trailing particle, not the grammatical suffix below -- confirmed, see
+# next sentence) all correctly sì. The rare shì reading is a narrow
+# grammatical suffix, "X似的" ("as if X"), attached directly after a noun
+# or clause -- not attested anywhere in this corpus at all (exhaustively
+# checked all 41-43 occurrences across both scripts). Despite that,
+# pypinyin defaults several compounds it doesn't recognize to the rare shì
+# anyway: 勝似/胜似 and 強似/强似 ("better/stronger than" -- zh-hant only;
+# zh-hans's own dictionary happens to already get these two right), 苦似
+# ("as bitter as"), 新似 ("new as"), and 乃似 ("the tongue is like...",
+# Proverbs 10:20's "義人的舌乃似高銀/义人的舌乃似高银") -- all genuinely sì,
+# all misread shì. Matched by the preceding character (識別字集 the same
+# shape as 刀/削 and 水/分 above): substituting is harmless even on
+# zh-hans's two already-correct positions, same reasoning as 落's own
+# already-correct exception. Substituted with a single-character
+# homophone, 祀 (sì -- unambiguous, single-reading, common via 祭祀
+# "sacrifice/worship" -- fittingly on-theme too), identical in both
+# scripts.
+SI4_LEADING = "新強强勝胜苦乃"
+
+
+def si4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 似 that might be immediately preceded by one of
+    the known-genuine sì-leading characters this corpus actually uses.
+    Returns True if so (substitute 祀 at i), or False to leave it as the
+    default (correct everywhere else) sì/shì."""
+    return i > 0 and text[i - 1] in SI4_LEADING
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2700,6 +2760,8 @@ def process(lang):
     xue_char = "血"  # identical in both scripts
     xue1_char = "削"  # identical in both scripts
     luo_char = "落"  # identical in both scripts
+    fen_char = "分"  # identical in both scripts
+    si4_char = "似"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2714,7 +2776,7 @@ def process(lang):
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
-        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0,
+        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2791,6 +2853,8 @@ def process(lang):
                     and xue_char not in t
                     and xue1_char not in t
                     and luo_char not in t
+                    and fen_char not in t
+                    and si4_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3248,6 +3312,18 @@ def process(lang):
                     if luo_substitution(t, i):
                         new_chars[i] = "洛"
                         stats["luo4"] += 1
+                        changed = True
+                for m in re.finditer(fen_char, t):
+                    i = m.start()
+                    if fen1_substitution(t, i):
+                        new_chars[i] = "芬"
+                        stats["fen1"] += 1
+                        changed = True
+                for m in re.finditer(si4_char, t):
+                    i = m.start()
+                    if si4_substitution(t, i):
+                        new_chars[i] = "祀"
+                        stats["si4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
