@@ -1026,13 +1026,16 @@ button { font-family: inherit; }
    a reader's request (matching a reference screenshot). Went through
    #1A1D27/#354154, then #344258, settled on this #111C23/#496675 pair at
    a later reference sample. .plan-card--more (the "more plans" cards,
-   not yet started) gets its own slightly lighter #192832 background,
-   same border. */
+   not yet started) first got its own slightly lighter #192832 background,
+   same border -- then a further reference sample (the same one used for
+   the book badge's own dark chip) showed it should be darker/more muted
+   than that, closer to #121C25, colors sampled directly from the image;
+   border stays the shared #496675. */
 :root[data-theme="dark"] .plan-card { background: #111C23; border-color: #496675; }
-:root[data-theme="dark"] .plan-card.plan-card--more { background: #192832; }
+:root[data-theme="dark"] .plan-card.plan-card--more { background: #121C25; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .plan-card { background: #111C23; border-color: #496675; }
-  :root:not([data-theme="light"]) .plan-card.plan-card--more { background: #192832; }
+  :root:not([data-theme="light"]) .plan-card.plan-card--more { background: #121C25; }
 }
 .plan-top { display: flex; align-items: center; gap: 12px; }
 /* The in-progress rows nest their title/meta/bar in .plan-main beside the
