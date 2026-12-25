@@ -2687,6 +2687,35 @@ def ji1_substitution(text: str, i: int) -> bool:
     return i + 1 < len(text) and text[i + 1] == "乎"
 
 
+# 載/载 (zài, "to record/carry" -- the dominant reading, correct for every
+# other occurrence in this corpus: 記載/记载 "recorded", 裝載/装载
+# "loaded/carried", 載入/载入 "entered into [a record]", 所載/所载 "as
+# recorded"). The rare zǎi reading is the classical measure word for a
+# year/period of time (as in 三年五載/三年五载 "three to five years",
+# 一年半載/一年半载 "a year or so") -- genuinely attested in this corpus's
+# only three occurrences of "一載/一载、二載/二载、半載/半载" (Daniel 7:25,
+# Daniel 12:7, both "圣民必交付他手一载、二载、半载" -- "[the saints] shall
+# be given into his hand... for a time, times, and the dividing of time";
+# Revelation 12:14's own "一載二載半載/一载二载半载" without the commas),
+# where 一載/一载, 二載/二载 and 半載/半载 are each a time-period count
+# ("a year/time", "two years/times", "half a year/time"), not the verb.
+# pypinyin's own phrase dictionary does recognize 半载/一年半载 as zǎi in
+# isolation, but not reliably in this corpus's actual sentence context
+# (confirmed: every single occurrence across these 3 verses, including
+# the trailing 半載/半载, is misread zài). Matched by the preceding
+# character, the same shape as 落/分/似/幾 above. Substituted with a
+# single-character homophone, 宰 (zǎi -- unambiguous, single-reading,
+# common via 主宰 "sovereign/to rule"), identical in both scripts.
+ZAI3_LEADING = "一二半"  # identical in both scripts
+
+
+def zai3_substitution(text: str, i: int) -> bool:
+    """i is the index of a 載/载 that might be immediately preceded by 一,
+    二, or 半. Returns True if so (substitute 宰 at i), or False to leave
+    it as the default (correct everywhere else) zài."""
+    return i > 0 and text[i - 1] in ZAI3_LEADING
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2838,6 +2867,7 @@ def process(lang):
     sheng4_char = "乘"  # identical in both scripts
     zuan4_char = "鑽" if lang == "zh-hant" else "钻"
     ji1_char = "幾" if lang == "zh-hant" else "几"
+    zai3_char = "載" if lang == "zh-hant" else "载"
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2853,7 +2883,7 @@ def process(lang):
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
-        "sheng4": 0, "zuan4": 0, "ji1": 0,
+        "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2935,6 +2965,7 @@ def process(lang):
                     and sheng4_char not in t
                     and zuan4_char not in t
                     and ji1_char not in t
+                    and zai3_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3422,6 +3453,12 @@ def process(lang):
                     if ji1_substitution(t, i):
                         new_chars[i] = "基"
                         stats["ji1"] += 1
+                        changed = True
+                for m in re.finditer(zai3_char, t):
+                    i = m.start()
+                    if zai3_substitution(t, i):
+                        new_chars[i] = "宰"
+                        stats["zai3"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
