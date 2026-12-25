@@ -2868,6 +2868,54 @@ def mu2_substitution(text: str, i: int, lang: str):
     return i, i + len(word), MU2_SYNONYM[lang]
 
 
+# 舍 (shè, "house/dwelling" -- 舍客勒/舍客勒 "shekel" [128 occurrences],
+# 鄰舍/邻舍 "neighbor" [~120], 亞舍拉/亚舍拉 "Asherah" [15], 舍伯那/舍伯那
+# "Shebna" [9], 舍下/舍下 "my humble home" [3], 不守舍/不守舍 "distracted,
+# lit. soul not guarding the body" [3], 舍伊拉/舍伊拉 "Sheerah"/乌羡舍伊拉
+# "Uzzen-sheerah" [2, 1 Chronicles 7:24]) vs 舍/舍 (shě, "to give up/
+# abandon" -- 舍己/舍己, 舍命/舍命, 舍棄/舍弃, 施舍/施舍, 舍不得/舍不得,
+# etc.). In TRADITIONAL text this character is ALWAYS the shè (house)
+# meaning -- the shě (give up) meaning is always spelled with the
+# separate character 捨 instead (confirmed: every zh-hant 捨 occurrence,
+# 53 of them, is a genuine "give up" context, and every bare 舍 occurrence
+# -- 264 of them, aligned-verse check -- is a house/dwelling/
+# transliteration one), so pypinyin's wrong shě default for bare zh-hant
+# 舍 can simply always be overridden. In SIMPLIFIED text 舍 does double
+# duty for both meanings (捨 was merged into it), so needs an actual
+# classifier: every shè-meaning compound above is matched explicitly (by
+# the trailing/leading character that's unique to it in this corpus --
+# none of them coincide with any shě-meaning word here), and everything
+# else (the shě words listed above, already read correctly by pypinyin's
+# own default) is left untouched. Found via the same hant-vs-hans
+# pypinyin comparison method that found 耶和華/耶穌, but unlike that
+# find, this bug also affects zh-hans itself for the shè-meaning words --
+# there's no single simplified dictionary entry missing, just several
+# uncommon/Biblical-register shè compounds pypinyin's phrase dictionary
+# doesn't recognize, so it falls back to the character's dominant shě
+# reading for each of them individually. Substituted with 社 (shè,
+# unambiguous, single-reading, common via 社會/社会 "society"), identical
+# in both scripts.
+SHE4_TRAILING = {"伯", "客", "下", "伊"}  # 舍伯那, 舍客勒, 舍下, 舍伊拉/乌羡舍伊拉
+
+
+def she4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of 舍. True for the "shè" reading (house/dwelling/
+    transliteration -- see comment above), False to leave it as the
+    default "shě" (to give up). Always True in zh-hant; a context
+    classifier in zh-hans."""
+    if lang == "zh-hant":
+        return True
+    before1 = text[i - 1] if i > 0 else ""
+    after1 = text[i + 1] if i + 1 < len(text) else ""
+    if after1 in SHE4_TRAILING:
+        return True
+    if before1 in ("邻", "守"):
+        return True
+    if before1 == "亚" and after1 == "拉":
+        return True
+    return False
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3027,6 +3075,7 @@ def process(lang):
     mo4b_char = "抹"  # identical in both scripts, but only ever fires in zh-hant -- see mo4_substitution's own comment
     bei1_char = "背"  # identical in both scripts, but only ever fires in zh-hant -- see bei1_substitution's own comment
     tu4_char = "吐"  # identical in both scripts, but only ever fires in zh-hant -- see tu4_substitution's own comment
+    she_char = "舍"  # identical in both scripts -- see she4_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3043,7 +3092,7 @@ def process(lang):
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
-        "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0,
+        "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3133,6 +3182,7 @@ def process(lang):
                     and mo4b_char not in t
                     and bei1_char not in t
                     and tu4_char not in t
+                    and she_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3672,6 +3722,12 @@ def process(lang):
                     if tu4_substitution(t, i):
                         new_chars[i] = "兔"
                         stats["tu4"] += 1
+                        changed = True
+                for m in re.finditer(she_char, t):
+                    i = m.start()
+                    if she4_substitution(t, i, lang):
+                        new_chars[i] = "社"
+                        stats["she4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
