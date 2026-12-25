@@ -2739,6 +2739,35 @@ MU2_SYNONYM = {"zh-hant": "樣子", "zh-hans": "样子"}
 GUI_PRECEDING = {"zh-hant": "規", "zh-hans": "规"}
 
 
+# 耶 -- this corpus's single biggest find. The default/dominant reading
+# for every other name this character transliterates (耶路撒冷/耶路撒冷
+# "Jerusalem", 耶布斯/耶布斯 "Jebus", 耶西/耶西 "Jesse", 耶拉篾/耶拉篾
+# "Jerahmeel", etc.) is yé, in both scripts alike -- genuinely correct,
+# left untouched. But 耶和華/耶和华 ("Yēhéhuá", the LORD's name -- 6,982
+# occurrences) and 耶穌/耶稣 ("Yēsū", Jesus -- 1,640 occurrences) are a
+# separate, specific transliteration convention using yē instead, and
+# pypinyin's phrase dictionary only carries the SIMPLIFIED entries for
+# both (耶和华, 耶稣) -- it has no equivalent TRADITIONAL entries at all,
+# so every single zh-hant occurrence of 耶和華/耶穌 (all 8,622 of them,
+# confirmed: this corpus's zh-hant 耶和華+耶穌 count exactly equals
+# zh-hans's own yē-read count, with zero exceptions on either side) falls
+# back to the bare character's dominant yé instead of the correct yē.
+# zh-hans needs no fix at all here -- confirmed by direct count, every
+# one of its own 8,622 耶和华/耶稣 occurrences is already yē. Matched by
+# the two trailing characters (和華) or one (穌) -- written as the literal
+# TRADITIONAL strings, so this check naturally never matches zh-hans's
+# own 和华/稣 spelling and never fires there, the same shape as 甚/甚麼's
+# own zh-hant-only scoping above (no explicit lang branch needed).
+# Substituted with a single-character homophone, 椰 (yē -- unambiguous,
+# single-reading, common via 椰子 "coconut"), identical in both scripts.
+def ye1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 耶 that might start 耶和華 or 耶穌 (TRADITIONAL
+    spelling only -- see comment above for why this never matches
+    zh-hans). Returns True if so (substitute 椰 at i), or False to leave
+    it as the default (correct everywhere else, both scripts) yé."""
+    return text[i + 1 : i + 3] == "和華" or (i + 1 < len(text) and text[i + 1] == "穌")
+
+
 def mu2_substitution(text: str, i: int, lang: str):
     """i is the index of a 模 that might start 模樣/模样 (mú, "appearance").
     Returns (start, end, synonym) if so, or None to leave it as the
@@ -2905,6 +2934,7 @@ def process(lang):
     ji1_char = "幾" if lang == "zh-hant" else "几"
     zai3_char = "載" if lang == "zh-hant" else "载"
     mu2_char = "模"  # identical in both scripts
+    ye1_char = "耶"  # identical in both scripts, but only ever fires in zh-hant -- see ye1_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2920,7 +2950,7 @@ def process(lang):
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
-        "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0,
+        "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3004,6 +3034,7 @@ def process(lang):
                     and ji1_char not in t
                     and zai3_char not in t
                     and mu2_char not in t
+                    and ye1_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3507,6 +3538,12 @@ def process(lang):
                         for k in range(start + 1, end):
                             new_chars[k] = ""
                         stats["mu2"] += 1
+                        changed = True
+                for m in re.finditer(ye1_char, t):
+                    i = m.start()
+                    if ye1_substitution(t, i):
+                        new_chars[i] = "椰"
+                        stats["ye1"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
