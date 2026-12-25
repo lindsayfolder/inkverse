@@ -2614,6 +2614,53 @@ def si4_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1] in SI4_LEADING
 
 
+# 乘 (chéng, "to ride/multiply" -- the dominant reading, and the one
+# pypinyin gets right for all 10 of this corpus's "to ride upon" verb
+# occurrences: 乘旋風/乘旋风 "rode the whirlwind", 乘馬/乘马 "rode on
+# horses", 乘駕/乘驾 "rode upon", 乘船/乘船 "sailed in a ship"). The rare
+# shèng reading is the classical measure word for a horse-drawn vehicle
+# (as in 千乘之國/千乘之国 "a kingdom of a thousand chariots") -- pypinyin
+# doesn't appear to carry this reading at all (confirmed: it gives chéng
+# even for that textbook idiom in isolation), so it also misreads this
+# corpus's own one occurrence, Song of Solomon 3:9's "一乘華轎/一乘华轿"
+# ("King Solomon made himself a chariot/palanquin" -- 一乘, "one
+# [vehicle]", is this same classical measure-word usage). A true one-off:
+# checked, this corpus's only "一乘" anywhere in either script. Substituted
+# with a single-character homophone, 剩 (shèng -- unambiguous,
+# single-reading, common via 剩下 "left over"), identical in both scripts.
+SHENG4_ONEOFF = "一乘"  # identical in both scripts
+
+
+def sheng4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 乘 that might be the corpus's one genuine shèng
+    (measure-word) occurrence. Returns True if so (substitute 剩 at i), or
+    False to leave it as the default (correct everywhere else) chéng."""
+    return i > 0 and text[i - 1 : i + 1] == SHENG4_ONEOFF
+
+
+# 鑽/钻 (zuān, "to drill/bore into" -- the dominant reading, and correct
+# for this corpus's one verb occurrence, 2 Kings 12:9's "鑽了一個窟窿/钻了
+# 一个窟窿" "bored a hole"). The noun reading, zuàn ("diamond" -- as in
+# 金剛鑽/金刚钻, the idiom "没有金刚钻，别揽瓷器活"), is what pypinyin
+# already gets right for that exact idiom -- but this corpus's own two
+# occurrences, Ezekiel 3:9 and Jeremiah 17:1, both spell the same word
+# 金鋼鑽/金钢钻 (鋼/钢 "steel", a homophone of 剛/刚 "hard/strong" the
+# translators evidently used interchangeably here), which pypinyin's
+# dictionary doesn't recognize as the same compound -- so it falls back to
+# the bare character's dominant zuān instead of the correct zuàn. Matched
+# by the two preceding characters. Substituted with a single-character
+# homophone, 攥 (zuàn -- unambiguous, single-reading, "to clutch/grasp"),
+# identical in both scripts.
+JINGANG_PRECEDING = {"zh-hant": "金鋼", "zh-hans": "金钢"}
+
+
+def zuan4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 鑽/钻 that might be immediately preceded by
+    金鋼/金钢. Returns True if so (substitute 攥 at i), or False to leave
+    it as the default (correct everywhere else) zuān."""
+    return i >= 2 and text[i - 2 : i] == JINGANG_PRECEDING[lang]
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2762,6 +2809,8 @@ def process(lang):
     luo_char = "落"  # identical in both scripts
     fen_char = "分"  # identical in both scripts
     si4_char = "似"  # identical in both scripts
+    sheng4_char = "乘"  # identical in both scripts
+    zuan4_char = "鑽" if lang == "zh-hant" else "钻"
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2777,6 +2826,7 @@ def process(lang):
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
+        "sheng4": 0, "zuan4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2855,6 +2905,8 @@ def process(lang):
                     and luo_char not in t
                     and fen_char not in t
                     and si4_char not in t
+                    and sheng4_char not in t
+                    and zuan4_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3324,6 +3376,18 @@ def process(lang):
                     if si4_substitution(t, i):
                         new_chars[i] = "祀"
                         stats["si4"] += 1
+                        changed = True
+                for m in re.finditer(sheng4_char, t):
+                    i = m.start()
+                    if sheng4_substitution(t, i):
+                        new_chars[i] = "剩"
+                        stats["sheng4"] += 1
+                        changed = True
+                for m in re.finditer(zuan4_char, t):
+                    i = m.start()
+                    if zuan4_substitution(t, i, lang):
+                        new_chars[i] = "攥"
+                        stats["zuan4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
