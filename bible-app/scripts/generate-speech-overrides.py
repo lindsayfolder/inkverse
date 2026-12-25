@@ -3084,6 +3084,34 @@ def hao4_substitution(text: str, i: int, lang: str) -> bool:
     return False
 
 
+# 蒙著/蒙着 (méngzhe, "covering" -- 蒙 "to cover", méng, correct and the
+# dominant default everywhere else: 蒙召/蒙恩/蒙福/蒙塵/蒙住/蒙蔽/启蒙/蒙古
+# were all checked directly and are already correct in both scripts, left
+# untouched). This one is the mirror image of every other bug this
+# session: a SIMPLIFIED-only gap, not traditional. Traditional "蒙著"
+# reads correctly (méng + zhù, 著 itself read as a separate, correct
+# zhù here); simplified "蒙着" mis-segments as a different, unrelated
+# word pypinyin's dictionary does know (著/着 misread as zháo, dragging
+# 蒙 down to its own "to deceive/dazed" reading, mēng, with it) -- zh-hant
+# needs no fix. 16 occurrences across 15 verses (1 Corinthians 11:6 has
+# two), all genuinely "covering" something (a head, a face, eyes, lips):
+# 1 Corinthians 11:4-7, 11:13, 2 Samuel 19:4, Esther 6:12, Mark 14:65,
+# Luke 22:64, Ezekiel 24:17, 24:22, Leviticus 13:45, Song of Solomon 1:7,
+# Genesis 38:14-15. Substituted with 檬 (méng -- unambiguous,
+# single-reading, common via 檸檬/柠檬 "lemon"), identical in both
+# scripts.
+MENGZHE_WORD = {"zh-hant": "蒙著", "zh-hans": "蒙着"}
+
+
+def meng2_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 蒙 that might start simplified-spelled 蒙着
+    (TRADITIONAL spelling already reads correctly -- see comment above
+    for why this never needs to fire there). Returns True if so
+    (substitute 檬 at i), or False to leave it as the default (correct
+    everywhere else, both scripts) méng."""
+    return lang == "zh-hans" and text[i : i + len(MENGZHE_WORD[lang])] == MENGZHE_WORD[lang]
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3099,7 +3127,7 @@ SUBS = {
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
         "nan2": "男", "nan4": "禍",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
-        "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩", "hao4": "昊",
+        "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩", "hao4": "昊", "meng2": "檬",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "决", "jiao": "叫",
@@ -3115,7 +3143,7 @@ SUBS = {
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
         "nan2": "男", "nan4": "祸",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
-        "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩", "hao4": "昊",
+        "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩", "hao4": "昊", "meng2": "檬",
     },
 }
 CHARS = {
@@ -3250,6 +3278,7 @@ def process(lang):
     geng_char = "更"  # identical in both scripts, but only ever fires in zh-hant -- see geng1_substitution's own comment
     gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
     hao_char = "好"  # identical in both scripts -- see hao4_substitution's own comment
+    meng_char = "蒙"  # identical in both scripts, but only ever fires in zh-hans -- see meng2_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3267,7 +3296,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
-        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "hao4": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "hao4": 0, "meng2": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3364,6 +3393,7 @@ def process(lang):
                     and (lang != "zh-hant" or geng_char not in t)
                     and (lang != "zh-hant" or gan_char not in t)
                     and hao_char not in t
+                    and (lang != "zh-hans" or meng_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -3947,6 +3977,13 @@ def process(lang):
                         new_chars[i] = subs["hao4"]
                         stats["hao4"] += 1
                         changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(meng_char, t):
+                        i = m.start()
+                        if meng2_substitution(t, i, lang):
+                            new_chars[i] = subs["meng2"]
+                            stats["meng2"] += 1
+                            changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
