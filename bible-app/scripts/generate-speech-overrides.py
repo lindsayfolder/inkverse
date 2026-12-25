@@ -2716,6 +2716,42 @@ def zai3_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1] in ZAI3_LEADING
 
 
+# 模 (mó, "model/pattern" -- the dominant reading, correct for every
+# 規模/规模 "scale/scope" and 模範/模范 "role model" occurrence in this
+# corpus). The rare mú reading is the standalone word 模樣/模样
+# ("appearance/shape/likeness"), genuinely attested 4 times: 2 Corinthians
+# 11:13 "基督使徒的模樣/基督使徒的模样" ("apostles of Christ" [in
+# disguise]), Romans 8:29 "祂兒子的模樣/祂儿子的模样" ("conformed to the
+# image of his Son"), Ezekiel 10:22 "他們臉的模樣/他们脸的模样" ("the
+# appearance of their faces"), Isaiah 44:13 "劃了模樣/划了模样" ("marks
+# out its shape") -- all genuinely mú, all misread mó by pypinyin. Two
+# superficially identical character sequences, 2 Kings 16:10's "規模樣式/
+# 规模样式" and Ezekiel 43:11's "規模、樣式/规模、样式", are coincidental:
+# really 規模/规模 ("pattern", ending in 模) immediately followed by an
+# unrelated 樣式/样式 ("style"), not the word 模樣/模样 at all -- guarded
+# against by excluding a preceding 規/规, the same shape as 切/qiē's own
+# "一切成" guard above. No safe single-character homophone exists for mú
+# (the only candidate, 毪, is too obscure to be safe and isn't even in
+# Big5), so this is substituted with a whole-word synonym instead: 模樣/
+# 模样 -> 樣子/样子 (yàngzi, "appearance/shape" -- a common, everyday
+# synonym that fits all 4 contexts).
+MU2_SYNONYM = {"zh-hant": "樣子", "zh-hans": "样子"}
+GUI_PRECEDING = {"zh-hant": "規", "zh-hans": "规"}
+
+
+def mu2_substitution(text: str, i: int, lang: str):
+    """i is the index of a 模 that might start 模樣/模样 (mú, "appearance").
+    Returns (start, end, synonym) if so, or None to leave it as the
+    default (correct everywhere else) mó."""
+    word = "模樣" if lang == "zh-hant" else "模样"
+    if text[i : i + len(word)] != word:
+        return None
+    before1 = text[i - 1] if i > 0 else ""
+    if before1 == GUI_PRECEDING[lang]:
+        return None  # 規模樣式/规模样式, 規模、樣式/规模、样式 -- 規模/规模 + 樣式/样式, not 模樣/模样
+    return i, i + len(word), MU2_SYNONYM[lang]
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2868,6 +2904,7 @@ def process(lang):
     zuan4_char = "鑽" if lang == "zh-hant" else "钻"
     ji1_char = "幾" if lang == "zh-hant" else "几"
     zai3_char = "載" if lang == "zh-hant" else "载"
+    mu2_char = "模"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2883,7 +2920,7 @@ def process(lang):
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
-        "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0,
+        "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2966,6 +3003,7 @@ def process(lang):
                     and zuan4_char not in t
                     and ji1_char not in t
                     and zai3_char not in t
+                    and mu2_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3459,6 +3497,16 @@ def process(lang):
                     if zai3_substitution(t, i):
                         new_chars[i] = "宰"
                         stats["zai3"] += 1
+                        changed = True
+                for m in re.finditer(mu2_char, t):
+                    i = m.start()
+                    result = mu2_substitution(t, i, lang)
+                    if result:
+                        start, end, syn = result
+                        new_chars[start] = syn
+                        for k in range(start + 1, end):
+                            new_chars[k] = ""
+                        stats["mu2"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
