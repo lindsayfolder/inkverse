@@ -2768,6 +2768,93 @@ def ye1_substitution(text: str, i: int) -> bool:
     return text[i + 1 : i + 3] == "和華" or (i + 1 < len(text) and text[i + 1] == "穌")
 
 
+# The same bug (a traditional compound pypinyin's phrase dictionary
+# doesn't carry, even though its simplified counterpart is correct)
+# turned up four more times once found via 耶和華/耶穌 -- found this time
+# systematically: every character common to both scripts was compared for
+# a reading split in one script but not the other, rather than checked
+# one at a time. Each pair below is confirmed the same way: the
+# traditional compound, tested directly, comes out wrong; the simplified
+# one comes out right; and the corpus's own traditional occurrence count
+# for the exact compound matches the simplified side's count of the
+# correct reading exactly, with zero stray occurrences elsewhere needing
+# an exclusion guard.
+#
+# 答應/答应 (dāyìng, "to respond/agree" -- vs 回答/回答 "to answer", dá,
+# correct and untouched, 508 of 523 occurrences). 15 occurrences, all in
+# contexts like "求告，却无人答应"/"求告，卻無人答應" ("cried, but no one
+# answered/responded"). Substituted 答 -> 搭 (dā, unambiguous, via 搭配
+# "to pair/match").
+DAYING_WORD = "答應"
+
+
+def da1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 答 that might start traditional-spelled 答應.
+    Returns True if so (substitute 搭 at i), or False to leave it as the
+    default (correct everywhere else, both scripts) dá."""
+    return text[i : i + len(DAYING_WORD)] == DAYING_WORD
+
+
+# 測度/测度 (cèduó, "to fathom/estimate" -- vs the ordinary noun/verb 度,
+# dù, "degree/to pass [time]", correct and untouched elsewhere). 9
+# occurrences, all "不可測度"/"不可测度", "無法測度"/"无法测度" and similar
+# ("cannot be fathomed"). Substituted 度 -> 奪 (duó, unambiguous, via 奪取
+# "to seize").
+def duo2_substitution(text: str, i: int) -> bool:
+    """i is the index of a 度 that might be the second character of
+    traditional-spelled 測度 (i.e. immediately preceded by 測). Returns
+    True if so (substitute 奪 at i), or False to leave it as the default
+    (correct everywhere else, both scripts) dù."""
+    return i > 0 and text[i - 1] == "測"
+
+
+# 抹牆/抹墙 (mòqiáng, "to plaster a wall" -- vs the ordinary verb 抹, mǒ,
+# "to wipe/apply", correct and untouched elsewhere). 4 occurrences, all
+# Ezekiel's "未泡透灰抹牆的人"/"未泡透灰抹墙的人" ("that daub it with
+# untempered mortar"). Substituted 抹 -> 末 (mò, unambiguous, via 末了
+# "finally/at last" -- already used elsewhere in this file as a different
+# character's own substitute, harmless to reuse for a different original
+# character at a different text position).
+MOQIANG_WORD = "抹牆"
+
+
+def mo4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 抹 that might start traditional-spelled 抹牆.
+    Returns True if so (substitute 末 at i), or False to leave it as the
+    default (correct everywhere else, both scripts) mǒ."""
+    return text[i : i + len(MOQIANG_WORD)] == MOQIANG_WORD
+
+
+# 背負/背负 (bēifù, "to carry/bear" -- vs the ordinary noun 背, bèi, "the
+# back [of the body]", correct and untouched elsewhere). 5 occurrences,
+# all "背負...的罪孽/背负...的罪孽" or "背負...的痛苦/背负...的痛苦"
+# ("bear iniquity/sorrow"). Substituted 背 -> 杯 (bēi, unambiguous, via 杯
+# "cup").
+BEIFU_WORD = "背負"
+
+
+def bei1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 背 that might start traditional-spelled 背負.
+    Returns True if so (substitute 杯 at i), or False to leave it as the
+    default (correct everywhere else, both scripts) bèi."""
+    return text[i : i + len(BEIFU_WORD)] == BEIFU_WORD
+
+
+# 嘔吐/呕吐 (ǒutù, "to vomit" -- vs the ordinary verb 吐, tǔ, "to spit/
+# reveal", correct and untouched elsewhere). 4 occurrences, all "就必嘔吐
+# 出來"/"就必呕吐出来" and similar ("shall vomit it up"). Substituted
+# 吐 -> 兔 (tù, unambiguous, via 兔子 "rabbit").
+OUTU_WORD = "嘔吐"
+
+
+def tu4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 吐 that might start traditional-spelled 嘔吐
+    (i.e. immediately preceded by 嘔). Returns True if so (substitute 兔
+    at i), or False to leave it as the default (correct everywhere else,
+    both scripts) tǔ."""
+    return i > 0 and text[i - 1] == "嘔"
+
+
 def mu2_substitution(text: str, i: int, lang: str):
     """i is the index of a 模 that might start 模樣/模样 (mú, "appearance").
     Returns (start, end, synonym) if so, or None to leave it as the
@@ -2935,6 +3022,11 @@ def process(lang):
     zai3_char = "載" if lang == "zh-hant" else "载"
     mu2_char = "模"  # identical in both scripts
     ye1_char = "耶"  # identical in both scripts, but only ever fires in zh-hant -- see ye1_substitution's own comment
+    da1_char = "答"  # identical in both scripts, but only ever fires in zh-hant -- see da1_substitution's own comment
+    duo2_char = "度"  # identical in both scripts, but only ever fires in zh-hant -- see duo2_substitution's own comment
+    mo4b_char = "抹"  # identical in both scripts, but only ever fires in zh-hant -- see mo4_substitution's own comment
+    bei1_char = "背"  # identical in both scripts, but only ever fires in zh-hant -- see bei1_substitution's own comment
+    tu4_char = "吐"  # identical in both scripts, but only ever fires in zh-hant -- see tu4_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2951,6 +3043,7 @@ def process(lang):
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
+        "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3035,6 +3128,11 @@ def process(lang):
                     and zai3_char not in t
                     and mu2_char not in t
                     and ye1_char not in t
+                    and da1_char not in t
+                    and duo2_char not in t
+                    and mo4b_char not in t
+                    and bei1_char not in t
+                    and tu4_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3544,6 +3642,36 @@ def process(lang):
                     if ye1_substitution(t, i):
                         new_chars[i] = "椰"
                         stats["ye1"] += 1
+                        changed = True
+                for m in re.finditer(da1_char, t):
+                    i = m.start()
+                    if da1_substitution(t, i):
+                        new_chars[i] = "搭"
+                        stats["da1"] += 1
+                        changed = True
+                for m in re.finditer(duo2_char, t):
+                    i = m.start()
+                    if duo2_substitution(t, i):
+                        new_chars[i] = "奪"
+                        stats["duo2"] += 1
+                        changed = True
+                for m in re.finditer(mo4b_char, t):
+                    i = m.start()
+                    if mo4_substitution(t, i):
+                        new_chars[i] = "末"
+                        stats["mo4b"] += 1
+                        changed = True
+                for m in re.finditer(bei1_char, t):
+                    i = m.start()
+                    if bei1_substitution(t, i):
+                        new_chars[i] = "杯"
+                        stats["bei1"] += 1
+                        changed = True
+                for m in re.finditer(tu4_char, t):
+                    i = m.start()
+                    if tu4_substitution(t, i):
+                        new_chars[i] = "兔"
+                        stats["tu4"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
