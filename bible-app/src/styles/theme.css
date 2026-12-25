@@ -218,6 +218,15 @@ button { font-family: inherit; }
    pick -- back to the original theme-color value and leaving it at that,
    rather than keep chasing a closer match. */
 .status-bar-fill { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #c97a12; z-index: 100; pointer-events: none; }
+/* Dark mode only: this has always used the single light-mode gold value
+   regardless of theme (see the note above about iOS's translucent
+   blending making further tuning not worth chasing) -- this adds the
+   first dark-mode-specific value, at a later reader request (a Settings
+   page reference sample) giving an exact hex. */
+:root[data-theme="dark"] .status-bar-fill { background: #704515; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .status-bar-fill { background: #704515; }
+}
 
 .appbar {
   flex: none;
@@ -1617,6 +1626,17 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .contents-modal .back-tab { background: #263A45; border-color: #465761; color: #C5C5C0; }
   :root:not([data-theme="light"]) .contents-modal .goto-chapter-btn { background: #607F8F; color: #F1EEE7; }
 }
+/* Dark mode only, at a reader's request (matching a reference sample):
+   the Settings screen gets its own near-black page background, separate
+   from its header bar -- .modal-screen and .modal-head are shared with
+   every other modal, so scoped to a dedicated .settings-modal class the
+   same way .contents-modal/.plans-list-modal/.plan-detail-modal are. */
+:root[data-theme="dark"] .settings-modal { background: #090C0F; }
+:root[data-theme="dark"] .settings-modal .modal-head { background: #101519; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-modal { background: #090C0F; }
+  :root:not([data-theme="light"]) .settings-modal .modal-head { background: #101519; }
+}
 
 .modal-screen { position: absolute; inset: 0; background: var(--paper); transform: translateY(100%); visibility: hidden; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; z-index: 15; display: flex; flex-direction: column; }
 .modal-screen.open { transform: translateY(0); visibility: visible; transition: transform 0.32s cubic-bezier(.2,.8,.2,1); }
@@ -2064,19 +2084,26 @@ button { font-family: inherit; }
    WebKit (Safari) always draws the draggable thumb in plain white
    regardless of accent-color -- styled directly instead, scoped to the
    thumb alone (not the whole control) so the native track/fill behavior
-   this relies on is untouched. */
+   this relies on is untouched. Both accent-color and the thumb's own
+   color were later updated from gold/--ink-soft to this light blue, at
+   a reference sample; the unfilled portion of the track is left to the
+   browser's own default (already a close match to the sample's pale
+   gray, and overriding it risks losing the native fill behavior this
+   comment is about preserving). */
+:root[data-theme="dark"] .settings-slider { accent-color: #80AEC2; }
 :root[data-theme="dark"] .settings-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 20px; height: 20px; border-radius: 50%;
-  background-color: var(--ink-soft);
+  background-color: #80AEC2;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   cursor: pointer;
 }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-slider { accent-color: #80AEC2; }
   :root:not([data-theme="light"]) .settings-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 20px; height: 20px; border-radius: 50%;
-    background-color: var(--ink-soft);
+    background-color: #80AEC2;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     cursor: pointer;
   }
@@ -2089,22 +2116,48 @@ button { font-family: inherit; }
    instead of each setting getting its own bordered card -- calmer to scan
    than the one-card-per-setting version this replaced. */
 .settings-group { margin-bottom: 4px; }
-.settings-group-head { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
+.settings-group-head { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; color: var(--gold-strong); }
 .settings-group-head svg { width: 18px; height: 18px; flex: none; }
 .settings-group-head h3 { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-weight: 400; font-size: 19px; letter-spacing: 0.03em; margin: 0; }
 .settings-body.zh .settings-group-head h3 { font-size: 22px; }
+/* App Info's heading used to read in a plainer ink-soft rather than gold,
+   both set inline in the JSX -- moved here as a class so dark mode (just
+   below) can unify all three group headings to one color regardless. */
+.settings-group-head--muted { color: var(--ink-soft); }
 
 .settings-card { background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 18px; padding: 2px 16px; margin-bottom: 14px; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 /* Dark mode only, at a reader's request. Border color is the same
    slate-blue as the Scripture page's button bars. Background refined
    from an earlier #19191B (matching the version-picker row/tabbar/
-   bottom player bar) to this slightly darker #17191F. */
-:root[data-theme="dark"] .settings-card { background: #17191F; border-color: #344258; }
+   bottom player bar) to this slightly darker #17191F -- then a later
+   reference sample asked for two distinct shades: the cards grouped
+   under a section heading (.settings-group > .settings-card) a touch
+   darker/more "main", the standalone cards with no heading above them
+   (.settings-body > .settings-card) a touch lighter/"secondary". Border
+   stays shared across both. */
+:root[data-theme="dark"] .settings-card { border-color: #405966; }
+:root[data-theme="dark"] .settings-group > .settings-card { background: #111D24; }
+:root[data-theme="dark"] .settings-body > .settings-card { background: #17242C; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .settings-card { background: #17191F; border-color: #344258; }
+  :root:not([data-theme="light"]) .settings-card { border-color: #405966; }
+  :root:not([data-theme="light"]) .settings-group > .settings-card { background: #111D24; }
+  :root:not([data-theme="light"]) .settings-body > .settings-card { background: #17242C; }
+}
+/* Dark mode only, at the same reference sample: unifies all three group
+   headings (Display/Reading's gold, App Info's separate ink-soft above)
+   to one azure-blue. */
+:root[data-theme="dark"] .settings-group-head { color: #83B6CC; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-group-head { color: #83B6CC; }
 }
 .settings-item { padding: 15px 0; }
 .settings-item + .settings-item { border-top: 1.5px solid var(--hairline); }
+/* Dark mode only, same reference sample: a dedicated divider color
+   instead of the shared translucent --hairline. */
+:root[data-theme="dark"] .settings-item + .settings-item { border-top-color: #354650; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-item + .settings-item { border-top-color: #354650; }
+}
 
 .settings-row1 { display: flex; align-items: center; gap: 12px; }
 .settings-text-col { flex: 1; min-width: 0; }
@@ -2112,6 +2165,31 @@ button { font-family: inherit; }
 .settings-body.zh .settings-title { font-size: 19px; }
 .settings-subtitle { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
 .settings-body.zh .settings-subtitle { font-size: 14.5px; }
+/* Dark mode only, same reference sample: a dedicated muted-gray instead
+   of the theme's --ink-soft/--ink-faint (both read warmer/browner than
+   the sample wants for secondary text here) -- covers every secondary-
+   style label in Settings: subtitles, the speed slider's Slower/Normal/
+   Faster row, the chevron on About/Update rows, the version number, the
+   update-check hint, and the "no voices"/empty-state note (that last one
+   shared with other modals, so scoped to .settings-modal specifically). */
+:root[data-theme="dark"] .settings-subtitle,
+:root[data-theme="dark"] .speech-rate-labels,
+:root[data-theme="dark"] .settings-chevron,
+:root[data-theme="dark"] .about-row .v,
+:root[data-theme="dark"] .update-hint,
+:root[data-theme="dark"] .settings-modal .empty-note {
+  color: #BFC5C6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-subtitle,
+  :root:not([data-theme="light"]) .speech-rate-labels,
+  :root:not([data-theme="light"]) .settings-chevron,
+  :root:not([data-theme="light"]) .about-row .v,
+  :root:not([data-theme="light"]) .update-hint,
+  :root:not([data-theme="light"]) .settings-modal .empty-note {
+    color: #BFC5C6;
+  }
+}
 .settings-right { flex: none; }
 
 .settings-badge { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; }
@@ -2124,6 +2202,17 @@ button { font-family: inherit; }
 .settings-badge--pink { background: color-mix(in srgb, var(--mark-pink) 24%, var(--paper-panel)); color: var(--mark-pink); }
 .settings-badge--neutral { background: color-mix(in srgb, var(--ink-faint) 26%, var(--paper-panel)); color: var(--ink-soft); }
 .settings-badge--available { background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); color: #1c1207; border-color: var(--gold-strong); }
+/* Dark mode only, at a reference sample: all the badge variants above
+   (gold/azure/blue/green/red/pink/neutral/available) unify to one quiet
+   dark-teal chip with a matching icon color, instead of each keeping its
+   own tinted hue -- beats each variant's single-class rule above since
+   this selector carries the extra [data-theme] attribute. Border is
+   untouched (stays the shared --ink), matching the sample's bright thin
+   ring around each chip. */
+:root[data-theme="dark"] .settings-badge { background: #243640; color: #83B6CC; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-badge { background: #243640; color: #83B6CC; }
+}
 
 /* Large pill toggle switch, replacing the plain checkbox+label row. */
 .settings-switch { position: relative; flex: none; display: inline-flex; cursor: pointer; }
@@ -2134,6 +2223,20 @@ button { font-family: inherit; }
 .settings-switch input:checked + .settings-switch-track { background: linear-gradient(180deg, color-mix(in srgb, white 18%, var(--gold)), var(--gold-strong)); }
 .settings-switch input:checked + .settings-switch-track .settings-switch-knob { left: 24px; background: var(--paper); }
 .settings-switch input:checked + .settings-switch-track .settings-switch-knob svg { opacity: 1; }
+/* Dark mode only, same reference sample: flat colors instead of the gold
+   gradient, and -- since the checked knob copies --paper, which in dark
+   mode is near-black and barely visible on a light track -- a light knob
+   with a dark checkmark instead, matching the sample. */
+:root[data-theme="dark"] .settings-switch-track { background: #343C42; }
+:root[data-theme="dark"] .settings-switch input:checked + .settings-switch-track { background: #80AEC2; }
+:root[data-theme="dark"] .settings-switch input:checked + .settings-switch-track .settings-switch-knob { background: var(--ink); }
+:root[data-theme="dark"] .settings-switch input:checked + .settings-switch-track .settings-switch-knob svg { color: #101820; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-switch-track { background: #343C42; }
+  :root:not([data-theme="light"]) .settings-switch input:checked + .settings-switch-track { background: #80AEC2; }
+  :root:not([data-theme="light"]) .settings-switch input:checked + .settings-switch-track .settings-switch-knob { background: var(--ink); }
+  :root:not([data-theme="light"]) .settings-switch input:checked + .settings-switch-track .settings-switch-knob svg { color: #101820; }
+}
 
 .settings-chevron { width: 19px; height: 19px; color: var(--ink-faint); flex: none; display: block; }
 .settings-update-row { cursor: pointer; }
@@ -2142,6 +2245,14 @@ button { font-family: inherit; }
 
 .settings-secondary-btn { width: 100%; margin-top: 10px; border: 1px solid var(--hairline); background: var(--paper); border-radius: 12px; padding: 11px 13px; font-weight: 800; font-size: 16.5px; color: #35291F; /* espresso */ cursor: pointer; }
 .font-preview { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.7; color: var(--ink); }
+/* Dark mode only: var(--paper-panel) is a muted violet elsewhere in the
+   app, which read oddly out of place against the Settings page's own
+   dark-teal cards -- matches the surrounding .settings-group card's own
+   background instead, at a reference sample. */
+:root[data-theme="dark"] .font-preview { background: #111D24; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .font-preview { background: #111D24; }
+}
 /* Same .xref-row/.xref-tag classes the chapter view uses, so this preview
    is the real rendered size, not an approximation -- just without that
    view's 44px left indent (there's nothing here for it to align under). */
@@ -2195,13 +2306,14 @@ input[type="time"].retention-amount-input { width: 130px; }
 /* Higher specificity than the dark-mode reset just above (two classes,
    not one), so this wins back for the selected pill -- without it, the
    reset's --ink text landed on .seg-btn.active's own --ink background
-   (cream on cream), making the selected choice's label invisible. Also
-   swaps the background from --ink to the dimmer --ink-soft, same
-   reasoning as the version-picker/tab active-pill fix above -- a solid
-   --ink fill still read as near-white. */
-:root[data-theme="dark"] .seg-btn.active { background: var(--ink-soft); color: var(--paper); }
+   (cream on cream), making the selected choice's label invisible. Went
+   through --ink-soft/--paper first (same reasoning as the version-picker/
+   tab active-pill fix elsewhere -- a solid --ink fill read as near-white),
+   then a later reference sample asked for this flat light blue with a
+   dark navy label instead. */
+:root[data-theme="dark"] .seg-btn.active { background: #80AEC2; color: #101820; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .seg-btn.active { background: var(--ink-soft); color: var(--paper); }
+  :root:not([data-theme="light"]) .seg-btn.active { background: #80AEC2; color: #101820; }
 }
 /* Same specificity as the dark-mode reset just above, so source order
    decides -- this comes after, keeping the "update available" row gold
@@ -2209,6 +2321,32 @@ input[type="time"].retention-amount-input { width: 130px; }
 :root[data-theme="dark"] .settings-update-row.available .settings-title { color: var(--gold-strong); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .settings-update-row.available .settings-title { color: var(--gold-strong); }
+}
+/* Dark mode only, at a reference sample: explicit backgrounds/borders for
+   the Credits button, the Light/Dark/Auto segmented buttons' unselected
+   state (the selected/active state is handled just above), the number
+   and voice-select inputs, and the offline-status pill/dot -- these all
+   previously fell back to --paper (near-black already, so close enough
+   it was left alone) with no explicit border. */
+:root[data-theme="dark"] .settings-secondary-btn { background: #111D24; }
+:root[data-theme="dark"] .seg-btn { background: #0C1013; }
+:root[data-theme="dark"] .retention-amount-input,
+:root[data-theme="dark"] .voice-select {
+  background: #090C0F; border-color: #465B66;
+}
+:root[data-theme="dark"] .offline-status .dot { background: #80AEC2; }
+:root[data-theme="dark"] .offline-status.ready { border-color: #638B9D; background: #17242C; }
+:root[data-theme="dark"] .offline-status.ready .dot { background: #80AEC2; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-secondary-btn { background: #111D24; }
+  :root:not([data-theme="light"]) .seg-btn { background: #0C1013; }
+  :root:not([data-theme="light"]) .retention-amount-input,
+  :root:not([data-theme="light"]) .voice-select {
+    background: #090C0F; border-color: #465B66;
+  }
+  :root:not([data-theme="light"]) .offline-status .dot { background: #80AEC2; }
+  :root:not([data-theme="light"]) .offline-status.ready { border-color: #638B9D; background: #17242C; }
+  :root:not([data-theme="light"]) .offline-status.ready .dot { background: #80AEC2; }
 }
 
 .note-verse-ref { font-size: 15.5px; font-weight: 800; color: var(--azure); margin-bottom: 4px; }

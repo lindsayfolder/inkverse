@@ -188,7 +188,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
   }, [settings.noteRetention.amount]);
 
   return (
-    <div className={`modal-screen${open ? " open" : ""}`}>
+    <div className={`modal-screen settings-modal${open ? " open" : ""}`}>
       <div className="modal-head">
         <h2>{t.drawerSettings}</h2>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
@@ -198,7 +198,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
       <div className={`modal-body settings-body${lang === "zh-hant" || lang === "zh-hans" ? " zh" : ""}`}>
 
         <div className="settings-group">
-          <div className="settings-group-head" style={{ color: "var(--gold-strong)" }}>
+          <div className="settings-group-head">
             {ICONS.textSize}
             <h3>{t.settingsDisplayGroupLabel}</h3>
           </div>
@@ -318,7 +318,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
         </div>
 
         <div className="settings-group">
-          <div className="settings-group-head" style={{ color: "var(--gold-strong)" }}>
+          <div className="settings-group-head">
             {ICONS.book}
             <h3>{t.settingsReadingGroupLabel}</h3>
           </div>
@@ -513,7 +513,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
         </div>
 
         <div className="settings-group">
-          <div className="settings-group-head" style={{ color: "var(--ink-soft)" }}>
+          <div className="settings-group-head settings-group-head--muted">
             {ICONS.info}
             <h3>{t.settingsAppInfoGroupLabel}</h3>
           </div>
