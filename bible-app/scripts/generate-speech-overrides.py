@@ -3029,6 +3029,61 @@ def gan1_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1 : i + 1] == WUGAN_WORD
 
 
+# 好 (hǎo, "good" -- the overwhelmingly dominant default) vs 好 (hào, "to
+# be fond of/delight in"). Found via the same systematic hant/hans
+# pypinyin comparison as 耶和華/耶穌 and the others above, but this one
+# turned out NOT to be a traditional-only gap -- tested directly, both
+# scripts' own phrase dictionaries default wrong to hǎo for every
+# compound below alike: 好宴樂/好宴乐 ("given to feasting", 1 Timothy
+# 5:6, Isaiah 3:8, James 5:5), 好譏誚/好讥诮 ("given to mockery", 2 Peter
+# 3:3, Jude 1:18, Proverbs 3:34), 好爭競/好争竞 ("contentious", Proverbs
+# 26:21), 好爭戰/好争战 ("delighting in war", Psalm 68:30), and most of
+# 好酒 ("fond of wine/a winebibber", Deuteronomy 21:20, Joel 1:5, Luke
+# 7:34, Matthew 11:19, Proverbs 21:17, Proverbs 23:21). 好管閒事/好管闲事
+# ("meddlesome", 1 Peter 4:15, 1 Timothy 5:13) IS a traditional-only gap
+# like the others above (zh-hans's own phrase dictionary already gets it
+# right) -- included here anyway since substituting the already-correct
+# zh-hans reading with the same hào-reading character is a harmless no-op
+# there. 好色 ("lustful", Romans 13:13) is already correctly hào in both
+# scripts' own dictionaries and needs no override, left out below.
+#
+# 好酒 has exactly one genuine hǎo exception in this corpus: John 2:10,
+# the wedding at Cana ("thou hast kept the good wine until now"), where
+# it appears twice in the same verse, both times immediately preceded by
+# 擺上/摆上 ("to set out/serve") or 倒把 ("to pour out") -- guarded against
+# below, the same shape as 模樣/模样's own 規/规 guard above. Every other
+# 好酒 occurrence was hand-checked and is genuinely the "fond of/given to"
+# sense (parallel to 貪食/贪食 "gluttonous", or to 酒醉的人/酒醉的人
+# "drunkards" in Joel 1:5). 好學/好学 was also checked (Deuteronomy
+# 17:19, "好學習敬畏耶和華"/"好学习敬畏耶和华") and is NOT this bug: that
+# 好 means "so that" (modifying "learn to fear the LORD"), not "fond of
+# learning" -- left untouched, not included in the list below.
+#
+# 17 occurrences total. Substituted with 昊 (hào -- unambiguous,
+# single-reading, common via 昊天 "the vast heaven"), identical in both
+# scripts.
+HAO4_TRAILING = {
+    "zh-hant": ["好宴樂", "好譏誚", "好爭競", "好爭戰", "好管閒事"],
+    "zh-hans": ["好宴乐", "好讥诮", "好争竞", "好争战", "好管闲事"],
+}
+HAOJIU_WORD = "好酒"  # identical in both scripts
+# John 2:10's wedding at Cana -- the one genuine hǎo ("good wine") case.
+HAOJIU_EXCLUDE_PRECEDING = ["擺上", "摆上", "倒把"]
+
+
+def hao4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 好 that might start one of the fixed hào
+    phrases above, or 好酒 outside its one hǎo exception (John 2:10).
+    Returns True if so (substitute 昊 at i), or False to leave it as the
+    default (correct everywhere else) hǎo."""
+    for w in HAO4_TRAILING[lang]:
+        if text[i : i + len(w)] == w:
+            return True
+    if text[i : i + len(HAOJIU_WORD)] == HAOJIU_WORD:
+        return text[i - 2 : i] not in HAOJIU_EXCLUDE_PRECEDING
+    return False
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3044,7 +3099,7 @@ SUBS = {
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攢",
         "nan2": "男", "nan4": "禍",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
-        "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩",
+        "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩", "hao4": "昊",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "决", "jiao": "叫",
@@ -3060,7 +3115,7 @@ SUBS = {
         "xing4": "性", "liang4": "亮", "liang2": "良", "zan3": "攒",
         "nan2": "男", "nan4": "祸",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
-        "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩",
+        "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩", "hao4": "昊",
     },
 }
 CHARS = {
@@ -3194,6 +3249,7 @@ def process(lang):
     shao_char = "少"  # identical in both scripts, but only ever fires in zh-hant -- see shao4_substitution's own comment
     geng_char = "更"  # identical in both scripts, but only ever fires in zh-hant -- see geng1_substitution's own comment
     gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
+    hao_char = "好"  # identical in both scripts -- see hao4_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3211,7 +3267,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
-        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "hao4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3307,6 +3363,7 @@ def process(lang):
                     and (lang != "zh-hant" or shao_char not in t)
                     and (lang != "zh-hant" or geng_char not in t)
                     and (lang != "zh-hant" or gan_char not in t)
+                    and hao_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3884,6 +3941,12 @@ def process(lang):
                             new_chars[i] = "甘"
                             stats["gan1b"] += 1
                             changed = True
+                for m in re.finditer(hao_char, t):
+                    i = m.start()
+                    if hao4_substitution(t, i, lang):
+                        new_chars[i] = subs["hao4"]
+                        stats["hao4"] += 1
+                        changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
