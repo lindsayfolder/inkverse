@@ -2509,6 +2509,23 @@ def xue4_substitution(text: str, i: int) -> bool:
     return before1 == "流"
 
 
+# 削 -- a different, isolated bug: pypinyin's dictionary has a strong
+# 刀削麵/刀削面 ("dāoxiāomiàn", a noodle dish) entry that hijacks
+# segmentation whenever 削 is directly preceded by 刀, regardless of
+# what follows -- wrongly giving the colloquial xiāo even in Isaiah
+# 18:5's 鐮刀削去嫩枝/镰刀削去嫩枝 ("he shall cut off the sprigs with a
+# pruning hook"), which is actually the ordinary literary xuē (confirmed:
+# every other 削 in this corpus, none of them preceded by 刀, is already
+# correctly xuē, and this is the corpus's only 刀削 occurrence in either
+# script -- checked by direct count). Substituted with a single-character
+# homophone, 靴 (xuē, "boot" -- unambiguous, single-reading, common).
+def xue1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 削 immediately preceded by 刀. Returns True if
+    so (substitute 靴 at i), or False to leave it as the default (correct
+    almost everywhere else) xuē."""
+    return i > 0 and text[i - 1] == "刀"
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -2653,6 +2670,7 @@ def process(lang):
     qie_char = QIE_CHAR
     shen2_char = "甚"  # identical in both scripts, but only ever fires in zh-hant -- see shen2_substitution's own comment
     xue_char = "血"  # identical in both scripts
+    xue1_char = "削"  # identical in both scripts
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -2667,7 +2685,7 @@ def process(lang):
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
-        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0,
+        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -2742,6 +2760,7 @@ def process(lang):
                     and qie_char not in t
                     and shen2_char not in t
                     and xue_char not in t
+                    and xue1_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -3187,6 +3206,12 @@ def process(lang):
                     if xue4_substitution(t, i):
                         new_chars[i] = XUE_HOMOPHONE[lang]
                         stats["xue4"] += 1
+                        changed = True
+                for m in re.finditer(xue1_char, t):
+                    i = m.start()
+                    if xue1_substitution(t, i):
+                        new_chars[i] = "靴"
+                        stats["xue1"] += 1
                         changed = True
                 if changed:
                     new_text = "".join(new_chars)
