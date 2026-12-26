@@ -1399,6 +1399,10 @@ button { font-family: inherit; }
 .splash-banner.point-banner .point-num { border: 1px solid var(--hairline); }
 .splash-banner .point-num { background: var(--paper-panel); }
 .splash-title { font-family: "Bangers", "PingFang SC", "PingFang TC", sans-serif; font-size: 19px; letter-spacing: 0.02em; line-height: 1.2; }
+/* Character-bio banner only (not the AI point-detail banner, which also
+   uses .splash-title) -- 12% larger than the shared 19px base, with a
+   little left padding, at a reader's request. */
+.splash-banner.character-banner .splash-title { font-size: 21.28px; padding-left: 6px; }
 /* Dark mode only, at a reader's request (matching a reference sample):
    the point-detail banner's own section-highlight color, replacing the
    gold gradient above -- the character-bio banner (plain .splash-banner,
