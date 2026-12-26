@@ -3029,6 +3029,24 @@ def gan1_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1 : i + 1] == WUGAN_WORD
 
 
+# 乾 (gān, "dry/dried up/clean" -- the only reading attested anywhere in
+# this corpus, 221 occurrences: 乾淨, 枯乾, 乾旱, 乾渴, 乾地, 乾草, 乾糧,
+# 乾瘦, 乾涸, 乾燥, etc.) vs 乾 (qián, the Qian trigram/"heaven", as in
+# 乾坤) -- pypinyin's own bare default for this character is qián, wrong
+# for every one of those 221 occurrences; the corpus never uses the qián
+# sense at all (no 乾坤/乾卦/乾象 anywhere, checked directly). TRADITIONAL
+# only: this exact character never appears in the simplified text at all
+# (confirmed 0 occurrences) -- zh-hans spells this same "dry" sense with
+# 干 instead, already handled by gan1_substitution just above (both
+# substitute the same 甘). Unconditional, same reasoning as 甚麼's shén
+# fix and others here: there's only one reading ever used, so nothing to
+# disambiguate.
+def gan1c_substitution(text: str, i: int) -> bool:
+    """i is the index of 乾. Always gān in this corpus (the rarer qián
+    sense never occurs), so always returns True."""
+    return True
+
+
 # 好 (hǎo, "good" -- the overwhelmingly dominant default) vs 好 (hào, "to
 # be fond of/delight in"). Found via the same systematic hant/hans
 # pypinyin comparison as 耶和華/耶穌 and the others above, but this one
@@ -3277,6 +3295,7 @@ def process(lang):
     shao_char = "少"  # identical in both scripts, but only ever fires in zh-hant -- see shao4_substitution's own comment
     geng_char = "更"  # identical in both scripts, but only ever fires in zh-hant -- see geng1_substitution's own comment
     gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
+    gan1c_char = "乾"  # TRADITIONAL only -- see gan1c_substitution's own comment
     hao_char = "好"  # identical in both scripts -- see hao4_substitution's own comment
     meng_char = "蒙"  # identical in both scripts, but only ever fires in zh-hans -- see meng2_substitution's own comment
     subs = SUBS[lang]
@@ -3296,7 +3315,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
-        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "hao4": 0, "meng2": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "hao4": 0, "meng2": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3392,6 +3411,7 @@ def process(lang):
                     and (lang != "zh-hant" or shao_char not in t)
                     and (lang != "zh-hant" or geng_char not in t)
                     and (lang != "zh-hant" or gan_char not in t)
+                    and (lang != "zh-hant" or gan1c_char not in t)
                     and hao_char not in t
                     and (lang != "zh-hans" or meng_char not in t)
                 ):
@@ -3970,6 +3990,12 @@ def process(lang):
                         if gan1_substitution(t, i):
                             new_chars[i] = "甘"
                             stats["gan1b"] += 1
+                            changed = True
+                    for m in re.finditer(gan1c_char, t):
+                        i = m.start()
+                        if gan1c_substitution(t, i):
+                            new_chars[i] = "甘"
+                            stats["gan1c"] += 1
                             changed = True
                 for m in re.finditer(hao_char, t):
                     i = m.start()
