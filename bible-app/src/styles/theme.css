@@ -1292,6 +1292,15 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .bio-box h3 { color: #C5BBAA; }
 :root[data-theme="dark"] .character-back-tab { background: #263D4B; color: #8CBAD2; }
 :root[data-theme="dark"] .character-back-tab svg { color: #80AEC8; }
+/* Dark mode only, same reference-sample follow-up: the prev/next nav
+   buttons at the bottom of the bio page each get their own distinct
+   shade (prev a touch lighter/bluer, next a touch darker), a shared
+   warm-ivory arrow-icon color, and the prev button's own label text in
+   warm gold -- the next button's label was left at its existing
+   gold-strong, since no new color was given for it specifically. */
+:root[data-theme="dark"] .character-nav-btn.prev { background: #263D4B; border-color: #8299A5; color: #F2B45D; }
+:root[data-theme="dark"] .character-nav-btn.next { background: #17232D; border-color: #526773; }
+:root[data-theme="dark"] .character-nav-btn svg { color: #D8CCB8; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .view.detail:has(.bio-box) { background: #0B1015; }
   :root:not([data-theme="light"]) .splash-banner.character-banner {
@@ -1304,6 +1313,9 @@ button { font-family: inherit; }
   }
   :root:not([data-theme="light"]) .bio-box h3 { color: #C5BBAA; }
   :root:not([data-theme="light"]) .character-back-tab { background: #263D4B; color: #8CBAD2; }
+  :root:not([data-theme="light"]) .character-nav-btn.prev { background: #263D4B; border-color: #8299A5; color: #F2B45D; }
+  :root:not([data-theme="light"]) .character-nav-btn.next { background: #17232D; border-color: #526773; }
+  :root:not([data-theme="light"]) .character-nav-btn svg { color: #D8CCB8; }
   :root:not([data-theme="light"]) .character-back-tab svg { color: #80AEC8; }
 }
 
