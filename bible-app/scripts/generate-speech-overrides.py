@@ -785,7 +785,41 @@ def classify_e(text, i):
     # (its own preceding char is the first 惡, not in E_WU_PRECEDING).
     if text[i : i + 4] in ("惡惡好善", "恶恶好善"):
         return True
+    # "惡善好惡" (Micah 3:2, "hate the good, and love the evil") -- the
+    # mirror-image parallel idiom, also 1 occurrence, same shape as
+    # "惡惡好善" above: the FIRST 惡 here means "to hate" (wù). Unlike
+    # "惡惡好善" above, this one's SECOND 惡 needed its own check too --
+    # see e_force_e_substitution below for why (simplified only; hào
+    # itself, the 好 in between, is a separate bug, fixed in
+    # HAO4_TRAILING below).
+    if text[i : i + 4] in ("惡善好惡", "恶善好恶"):
+        return True
     return False
+
+
+# Micah 3:2's SECOND 惡/恶 (the one at the very end of "惡善好惡"/
+# "恶善好恶", the object "evil" being loved -- see classify_e's own
+# comment on this verse). This is the opposite shape to every other
+# fix involving 惡/恶 in this file: pypinyin's SIMPLIFIED dictionary
+# already misreads this one wù on its own, with no help from this file
+# needed (apparently matching 好惡/好恶 against the unrelated real noun
+# hàowù, "likes and dislikes", rather than parsing it as two separate
+# verb-object pairs) -- confirmed directly against real pypinyin output,
+# not assumed, since this exact position is easy to get backwards (an
+# earlier draft of this very fix did). Traditional already reads this
+# position correctly (è) and needs no help. Forced back to è with 遏
+# (è, "to restrain/check" -- unambiguous, single-reading, common via
+# 遏止/遏制), since simply leaving the character unmodified doesn't help
+# when the dictionary's own default for this exact position is already
+# wrong.
+EWU_SHAN_HAO_WU = "恶善好恶"  # simplified only; see above
+
+
+def e_force_e_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 惡/恶 that might be the SECOND one in Micah
+    3:2's "惡善好惡"/"恶善好恶" (simplified only -- see the comment
+    above)."""
+    return lang == "zh-hans" and i >= 3 and text[i - 3 : i + 1] == EWU_SHAN_HAO_WU
 
 
 # 行 ("xíng", to walk/go/do/act/conduct -- by far the dominant reading in
@@ -3119,12 +3153,18 @@ def si4b_substitution(text: str, i: int) -> bool:
 # 好 means "so that" (modifying "learn to fear the LORD"), not "fond of
 # learning" -- left untouched, not included in the list below.
 #
-# 17 occurrences total. Substituted with 昊 (hào -- unambiguous,
+# 好惡/好恶 (Micah 3:2, "hate the good, and love the evil") added in a
+# follow-up pass -- "to love evil", the verb-object "fond of" sense,
+# same shape as 好宴樂/好爭競 etc. above, not the purpose-clause "so
+# that" sense 好學/好学 was correctly excluded for. See classify_e's own
+# comment on this same verse for the companion 惡/恶 fix it needed too.
+#
+# 19 occurrences total. Substituted with 昊 (hào -- unambiguous,
 # single-reading, common via 昊天 "the vast heaven"), identical in both
 # scripts.
 HAO4_TRAILING = {
-    "zh-hant": ["好宴樂", "好譏誚", "好爭競", "好爭戰", "好管閒事"],
-    "zh-hans": ["好宴乐", "好讥诮", "好争竞", "好争战", "好管闲事"],
+    "zh-hant": ["好宴樂", "好譏誚", "好爭競", "好爭戰", "好管閒事", "好惡"],
+    "zh-hans": ["好宴乐", "好讥诮", "好争竞", "好争战", "好管闲事", "好恶"],
 }
 HAOJIU_WORD = "好酒"  # identical in both scripts
 # John 2:10's wedding at Cana -- the one genuine hǎo ("good wine") case.
@@ -3342,6 +3382,55 @@ def zi3_substitution(text: str, i: int) -> bool:
     return text[i : i + len(ZIXI_WORD)] == ZIXI_WORD
 
 
+# 肚 (dù, "belly/stomach" -- 肚腹, dozens of occurrences, by far the
+# dominant correct reading throughout this corpus) vs its own dǔ reading
+# ("tripe", a food-specific sense, e.g. 牛肚 "beef tripe" -- not attested
+# here). SIMPLIFIED-only, single-verse bug, found by the hant/hans
+# comparison: Matthew 12:40's "魚肚腹"/"鱼肚腹" ("the fish's belly") is
+# the only occurrence in this whole corpus where 肚腹 is immediately
+# preceded by 魚/鱼, rather than the ordinary 的/他的/你的 etc. --
+# zh-hans's pypinyin dictionary has an entry for 鱼肚 ("fish maw", a
+# dried-swim-bladder delicacy, genuinely dǔ) that greedily matches the
+# first two characters and drags 肚 down to that reading, even though
+# the actual word here is 肚腹 ("belly"), with 魚/鱼 merely saying whose
+# belly it is -- not a "fish maw" compound at all. Confirmed every other
+# 肚腹 occurrence in this corpus (over 30) already reads dù correctly in
+# both scripts; traditional's dictionary has no "魚肚" entry and already
+# reads this one correctly too, so the fix is zh-hans only.
+YUDUFU_WORD = {"zh-hans": "鱼肚腹"}
+
+
+def du4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 肚 that might be Matthew 12:40's "鱼肚腹"
+    (simplified only -- see the comment above)."""
+    return lang == "zh-hans" and text[i - 1 : i + 2] == YUDUFU_WORD["zh-hans"]
+
+
+# 把 (bǎ, the ordinary direct-object-marker/"to take X and..." particle
+# -- by far this corpus's dominant reading for this extremely common
+# character, correct virtually everywhere) vs a rare bà reading (used in
+# a handful of colloquial nouns like 印把子/话把儿, "handle/something to
+# talk about" -- not the grammatical particle sense at all, and not
+# otherwise attested in this corpus). SIMPLIFIED-only, single-verse bug:
+# Psalm 9:13's "你是從死門把我提拔起來的"/"你是从死门把我提拔起来的" ("thou
+# that liftest me up from the gates of death") reads correctly in
+# traditional but defaults to bà in simplified -- an isolated pypinyin
+# dictionary/segmentation quirk on this exact character sequence, not
+# attested at any other of this character's many occurrences in this
+# corpus. Substituted with 靶 (bǎ, "target" -- common via 打靶/靶心; lists
+# a rare secondary bà reading of its own in pypinyin's dictionary, but
+# that reading is essentially unused in real speech, unlike every other
+# substitute in this file -- the cleanest option found for this single,
+# low-stakes verse).
+BA3_ONEOFF = {"zh-hans": "从死门把"}
+
+
+def ba3_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 把 that might be Psalm 9:13's "从死门把我"
+    (simplified only -- see the comment above)."""
+    return lang == "zh-hans" and text[i - 3 : i + 1] == BA3_ONEOFF["zh-hans"]
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3520,6 +3609,8 @@ def process(lang):
     tan2_char = TAN2_CHAR[lang]
     chen4_char = "稱"  # TRADITIONAL only -- see classify_chen4's own comment
     zi3_char = "仔"  # TRADITIONAL only -- see zi3_substitution's own comment
+    du4_char = "肚"  # identical in both scripts, but only ever fires in zh-hans -- see du4_substitution's own comment
+    ba3_char = "把"  # identical in both scripts, but only ever fires in zh-hans -- see ba3_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3539,6 +3630,7 @@ def process(lang):
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
         "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
+        "du4": 0, "ba3": 0, "e_force": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3645,6 +3737,8 @@ def process(lang):
                     and tan2_char not in t
                     and (lang != "zh-hant" or chen4_char not in t)
                     and (lang != "zh-hant" or zi3_char not in t)
+                    and (lang != "zh-hans" or du4_char not in t)
+                    and (lang != "zh-hans" or ba3_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -3702,6 +3796,10 @@ def process(lang):
                     if classify_e(t, i):
                         new_chars[i] = subs["wu"]
                         stats["e"] += 1
+                        changed = True
+                    elif e_force_e_substitution(t, i, lang):
+                        new_chars[i] = "遏"
+                        stats["e_force"] += 1
                         changed = True
                 for m in re.finditer(xing_char, t):
                     i = m.start()
@@ -4290,6 +4388,19 @@ def process(lang):
                         if zi3_substitution(t, i):
                             new_chars[i] = "籽"
                             stats["zi3"] += 1
+                            changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(du4_char, t):
+                        i = m.start()
+                        if du4_substitution(t, i, lang):
+                            new_chars[i] = "渡"
+                            stats["du4"] += 1
+                            changed = True
+                    for m in re.finditer(ba3_char, t):
+                        i = m.start()
+                        if ba3_substitution(t, i, lang):
+                            new_chars[i] = "靶"
+                            stats["ba3"] += 1
                             changed = True
                 if changed:
                     new_text = "".join(new_chars)
