@@ -3172,6 +3172,176 @@ def meng2_substitution(text: str, i: int, lang: str) -> bool:
     return lang == "zh-hans" and text[i : i + len(MENGZHE_WORD[lang])] == MENGZHE_WORD[lang]
 
 
+# 彷 (fǎng, "as if/seems like" -- 彷彿, the only sense this corpus ever
+# uses this character for: all 60 occurrences checked directly, every one
+# is either 彷彿 or the one-off 相彷 (Jeremiah 36:32, a variant spelling of
+# 相仿 "similar/alike"). pypinyin's own default for bare 彷 is páng (from
+# 彷徨 "to hesitate/pace back and forth", which never occurs anywhere in
+# this corpus) -- wrong every single time here, so no context check is
+# needed, just an unconditional substitution. TRADITIONAL only: zh-hans
+# spells this word 仿佛/仿佛 with a different character (仿) that already
+# reads fǎng correctly and never collides with this one. Substituted with
+# 舫 (fǎng, "a houseboat/barge" -- unambiguous, single-reading).
+FANG3_CHAR = "彷"  # TRADITIONAL only -- zh-hans spells 彷彿 as 仿佛, a different character that never matches here
+
+
+def fang3_substitution(text: str, i: int) -> bool:
+    """i is the index of a 彷 (traditional only). Always True: every
+    occurrence in this corpus is 彷彿/相彷, never this character's own
+    default páng reading (彷徨, which never occurs here)."""
+    return True
+
+
+# 沒/没 (mò, "to submerge/sink/vanish" -- 淹沒/淹没, 滅沒/灭没, 消沒/消没,
+# 沖沒/冲没, 辱沒/辱没, 沒藥/没药 "myrrh") vs 沒/没 (méi, "not/haven't" --
+# the overwhelming default: 沒有/没有 alone is 1,762 of 1,846 occurrences
+# in the traditional text). Found via the usual hant/hans pypinyin
+# comparison, but turned out to be a mix: 沒藥/没药, 淹沒/淹没, and 辱沒/
+# 辱没 are traditional-only gaps (zh-hans's own dictionary already gets
+# them right); 滅沒/灭没 and 消沒/消没 and 沖沒/冲没 default wrong to méi in
+# BOTH scripts alike, tested directly. Every non-méi occurrence was found
+# by checking what follows 沒/没 across the whole corpus: 1,762 are 有
+# ("have", méi), 17 are 藥/药 ("myrrh", mò), and the remaining 67 are one
+# of the five verb-leading mò compounds below or a handful of genuine méi
+# idioms that happen to not be followed by 有 (沒受/没受 "have not
+# received", 沒嘗/没尝 "have not tasted" x2, 沒得/没得 "did not get", 沒記/
+# 没记 "not recorded", 沒忘/没忘 "haven't forgotten", 沒兒子/没儿子 "had no
+# sons") -- all checked directly and correctly excluded below by requiring
+# one of the five specific preceding verb characters. Substituted with 沫
+# (mò, "foam/froth" -- unambiguous, single-reading, already used elsewhere
+# in this corpus), identical in both scripts.
+MO4C_CHAR = "沒"  # zh-hant; zh-hans spells this "没" -- see classify_mo4c's own lang handling
+MO4C_PRECEDING = {
+    "zh-hant": ["淹", "滅", "消", "沖", "辱"],
+    "zh-hans": ["淹", "灭", "消", "冲", "辱"],
+}
+MOYAO_WORD = {"zh-hant": "沒藥", "zh-hans": "没药"}
+
+
+def classify_mo4c(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 沒/没 that might be mò (one of the five
+    verb-leading compounds, or 沒藥/没药 "myrrh"). Returns True if so
+    (substitute 沫 at i), or False to leave it as the default (correct
+    for every other occurrence, overwhelmingly méi "not/haven't") méi."""
+    before1 = text[i - 1] if i > 0 else ""
+    if before1 in MO4C_PRECEDING[lang]:
+        return True
+    return text[i : i + len(MOYAO_WORD[lang])] == MOYAO_WORD[lang]
+
+
+# 調/调 (tiáo, "to mix/blend/adjust" -- 調和/调和, 調羹/调羹 "spoon", 調油/
+# 调油 "mixed with oil", 調酒/调酒, 調勻/调匀, 調做/调做, 調濃/调浓, and the
+# one-off 調給/调给 in Revelation 18:6 "調給他喝"/"调给他喝", "mix [it] for
+# him to drink") vs 調/调 (diào, "tune/mode" -- 調用/调用 in the Psalm
+# superscriptions' "set to the tune of...", 18 occurrences; "to transfer/
+# summon/dispatch" -- 調動/调动, 調來/调来; "to turn/redirect" -- 調轉/调转
+# -- all four correctly default to diào already and are left untouched).
+# Found via the hant/hans comparison; turned out to be a mix like 沒/没
+# above: 調和/调和, 調羹/调羹, and 調勻/调匀 are traditional-only gaps
+# (zh-hans already correct); 調油/调油, 調酒/调酒, 調做/调做, 調濃/调浓, and
+# 調給/调给 default wrong to diào in BOTH scripts, tested directly. 72 of
+# 96 total occurrences are one of the mixing-sense compounds below;
+# checked every single one of the other 24 directly and confirmed they're
+# genuinely the correctly-defaulted diào sense. Substituted with 條/条
+# (tiáo -- the common measure word, as in 一條/一条 "one [long thing]"; its
+# own dictionary lists an archaic secondary tiāo reading that pypinyin
+# never actually assigns in real sentence context, and this exact
+# character already appears correctly 49 times elsewhere in this very
+# corpus as that measure word, unlike every other single-reading-only
+# literary character used as a substitute elsewhere in this file).
+TIAO2_CHAR = {"zh-hant": "調", "zh-hans": "调"}
+TIAO2_LEADING = {
+    "zh-hant": ["調和", "調羹", "調油", "調酒", "調勻", "調做", "調濃", "調給"],
+    "zh-hans": ["调和", "调羹", "调油", "调酒", "调匀", "调做", "调浓", "调给"],
+}
+
+
+def classify_tiao2(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 調/调 that might start one of the mixing-sense
+    compounds above. Returns True if so (substitute 條/条 at i), or False
+    to leave it as the default (correct for 調用/调用, 調動/调动, 調來/
+    调来, 調轉/调转) diào."""
+    for w in TIAO2_LEADING[lang]:
+        if text[i : i + len(w)] == w:
+            return True
+    return False
+
+
+# 彈/弹 (tán, "to pluck/play [a string instrument]/flick/sprinkle" --
+# 彈琴/弹琴 "to play the harp/lyre", and the ceremonial "彈血/弹血... 七次"
+# sprinkling-blood construction throughout Leviticus, both the same root
+# sense as 彈指/弹指 "a flick/snap of the fingers") vs 彈/弹 (dàn, "pellet/
+# bullet/projectile" -- 彈石/弹石 "sling-stones", Job 41:28 and Zechariah
+# 9:15, the ONLY two occurrences of this character in the whole corpus
+# that are genuinely this noun sense). Found via the hant/hans
+# comparison, but turned out to need checking in both directions: 彈琴/
+# 弹琴 itself already reads tán correctly in zh-hans (a traditional-only
+# gap there), but every other tán-sense use -- 彈血/弹血, 彈在/弹在, 彈了/
+# 弹了, 彈得/弹得 (continuing a 彈琴/弹琴 sentence), 彈壓/弹压 ("to
+# suppress/keep order", 2 Kings 7:17) -- defaults wrong to dàn in BOTH
+# scripts alike, tested directly. 59 of 61 occurrences are tán; checked
+# both remaining ones directly and confirmed 彈石/弹石 is genuinely the
+# dàn "sling-stone" sense, the only exception. Substituted with 譚/谭
+# (tán, a common surname -- unambiguous, single-reading, not otherwise
+# used anywhere in this corpus).
+TAN2_CHAR = {"zh-hant": "彈", "zh-hans": "弹"}
+DAN4SHI_WORD = {"zh-hant": "彈石", "zh-hans": "弹石"}
+
+
+def classify_tan2(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 彈/弹. Returns True (substitute 譚/谭 at i) for
+    every occurrence except 彈石/弹石 ("sling-stones", Job 41:28 and
+    Zechariah 9:15), the one genuine dàn exception, left at the default."""
+    return text[i : i + len(DAN4SHI_WORD[lang])] != DAN4SHI_WORD[lang]
+
+
+# 稱 (chèn, "to fit/match/suit" -- 相稱, "fitting/matching", 8
+# occurrences) vs 稱 (chēng, "to call/name/weigh" -- the overwhelming
+# default: 稱為, 稱呼, 稱讚, 名稱, 稱他為, etc.). TRADITIONAL only: zh-hans's
+# own 相称 already reads chèn correctly, tested directly, so this never
+# needs to fire there. "稱一稱"/"平稱一稱" (Job 6:2, 2 Samuel 14:26, "to
+# weigh [something] on a scale") was checked and is NOT this bug -- 稱
+# used as the verb "to weigh" is genuinely chēng (pypinyin's own
+# dictionary for this character doesn't even model the historical "chèng"
+# reading for the scale instrument itself, now almost always written 秤
+# instead), so these are already correctly left at the default. Every
+# other chèn-reading compound (稱職/称职 "competent", 對稱/对称 "symmetric")
+# was checked and never occurs in this corpus. Substituted with 襯/衬
+# (chèn, "to line/contrast" -- unambiguous, single-reading).
+CHEN4_CHAR = "稱"  # TRADITIONAL only -- see classify_chen4's own comment
+XIANGCHEN_WORD = "相稱"  # TRADITIONAL only, identical reasoning
+
+
+def classify_chen4(text: str, i: int) -> bool:
+    """i is the index of a 稱 (traditional only) -- the TRAILING character
+    of 相稱 ("fitting/matching"). Returns True if it ends 相稱, or False to
+    leave it as the default (correct everywhere else) chēng."""
+    start = i - len(XIANGCHEN_WORD) + 1
+    return start >= 0 and text[start : i + 1] == XIANGCHEN_WORD
+
+
+# 仔 (zǐ, "careful/detailed" -- 仔細, the only sense this corpus ever uses
+# this character for: all 5 occurrences checked directly, every one is
+# 仔細) vs 仔 (zǎi, "young animal/to raise" -- not attested anywhere in
+# this corpus). TRADITIONAL only: zh-hans's own 仔细 already reads zǐ
+# correctly, tested directly, so this never needs to fire there.
+# Identical character in both scripts (unlike most of the other fixes in
+# this file), but the substitution only ever needs to run on the
+# traditional side. Substituted with 籽 (zǐ, "seed" -- unambiguous,
+# single-reading, avoiding 子 itself, whose own toneless "zi" reading is
+# the same unresolved neutral-tone-forcing problem as the already-deferred
+# 子孫/長子 case elsewhere in this file).
+ZI3_CHAR = "仔"  # TRADITIONAL only -- see zi3_substitution's own comment
+ZIXI_WORD = "仔細"  # TRADITIONAL only, identical reasoning
+
+
+def zi3_substitution(text: str, i: int) -> bool:
+    """i is the index of a 仔 (traditional only). Always True: every
+    occurrence in this corpus is 仔細, never this character's own default
+    zǎi reading (not attested here at all)."""
+    return text[i : i + len(ZIXI_WORD)] == ZIXI_WORD
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3188,6 +3358,7 @@ SUBS = {
         "nan2": "男", "nan4": "禍",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
         "lei3": "蕾", "lei2": "鐳", "pu1": "撲", "pu2": "菩", "hao4": "昊", "meng2": "檬",
+        "mo4c": "沫", "tiao2": "條", "tan2": "譚",
     },
     "zh-hans": {
         "wei2": "维", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "决", "jiao": "叫",
@@ -3204,6 +3375,7 @@ SUBS = {
         "nan2": "男", "nan4": "祸",
         "kan1": "刊", "yue4": "岳", "chu3": "楚", "tiao3": "窕",
         "lei3": "蕾", "lei2": "镭", "pu1": "扑", "pu2": "菩", "hao4": "昊", "meng2": "檬",
+        "mo4c": "沫", "tiao2": "条", "tan2": "谭",
     },
 }
 CHARS = {
@@ -3342,6 +3514,12 @@ def process(lang):
     si4b_char = "伺"  # identical in both scripts, but only ever fires in zh-hant -- see si4b_substitution's own comment
     hao_char = "好"  # identical in both scripts -- see hao4_substitution's own comment
     meng_char = "蒙"  # identical in both scripts, but only ever fires in zh-hans -- see meng2_substitution's own comment
+    fang3_char = "彷"  # TRADITIONAL only -- see fang3_substitution's own comment
+    mo4c_char = "沒" if lang == "zh-hant" else "没"
+    tiao2_char = TIAO2_CHAR[lang]
+    tan2_char = TAN2_CHAR[lang]
+    chen4_char = "稱"  # TRADITIONAL only -- see classify_chen4's own comment
+    zi3_char = "仔"  # TRADITIONAL only -- see zi3_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3360,6 +3538,7 @@ def process(lang):
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
         "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
+        "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3460,6 +3639,12 @@ def process(lang):
                     and (lang != "zh-hant" or si4b_char not in t)
                     and hao_char not in t
                     and (lang != "zh-hans" or meng_char not in t)
+                    and (lang != "zh-hant" or fang3_char not in t)
+                    and mo4c_char not in t
+                    and tiao2_char not in t
+                    and tan2_char not in t
+                    and (lang != "zh-hant" or chen4_char not in t)
+                    and (lang != "zh-hant" or zi3_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -4067,6 +4252,44 @@ def process(lang):
                         if meng2_substitution(t, i, lang):
                             new_chars[i] = subs["meng2"]
                             stats["meng2"] += 1
+                            changed = True
+                if lang == "zh-hant":
+                    for m in re.finditer(fang3_char, t):
+                        i = m.start()
+                        if fang3_substitution(t, i):
+                            new_chars[i] = "舫"
+                            stats["fang3"] += 1
+                            changed = True
+                for m in re.finditer(mo4c_char, t):
+                    i = m.start()
+                    if classify_mo4c(t, i, lang):
+                        new_chars[i] = subs["mo4c"]
+                        stats["mo4c"] += 1
+                        changed = True
+                for m in re.finditer(tiao2_char, t):
+                    i = m.start()
+                    if classify_tiao2(t, i, lang):
+                        new_chars[i] = subs["tiao2"]
+                        stats["tiao2"] += 1
+                        changed = True
+                for m in re.finditer(tan2_char, t):
+                    i = m.start()
+                    if classify_tan2(t, i, lang):
+                        new_chars[i] = subs["tan2"]
+                        stats["tan2"] += 1
+                        changed = True
+                if lang == "zh-hant":
+                    for m in re.finditer(chen4_char, t):
+                        i = m.start()
+                        if classify_chen4(t, i):
+                            new_chars[i] = "襯"
+                            stats["chen4"] += 1
+                            changed = True
+                    for m in re.finditer(zi3_char, t):
+                        i = m.start()
+                        if zi3_substitution(t, i):
+                            new_chars[i] = "籽"
+                            stats["zi3"] += 1
                             changed = True
                 if changed:
                     new_text = "".join(new_chars)
