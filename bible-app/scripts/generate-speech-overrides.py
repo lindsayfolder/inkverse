@@ -3070,6 +3070,25 @@ def jie4b_substitution(text: str, i: int) -> bool:
     return True
 
 
+# 伺 (cì, "to wait upon/serve," as in 伺候 -- 44 of 45 occurrences) vs 伺
+# (sì, "to watch for/spy on," as in 窺伺/窥伺 -- found via the bigram-
+# comparison variant of the hant/hans scan: 窺伺/窥伺 "to watch for an
+# opportunity against" is the corpus's only sì-sense occurrence
+# (Jeremiah 5:6, "要在城外窺伺他們"/"要在城外窥伺他们", "lay wait... in
+# the streets"), and it's a traditional-only gap -- zh-hans's own 窥伺
+# already reads sì correctly, zh-hant's 窺伺 defaults wrong to cì.
+# Substituted with 祀 (sì, unambiguous, single-reading), already used
+# elsewhere in this file for 似's own sì fix.
+SI4B_WORD = "窺伺"  # TRADITIONAL only -- zh-hans's own 窥伺 is already correct
+
+
+def si4b_substitution(text: str, i: int) -> bool:
+    """i is the index of a 伺 that might be the second character of
+    traditional-spelled 窺伺. Returns True if so (substitute 祀 at i), or
+    False to leave it as the default (correct everywhere else) cì."""
+    return i > 0 and text[i - 1 : i + 1] == SI4B_WORD
+
+
 # 好 (hǎo, "good" -- the overwhelmingly dominant default) vs 好 (hào, "to
 # be fond of/delight in"). Found via the same systematic hant/hans
 # pypinyin comparison as 耶和華/耶穌 and the others above, but this one
@@ -3320,6 +3339,7 @@ def process(lang):
     gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
     gan1c_char = "乾"  # TRADITIONAL only -- see gan1c_substitution's own comment
     jie4b_char = "藉"  # identical in both scripts -- see jie4b_substitution's own comment
+    si4b_char = "伺"  # identical in both scripts, but only ever fires in zh-hant -- see si4b_substitution's own comment
     hao_char = "好"  # identical in both scripts -- see hao4_substitution's own comment
     meng_char = "蒙"  # identical in both scripts, but only ever fires in zh-hans -- see meng2_substitution's own comment
     subs = SUBS[lang]
@@ -3339,7 +3359,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
-        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "hao4": 0, "meng2": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3437,6 +3457,7 @@ def process(lang):
                     and (lang != "zh-hant" or gan_char not in t)
                     and (lang != "zh-hant" or gan1c_char not in t)
                     and jie4b_char not in t
+                    and (lang != "zh-hant" or si4b_char not in t)
                     and hao_char not in t
                     and (lang != "zh-hans" or meng_char not in t)
                 ):
@@ -4021,6 +4042,12 @@ def process(lang):
                         if gan1c_substitution(t, i):
                             new_chars[i] = "甘"
                             stats["gan1c"] += 1
+                            changed = True
+                    for m in re.finditer(si4b_char, t):
+                        i = m.start()
+                        if si4b_substitution(t, i):
+                            new_chars[i] = "祀"
+                            stats["si4b"] += 1
                             changed = True
                 for m in re.finditer(jie4b_char, t):
                     i = m.start()
