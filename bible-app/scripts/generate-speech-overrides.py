@@ -1411,6 +1411,20 @@ def classify_kong(text, i, lang):
 MO_MILL_COMPOUNDS = ["推磨", "磨子"]
 
 
+# A later follow-up found this comment's own "磨麵/磨面... many more" claim
+# wasn't quite right: 3 of this corpus's 4 磨麵/磨面 occurrences (Ezekiel
+# 44:30, Numbers 15:20, 15:21 -- "grind wheat into flour", genuinely mó,
+# the verb) default correctly in TRADITIONAL but wrongly to mò in
+# SIMPLIFIED; the fourth (Isaiah 47:2's "用磨磨麵/用磨磨面", "take the
+# millstones and grind meal") already reads mó correctly in both. zh-hans
+# only. Substituted with 魔 (mó, unambiguous, single-reading, common via
+# 魔鬼 "devil/demon").
+def mo2_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 磨 that might be immediately followed by 麵/面
+    (zh-hans only -- see the comment above)."""
+    return lang == "zh-hans" and i + 1 < len(text) and text[i + 1] == "面"
+
+
 def classify_mo(text, i):
     """i is the index of 磨. True for "mò" (a mill, noun), False for the
     default "mó" (to grind, verb)."""
@@ -2617,6 +2631,23 @@ def fen1_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1] == "水"
 
 
+# The opposite direction of the same character, zh-hant only: 過分/过分
+# ("excessive/going too far," Ecclesiastes 7:16, 7:17, Zechariah 1:15)
+# and 應分/应分 ("one's proper due," Luke 17:10) are all genuinely fèn,
+# already read correctly by simplified's own dictionary but defaulting
+# wrong to fēn in traditional -- the same traditional-dictionary-gap
+# shape as 了結/了结 just above. Substituted with 份 (fèn, unambiguous in
+# practice -- common via 部份/部分 and 身份, lists only an archaic,
+# essentially unused secondary bīn reading of its own).
+FEN4_LEADING = {"過", "應"}
+
+
+def fen4_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 分 that might be immediately preceded by 過 or
+    應 (zh-hant only -- see the comment above)."""
+    return lang == "zh-hant" and i > 0 and text[i - 1] in FEN4_LEADING
+
+
 # 似 (sì, "to resemble/be like" -- the dominant reading in this corpus, and
 # the one pypinyin gets right for its most common compounds: 相似/好似/
 # 恰似/宛似/貌似/类似/似乎, and even 相似的 (the 的 there is a separate
@@ -3431,6 +3462,42 @@ def ba3_substitution(text: str, i: int, lang: str) -> bool:
     return lang == "zh-hans" and text[i - 3 : i + 1] == BA3_ONEOFF["zh-hans"]
 
 
+# 了 (le, the verb-completion/aspect particle -- by far the dominant
+# correct reading for this extremely common character, left to its own
+# default virtually everywhere) vs 了結 (liǎojié, "to conclude/settle" --
+# dan 11:27, dan 11:35, heb 6:16, phi 2:23, luk 12:58, 5 occurrences,
+# all genuine). TRADITIONAL text's pypinyin dictionary has no 了結 phrase
+# entry (unlike simplified's 了结, already read correctly as liǎojié and
+# left untouched), so bare 了 before 結 falls back to the default "le" --
+# zh-hant only, the same traditional-dictionary-gap shape as 舍/捨,
+# 卷/捲, 乾/干, 耶和華/耶穌 etc. this session. One coincidental collision:
+# Jeremiah 5:31's "到了結局" ("the end thereof") contains the same two
+# characters in sequence but is really 到了/結局, not 了結 -- excluded by
+# requiring the character after 結 not be 局 (pypinyin already reads this
+# one correctly in both scripts, confirmed, so no fix needed for it
+# either way). No safe single-reading liǎo homophone exists in standard
+# Mandarin -- every liao3-tagged character pypinyin's own dictionary
+# lists is itself polyphonic (瞭, 蓼, 釕) or archaic/unusual enough to
+# risk the same real-device-TTS fallback failure that sank 婻 for 難/难's
+# nàn -- substituted with the whole-word synonym 完結 (wánjié, "to come
+# to an end") instead, the same approach as 難/难 and 給/给 above.
+LIAO3_WORD = "了結"
+LIAO3_SYNONYM = "完結"
+
+
+def liao3_substitution(text: str, i: int, lang: str):
+    """i is the index of a 了 that might start 了結 (zh-hant only -- see
+    the comment above). Returns (start, end, synonym) or None."""
+    if lang != "zh-hant":
+        return None
+    if text[i : i + len(LIAO3_WORD)] != LIAO3_WORD:
+        return None
+    after2 = text[i + len(LIAO3_WORD)] if i + len(LIAO3_WORD) < len(text) else ""
+    if after2 == "局":
+        return None  # 到了結局 (Jeremiah 5:31) -- 到了/結局, not 了結
+    return i, i + len(LIAO3_WORD), LIAO3_SYNONYM
+
+
 SUBS = {
     "zh-hant": {
         "wei2": "維", "wei4": "位", "de": "的", "er": "而", "chang": "常", "zhang3": "掌", "jue": "決", "jiao": "叫",
@@ -3611,6 +3678,7 @@ def process(lang):
     zi3_char = "仔"  # TRADITIONAL only -- see zi3_substitution's own comment
     du4_char = "肚"  # identical in both scripts, but only ever fires in zh-hans -- see du4_substitution's own comment
     ba3_char = "把"  # identical in both scripts, but only ever fires in zh-hans -- see ba3_substitution's own comment
+    liao3_char = "了"  # identical in both scripts, but only ever fires in zh-hant -- see liao3_substitution's own comment
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3619,18 +3687,18 @@ def process(lang):
         "xing3": 0, "zhonghit": 0, "huan2": 0, "jie1": 0, "chong2": 0, "sang1": 0,
         "dang4": 0, "shu3": 0, "shuai4": 0, "zeng1": 0, "qiang3": 0, "jiang4b": 0,
         "xiu3": 0, "xiu4": 0, "du1": 0, "zhu4": 0, "he4": 0, "huo2": 0, "zhongsow": 0,
-        "jiao1": 0, "kong4": 0, "mo4": 0, "shen1": 0, "ben4": 0, "sai4": 0, "se4": 0,
+        "jiao1": 0, "kong4": 0, "mo4": 0, "mo2": 0, "shen1": 0, "ben4": 0, "sai4": 0, "se4": 0,
         "dao3": 0, "dao4": 0, "sa3": 0, "jin1": 0, "jie4": 0, "pian2": 0, "za1": 0,
         "jiao4b": 0, "hong4": 0, "dou4": 0, "zhan4": 0, "zang1": 0, "dan4": 0,
         "cheng2": 0, "juan4": 0, "feng2": 0, "feng4": 0, "xing4": 0, "liang4": 0,
         "liang2": 0, "zan3": 0, "nan2": 0, "nan4": 0, "kan1": 0, "yue4": 0,
         "chu3": 0, "tiao3": 0, "lei3": 0, "lei2": 0, "pu1": 0, "pu2": 0, "di_que": 0, "gei_ji": 0,
-        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
+        "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "fen4": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
         "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
-        "du4": 0, "ba3": 0, "e_force": 0,
+        "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3739,6 +3807,7 @@ def process(lang):
                     and (lang != "zh-hant" or zi3_char not in t)
                     and (lang != "zh-hans" or du4_char not in t)
                     and (lang != "zh-hans" or ba3_char not in t)
+                    and (lang != "zh-hant" or liao3_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -3960,6 +4029,10 @@ def process(lang):
                     if classify_mo(t, i):
                         new_chars[i] = subs["mo4"]
                         stats["mo4"] += 1
+                        changed = True
+                    if mo2_substitution(t, i, lang):
+                        new_chars[i] = "魔"
+                        stats["mo2"] += 1
                         changed = True
                 for m in re.finditer(can_char, t):
                     i = m.start()
@@ -4207,6 +4280,10 @@ def process(lang):
                         new_chars[i] = "芬"
                         stats["fen1"] += 1
                         changed = True
+                    if fen4_substitution(t, i, lang):
+                        new_chars[i] = "份"
+                        stats["fen4"] += 1
+                        changed = True
                 for m in re.finditer(si4_char, t):
                     i = m.start()
                     if si4_substitution(t, i):
@@ -4401,6 +4478,17 @@ def process(lang):
                         if ba3_substitution(t, i, lang):
                             new_chars[i] = "靶"
                             stats["ba3"] += 1
+                            changed = True
+                if lang == "zh-hant":
+                    for m in re.finditer(liao3_char, t):
+                        i = m.start()
+                        result = liao3_substitution(t, i, lang)
+                        if result:
+                            start, end, syn = result
+                            new_chars[start] = syn
+                            for k in range(start + 1, end):
+                                new_chars[k] = ""
+                            stats["liao3"] += 1
                             changed = True
                 if changed:
                     new_text = "".join(new_chars)
