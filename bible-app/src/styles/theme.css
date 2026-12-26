@@ -1290,7 +1290,12 @@ button { font-family: inherit; }
   box-shadow: inset 0 2px 8px #101820;
 }
 :root[data-theme="dark"] .bio-box h3 { color: #C5BBAA; }
-:root[data-theme="dark"] .character-back-tab { background: #263D4B; color: #8CBAD2; }
+/* Explicit border-color -- the generic .back-tab hairline it was falling
+   back to is only 16%-opacity white, nearly invisible against this
+   button's own dark background; reuses the title card's own border
+   color for the same thin, steel-blue-gray "hairline" family, at a
+   reader's follow-up request. */
+:root[data-theme="dark"] .character-back-tab { background: #263D4B; border-color: #526D7B; color: #8CBAD2; }
 :root[data-theme="dark"] .character-back-tab svg { color: #80AEC8; }
 /* Dark mode only, same reference-sample follow-up: the prev/next nav
    buttons at the bottom of the bio page each get their own distinct
@@ -1312,7 +1317,7 @@ button { font-family: inherit; }
     box-shadow: inset 0 2px 8px #101820;
   }
   :root:not([data-theme="light"]) .bio-box h3 { color: #C5BBAA; }
-  :root:not([data-theme="light"]) .character-back-tab { background: #263D4B; color: #8CBAD2; }
+  :root:not([data-theme="light"]) .character-back-tab { background: #263D4B; border-color: #526D7B; color: #8CBAD2; }
   :root:not([data-theme="light"]) .character-nav-btn.prev { background: #263D4B; border-color: #8299A5; color: #F2B45D; }
   :root:not([data-theme="light"]) .character-nav-btn.next { background: #17232D; border-color: #526773; }
   :root:not([data-theme="light"]) .character-nav-btn svg { color: #D8CCB8; }
