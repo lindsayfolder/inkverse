@@ -3047,6 +3047,29 @@ def gan1c_substitution(text: str, i: int) -> bool:
     return True
 
 
+# 藉 (jiè, "by means of/through" -- 藉X/藉著X, "through X [did Y]", X
+# almost always a person: 藉摩西/藉著摩西 "through Moses", 藉先知/藉著先
+# 知 "through the prophets", 藉祂僕人/藉著祂僕人 "through His servant",
+# 藉耶穌基督/藉著耶穌基督 "through Jesus Christ", etc. -- found via a
+# systematic high-frequency-character scan, same method as 耶和華/好 and
+# others) vs 藉 (jí, "disorderly/in a mess", as in 狼藉 "in a complete
+# mess") -- pypinyin's own phrase dictionary defaults this character to
+# jí almost everywhere, even in this overwhelmingly common "through"
+# construction; the corpus never uses the jí sense at all (no 狼藉/藉田/
+# 枕藉/蘊藉/杯盤狼藉/憑藉/慰藉 anywhere, checked directly). Checked every
+# single one of the 284 occurrences in zh-hant and 281 in zh-hans
+# individually (both scripts spell this identically, no simplification) --
+# all 565 are genuinely jiè, not one is jí. Unconditional, same reasoning
+# as 乾's gān fix just above: only one reading is ever used here, so
+# there's nothing to disambiguate. Substituted with 戒 (jiè, unambiguous,
+# single-reading, common via 戒指/戒律), distinct from 介 (already used
+# elsewhere in this file for a different jiè-reading character, 結/结).
+def jie4b_substitution(text: str, i: int) -> bool:
+    """i is the index of 藉. Always jiè in this corpus (the rarer jí
+    sense never occurs), so always returns True."""
+    return True
+
+
 # 好 (hǎo, "good" -- the overwhelmingly dominant default) vs 好 (hào, "to
 # be fond of/delight in"). Found via the same systematic hant/hans
 # pypinyin comparison as 耶和華/耶穌 and the others above, but this one
@@ -3296,6 +3319,7 @@ def process(lang):
     geng_char = "更"  # identical in both scripts, but only ever fires in zh-hant -- see geng1_substitution's own comment
     gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
     gan1c_char = "乾"  # TRADITIONAL only -- see gan1c_substitution's own comment
+    jie4b_char = "藉"  # identical in both scripts -- see jie4b_substitution's own comment
     hao_char = "好"  # identical in both scripts -- see hao4_substitution's own comment
     meng_char = "蒙"  # identical in both scripts, but only ever fires in zh-hans -- see meng2_substitution's own comment
     subs = SUBS[lang]
@@ -3315,7 +3339,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
-        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "hao4": 0, "meng2": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "hao4": 0, "meng2": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3412,6 +3436,7 @@ def process(lang):
                     and (lang != "zh-hant" or geng_char not in t)
                     and (lang != "zh-hant" or gan_char not in t)
                     and (lang != "zh-hant" or gan1c_char not in t)
+                    and jie4b_char not in t
                     and hao_char not in t
                     and (lang != "zh-hans" or meng_char not in t)
                 ):
@@ -3997,6 +4022,12 @@ def process(lang):
                             new_chars[i] = "甘"
                             stats["gan1c"] += 1
                             changed = True
+                for m in re.finditer(jie4b_char, t):
+                    i = m.start()
+                    if jie4b_substitution(t, i):
+                        new_chars[i] = "戒"
+                        stats["jie4b"] += 1
+                        changed = True
                 for m in re.finditer(hao_char, t):
                     i = m.start()
                     if hao4_substitution(t, i, lang):
