@@ -3441,6 +3441,31 @@ def du4_substitution(text: str, i: int, lang: str) -> bool:
     return lang == "zh-hans" and text[i - 1 : i + 2] == YUDUFU_WORD["zh-hans"]
 
 
+# 鉈/铊 (tuó, "a weight," as on a steelyard or plumb line -- 線鉈/线铊,
+# "plumb line," 通"陀"/"坨") vs each script's own dominant single-character
+# default for this rare character -- traditional's own bare default is
+# shī (unrelated), simplified's is tā ("thallium," the chemistry term) --
+# neither script has a phrase-dictionary entry for this archaic
+# plumb-line sense, so both default wrong, just to different wrong
+# readings. All 4 occurrences in each script checked directly (2 Kings
+# 21:13, Zechariah 4:10, Isaiah 28:17, Isaiah 34:11) -- every one is this
+# same fixed "線鉈"/"线铊" compound, no other sense attested. tuó is a
+# real alternate reading pypinyin's own dictionary already lists for
+# both characters, just never chosen by the bare-character/phrase
+# lookup. Substituted with 陀 (tuó, unambiguous single reading, common
+# via 陀螺 -- and coincidentally also a real alternate spelling of this
+# exact word, 線陀/线陀, so this is barely a substitution in meaning).
+TUO2_CHAR = {"zh-hant": "鉈", "zh-hans": "铊"}
+XIANTUO2_WORD = {"zh-hant": "線鉈", "zh-hans": "线铊"}
+
+
+def tuo2_substitution(text: str, i: int, lang: str) -> bool:
+    """i is the index of a 鉈/铊. True for every occurrence in this
+    corpus, which is always "線鉈"/"线铊" (immediately preceded by
+    線/线) -- see the comment above."""
+    return i > 0 and text[i - 1 : i + 1] == XIANTUO2_WORD[lang]
+
+
 # 把 (bǎ, the ordinary direct-object-marker/"to take X and..." particle
 # -- by far this corpus's dominant reading for this extremely common
 # character, correct virtually everywhere) vs a rare bà reading (used in
@@ -3683,6 +3708,7 @@ def process(lang):
     du4_char = "肚"  # identical in both scripts, but only ever fires in zh-hans -- see du4_substitution's own comment
     ba3_char = "把"  # identical in both scripts, but only ever fires in zh-hans -- see ba3_substitution's own comment
     liao3_char = "了"  # identical in both scripts, but only ever fires in zh-hant -- see liao3_substitution's own comment
+    tuo2_char = TUO2_CHAR[lang]
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3702,7 +3728,7 @@ def process(lang):
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
         "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
-        "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0,
+        "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0, "tuo2": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3812,6 +3838,7 @@ def process(lang):
                     and (lang != "zh-hans" or du4_char not in t)
                     and (lang != "zh-hans" or ba3_char not in t)
                     and (lang != "zh-hant" or liao3_char not in t)
+                    and tuo2_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -4494,6 +4521,12 @@ def process(lang):
                                 new_chars[k] = ""
                             stats["liao3"] += 1
                             changed = True
+                for m in re.finditer(tuo2_char, t):
+                    i = m.start()
+                    if tuo2_substitution(t, i, lang):
+                        new_chars[i] = "陀"
+                        stats["tuo2"] += 1
+                        changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
