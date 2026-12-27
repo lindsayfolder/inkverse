@@ -3466,6 +3466,33 @@ def tuo2_substitution(text: str, i: int, lang: str) -> bool:
     return i > 0 and text[i - 1 : i + 1] == XIANTUO2_WORD[lang]
 
 
+# 剝/剥 (bō, "to strip/flay/peel off" -- the literary/written reading,
+# correct for all 26 occurrences of this character in this corpus,
+# including every other 剝皮/剥皮 ("to strip/flay skin") in both
+# scripts) vs bāo, a colloquial reading this character's own default
+# single-syllable-object habit takes before a monosyllabic noun (as in
+# spoken 剥皮 "to peel [a piece of fruit]", 剥豆 "to shell beans") --
+# genuinely common in everyday speech, but this corpus is entirely
+# formal/literary register throughout, matching the bō reading its own
+# other 24 occurrences (剝奪/剥夺, 剝衣/剥衣, etc.) and this same word's
+# own traditional "剝皮" (already bō) all confirm. SIMPLIFIED only:
+# traditional's "剝皮" already reads correctly; simplified's pypinyin
+# dictionary has a specific "剥皮" phrase entry forcing the colloquial
+# bāo reading, found at this corpus's only 2 occurrences of exactly
+# this 2-character sequence (Micah 3:2's "从人身上剥皮", skinning people
+# alive as judgment imagery, and 2 Chronicles 35:11's "利未人剥皮",
+# Levites flaying the Passover sacrifices) -- both checked directly,
+# neither is casual fruit-peeling. Substituted with 玻 (bō, unambiguous
+# single reading, common via 玻璃 "glass").
+BAOPI_WORD = "剥皮"  # SIMPLIFIED only -- see bo1_substitution's own comment
+
+
+def bo1_substitution(text: str, i: int) -> bool:
+    """i is the index of a 剥 (simplified only). True for "剥皮"
+    specifically -- see the comment above."""
+    return text[i : i + len(BAOPI_WORD)] == BAOPI_WORD
+
+
 # 把 (bǎ, the ordinary direct-object-marker/"to take X and..." particle
 # -- by far this corpus's dominant reading for this extremely common
 # character, correct virtually everywhere) vs a rare bà reading (used in
@@ -3709,6 +3736,7 @@ def process(lang):
     ba3_char = "把"  # identical in both scripts, but only ever fires in zh-hans -- see ba3_substitution's own comment
     liao3_char = "了"  # identical in both scripts, but only ever fires in zh-hant -- see liao3_substitution's own comment
     tuo2_char = TUO2_CHAR[lang]
+    bo1_char = "剝" if lang == "zh-hant" else "剥"
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3728,7 +3756,7 @@ def process(lang):
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
         "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
-        "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0, "tuo2": 0,
+        "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0, "tuo2": 0, "bo1": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3839,6 +3867,7 @@ def process(lang):
                     and (lang != "zh-hans" or ba3_char not in t)
                     and (lang != "zh-hant" or liao3_char not in t)
                     and tuo2_char not in t
+                    and (lang != "zh-hans" or bo1_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -4527,6 +4556,13 @@ def process(lang):
                         new_chars[i] = "陀"
                         stats["tuo2"] += 1
                         changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(bo1_char, t):
+                        i = m.start()
+                        if bo1_substitution(t, i):
+                            new_chars[i] = "玻"
+                            stats["bo1"] += 1
+                            changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
