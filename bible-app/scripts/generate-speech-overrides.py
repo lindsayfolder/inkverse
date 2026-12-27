@@ -897,13 +897,17 @@ def classify_ying(text, i, lang):
     return False
 
 
-# 將/将 (jiàng, noun "a general/commander" -- 將軍/将军, and 眾將的/众将的
-# specifically, distinguished from a false-positive "眾將" by the following
-# 的) vs 將/将 (jiāng, "will/about to/shall" -- the overwhelmingly dominant
-# default modal auxiliary). Naive guesses (大將/大将, bare 主將/主将) turned
-# out to be 100% false splits on real review -- e.g. "求主將父顯給我們看"
-# is "ask the Lord [主] to SHOW [將...顯] the Father", not "chief general".
-JIANG_FIXED_COMPOUNDS = {"zh-hant": ["將軍", "眾將的"], "zh-hans": ["将军", "众将的"]}
+# 將/将 (jiàng, noun "a general/commander" -- 將軍/将军, 將帥/将帅, and
+# 眾將的/众将的 specifically, distinguished from a false-positive "眾將" by
+# the following 的) vs 將/将 (jiāng, "will/about to/shall" -- the
+# overwhelmingly dominant default modal auxiliary). Naive guesses (大將/
+# 大将, bare 主將/主将) turned out to be 100% false splits on real review --
+# e.g. "求主將父顯給我們看" is "ask the Lord [主] to SHOW [將...顯] the
+# Father", not "chief general". 將帥/将帅 ("generals/commanders", found
+# during a follow-up audit) is unambiguous the same way 將軍/将军 is -- 4
+# occurrences (2 Samuel 19:6, Daniel 11:5, 2 Chronicles 32:21, 33:11),
+# checked individually, all genuinely the noun.
+JIANG_FIXED_COMPOUNDS = {"zh-hant": ["將軍", "將帥", "眾將的"], "zh-hans": ["将军", "将帅", "众将的"]}
 
 
 def classify_jiang(text, i, lang):
