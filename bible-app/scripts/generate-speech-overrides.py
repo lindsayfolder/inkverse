@@ -2975,6 +2975,47 @@ def san4_substitution(text: str, i: int, lang: str):
     return i, i + len(word), SANJU_SYNONYM[lang]
 
 
+# 片子 (piànzi, "a flat/thin piece" -- here, censer plates hammered flat,
+# Numbers 16:38) vs the ordinary dominant reading of 片 itself, piàn
+# ("slice/thin flat piece/photograph", correct and untouched everywhere
+# else -- 80 of 82 occurrences). 1 occurrence (identical word in both
+# scripts). This is a pypinyin phrase-dictionary bug, not a real
+# heteronym: pypinyin's own dictionary mistakenly gives piān for "片子"
+# (and, checked separately, also for 照片 "photograph" -- which doesn't
+# occur in this corpus -- so it's the dictionary entry, not this verse,
+# that's wrong) even though piānzi is not a real Mandarin word; bare 片
+# alone correctly defaults to piàn. Substituted 片 -> 騙/骗 (piàn,
+# unambiguous, via 騙/骗 "to deceive").
+PIANZI_WORD = "片子"  # identical in both scripts
+
+
+def pian4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 片 that might start 片子 (piàn, "a flat piece",
+    wrongly read piān by pypinyin's own phrase dictionary). Returns True if
+    so (substitute 騙/骗 at i), or False to leave it as the default
+    (correct everywhere else, both scripts) piàn."""
+    return text[i : i + len(PIANZI_WORD)] == PIANZI_WORD
+
+
+# 釘住 (dìngzhù, "to fasten/pin down firmly", Judges 16:14 "用橛子釘住")
+# -- vs the ordinary dominant reading of 釘, dīng ("nail [noun]"/"to nail/
+# fasten [verb]", correct and untouched elsewhere, e.g. 釘子, 釘十字架,
+# 釘在...上, 釘穩/釘牢 -- all confirmed correct as dīng, both in
+# pypinyin's own phrase dictionary and in real-world usage). 1 occurrence,
+# zh-hant only -- the same hant-vs-hans dictionary-gap shape as 太監/太监
+# etc above: simplified's "钉住" phrase entry correctly reads dìng,
+# traditional's identical "釘住" has no equivalent entry and falls back to
+# the dominant dīng. Substituted 釘 -> 定 (dìng, unambiguous, via 定住
+# "to be fixed/held firmly in place" -- itself a real, common word with a
+# closely matching sense).
+def ding4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 釘 that might be followed by 住 (forming
+    traditional-spelled 釘住). Returns True if so (substitute 定 at i), or
+    False to leave it as the default (correct everywhere else, both
+    scripts) dīng."""
+    return text[i + 1 : i + 2] == "住"
+
+
 def mu2_substitution(text: str, i: int, lang: str):
     """i is the index of a 模 that might start 模樣/模样 (mú, "appearance").
     Returns (start, end, synonym) if so, or None to leave it as the
@@ -3768,6 +3809,8 @@ def process(lang):
     tu4_char = "吐"  # identical in both scripts, but only ever fires in zh-hant -- see tu4_substitution's own comment
     jian4_char = "監"  # TRADITIONAL only -- zh-hans's own 监 (a different character) already reads 太监 correctly, see jian4_substitution's own comment
     san4_char = "散"  # identical in both scripts -- see san4_substitution's own comment
+    pian4_char = "片"  # identical in both scripts -- see pian4_substitution's own comment
+    ding4_char = "釘"  # TRADITIONAL only -- zh-hans's own 钉 already reads 钉住 correctly, see ding4_substitution's own comment
     she_char = "舍"  # identical in both scripts -- see she4_substitution's own comment
     juan_char = "卷"  # identical in both scripts -- see juan4_substitution's own comment
     gong_char = "供"  # identical in both scripts, but only ever fires in zh-hant -- see gong4_substitution's own comment
@@ -3812,6 +3855,8 @@ def process(lang):
         "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0, "tuo2": 0, "bo1": 0,
         "jian4": 0,
         "san4": 0,
+        "pian4": 0,
+        "ding4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3925,6 +3970,8 @@ def process(lang):
                     and (lang != "zh-hans" or bo1_char not in t)
                     and (lang != "zh-hant" or jian4_char not in t)
                     and san4_char not in t
+                    and pian4_char not in t
+                    and (lang != "zh-hant" or ding4_char not in t)
                 ):
                     continue
                 new_chars = list(t)
@@ -4637,6 +4684,19 @@ def process(lang):
                             new_chars[k] = ""
                         stats["san4"] += 1
                         changed = True
+                for m in re.finditer(pian4_char, t):
+                    i = m.start()
+                    if pian4_substitution(t, i):
+                        new_chars[i] = "騙" if lang == "zh-hant" else "骗"
+                        stats["pian4"] += 1
+                        changed = True
+                if lang == "zh-hant":
+                    for m in re.finditer(ding4_char, t):
+                        i = m.start()
+                        if ding4_substitution(t, i):
+                            new_chars[i] = "定"
+                            stats["ding4"] += 1
+                            changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
