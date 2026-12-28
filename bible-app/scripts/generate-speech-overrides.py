@@ -2924,6 +2924,57 @@ def tu4_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1] == "嘔"
 
 
+# 太監/太监 (tàijiàn, "court eunuch" -- vs the ordinary verb/noun 監, jiān,
+# "to supervise"/"prison", correct and untouched elsewhere, e.g.
+# 監獄/监狱, 監督/监督, 監管/监管, 監牢/监牢, 監禁/监禁). 44 occurrences,
+# zh-hant only -- the same hant-vs-hans dictionary-gap shape as 答應/測度
+# etc above: simplified's "太监" phrase entry correctly reads jiàn in
+# every one of its own 44 occurrences (confirmed by direct count: 151
+# total 監/监 in each script, 44 of them 太監/太监, zero stray mismatches),
+# traditional's identical "太監" has no equivalent entry and falls back to
+# the dominant jiān. Substituted 監 -> 件 (jiàn, unambiguous, via 一件
+# "one item/article").
+def jian4_substitution(text: str, i: int) -> bool:
+    """i is the index of a 監 that might be the second character of
+    traditional-spelled 太監 (i.e. immediately preceded by 太). Returns
+    True if so (substitute 件 at i), or False to leave it as the default
+    (correct everywhere else, both scripts) jiān."""
+    return i > 0 and text[i - 1] == "太"
+
+
+# 散居 (sànjū, "to live scattered/dispersed" -- vs the ordinary default
+# 散, sǎn, "loose/scattered [adjective]/to disperse [intransitive]",
+# correct and untouched everywhere else, e.g. 分散/分散, 四散/四散, 散去/
+# 散去). 1 occurrence (Esther 3:8, "有一種民散居在王國各省的民中"/"有一种民
+# 散居在王国各省的民中", "a certain people scattered abroad ... among the
+# people in all the provinces"), wrong in BOTH scripts identically (no
+# phrase-dict entry for this verb sense in either).
+#
+# Same caveat as 難/难 (nan4_substitution's own comment above): an
+# exhaustive search of pypinyin's own dictionary for single-reading-only
+# sàn characters found no usable candidate -- the only two matches, 俕 and
+# 閐, are obscure/essentially-unused CJK characters no real TTS voice has
+# in its own pronunciation lexicon, the exact silent-failure risk 難/难's
+# own 婻 substitute already demonstrated in production. So instead of a
+# single-character homophone, 散居/散居 is substituted together as a whole
+# word for a genuine, common, unambiguous Mandarin synonym of the same
+# word: 雜居/杂居 (zájū, "to live intermingled/interspersed [among other
+# people]") -- a close match for this verse's own sense of a people
+# dispersed/intermixed among the other peoples of the provinces.
+SANJU_WORD = {"zh-hant": "散居", "zh-hans": "散居"}
+SANJU_SYNONYM = {"zh-hant": "雜居", "zh-hans": "杂居"}
+
+
+def san4_substitution(text: str, i: int, lang: str):
+    """i is the index of a 散 that might start 散居 (sàn, "to live
+    scattered"). Returns (start, end, synonym) if so, or None to leave it
+    as the default (correct everywhere else, both scripts) sǎn."""
+    word = SANJU_WORD[lang]
+    if text[i : i + len(word)] != word:
+        return None
+    return i, i + len(word), SANJU_SYNONYM[lang]
+
+
 def mu2_substitution(text: str, i: int, lang: str):
     """i is the index of a 模 that might start 模樣/模样 (mú, "appearance").
     Returns (start, end, synonym) if so, or None to leave it as the
@@ -3715,6 +3766,8 @@ def process(lang):
     mo4b_char = "抹"  # identical in both scripts, but only ever fires in zh-hant -- see mo4_substitution's own comment
     bei1_char = "背"  # identical in both scripts, but only ever fires in zh-hant -- see bei1_substitution's own comment
     tu4_char = "吐"  # identical in both scripts, but only ever fires in zh-hant -- see tu4_substitution's own comment
+    jian4_char = "監"  # TRADITIONAL only -- zh-hans's own 监 (a different character) already reads 太监 correctly, see jian4_substitution's own comment
+    san4_char = "散"  # identical in both scripts -- see san4_substitution's own comment
     she_char = "舍"  # identical in both scripts -- see she4_substitution's own comment
     juan_char = "卷"  # identical in both scripts -- see juan4_substitution's own comment
     gong_char = "供"  # identical in both scripts, but only ever fires in zh-hant -- see gong4_substitution's own comment
@@ -3757,6 +3810,8 @@ def process(lang):
         "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
         "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0, "tuo2": 0, "bo1": 0,
+        "jian4": 0,
+        "san4": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3868,6 +3923,8 @@ def process(lang):
                     and (lang != "zh-hant" or liao3_char not in t)
                     and tuo2_char not in t
                     and (lang != "zh-hans" or bo1_char not in t)
+                    and (lang != "zh-hant" or jian4_char not in t)
+                    and san4_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -4563,6 +4620,23 @@ def process(lang):
                             new_chars[i] = "玻"
                             stats["bo1"] += 1
                             changed = True
+                if lang == "zh-hant":
+                    for m in re.finditer(jian4_char, t):
+                        i = m.start()
+                        if jian4_substitution(t, i):
+                            new_chars[i] = "件"
+                            stats["jian4"] += 1
+                            changed = True
+                for m in re.finditer(san4_char, t):
+                    i = m.start()
+                    result = san4_substitution(t, i, lang)
+                    if result:
+                        start, end, syn = result
+                        new_chars[start] = syn
+                        for k in range(start + 1, end):
+                            new_chars[k] = ""
+                        stats["san4"] += 1
+                        changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
