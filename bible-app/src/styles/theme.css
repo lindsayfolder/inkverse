@@ -1292,8 +1292,11 @@ button { font-family: inherit; }
    wrapper with -- scoped with :has(.bio-box) rather than a dedicated JSX
    class, so the point-detail page (which has no .bio-box) is unaffected. */
 :root[data-theme="dark"] .view.detail:has(.bio-box) { background: #0B1015; }
+/* Title card updated again at a later reader request to match the AI
+   point-detail page's own title-card palette (background/border/text
+   only -- the bio page has no number badge to match). */
 :root[data-theme="dark"] .splash-banner.character-banner {
-  background: #263D4B; border-color: #526D7B; color: #D8CCB8;
+  background: #424F5D; border-color: #82939F; color: #E5DDCB;
   box-shadow: inset 0 2px 8px #101820;
 }
 :root[data-theme="dark"] .caption-box.bio-box {
@@ -1320,7 +1323,7 @@ button { font-family: inherit; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .view.detail:has(.bio-box) { background: #0B1015; }
   :root:not([data-theme="light"]) .splash-banner.character-banner {
-    background: #263D4B; border-color: #526D7B; color: #D8CCB8;
+    background: #424F5D; border-color: #82939F; color: #E5DDCB;
     box-shadow: inset 0 2px 8px #101820;
   }
   :root:not([data-theme="light"]) .caption-box.bio-box {
