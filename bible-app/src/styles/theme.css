@@ -1303,11 +1303,11 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .bio-box h3 { color: #C5BBAA; }
 /* Explicit border-color -- the generic .back-tab hairline it was falling
    back to is only 16%-opacity white, nearly invisible against this
-   button's own dark background; reuses the title card's own border
-   color for the same thin, steel-blue-gray "hairline" family, at a
-   reader's follow-up request. */
-:root[data-theme="dark"] .character-back-tab { background: #263D4B; border-color: #526D7B; color: #8CBAD2; }
-:root[data-theme="dark"] .character-back-tab svg { color: #80AEC8; }
+   button's own dark background. Updated again at a later reader request
+   to a darker slate background/border with warm-ivory text and arrow,
+   replacing the earlier steel-blue/azure look above. */
+:root[data-theme="dark"] .character-back-tab { background: #1F272F; border-color: #40515D; color: #E5DDCB; }
+:root[data-theme="dark"] .character-back-tab svg { color: #E5DDCB; }
 /* Dark mode only, same reference-sample follow-up: the prev/next nav
    buttons at the bottom of the bio page each get their own distinct
    shade (prev a touch lighter/bluer, next a touch darker), a shared
@@ -1328,11 +1328,11 @@ button { font-family: inherit; }
     box-shadow: inset 0 2px 8px #101820;
   }
   :root:not([data-theme="light"]) .bio-box h3 { color: #C5BBAA; }
-  :root:not([data-theme="light"]) .character-back-tab { background: #263D4B; border-color: #526D7B; color: #8CBAD2; }
+  :root:not([data-theme="light"]) .character-back-tab { background: #1F272F; border-color: #40515D; color: #E5DDCB; }
   :root:not([data-theme="light"]) .character-nav-btn.prev { background: #263D4B; border-color: #8299A5; color: #F2B45D; }
   :root:not([data-theme="light"]) .character-nav-btn.next { background: #17232D; border-color: #526773; }
   :root:not([data-theme="light"]) .character-nav-btn svg { color: #D8CCB8; }
-  :root:not([data-theme="light"]) .character-back-tab svg { color: #80AEC8; }
+  :root:not([data-theme="light"]) .character-back-tab svg { color: #E5DDCB; }
 }
 
 .view.detail { transform: translateX(100%); opacity: 0; pointer-events: none; }
@@ -1422,13 +1422,14 @@ button { font-family: inherit; }
 /* Dark mode only, at a reader's request (matching a reference sample):
    the point-detail banner's own section-highlight color, replacing the
    gold gradient above -- the character-bio banner (plain .splash-banner,
-   unscoped) is untouched. The number circle switches to the AI badge's
-   own dark navy for contrast against this now-lighter banner. */
-:root[data-theme="dark"] .splash-banner.point-banner { background: #315365; border-color: #789EAD; color: #E8E2D6; box-shadow: none; }
-:root[data-theme="dark"] .splash-banner.point-banner .point-num { background: #1B2932; border-color: #40535E; color: #E8E2D6; }
+   unscoped) is untouched. Updated again at a later reader request to a
+   cooler slate-gray card with a near-black number badge; the badge's
+   own border color wasn't respecified, so it keeps its earlier value. */
+:root[data-theme="dark"] .splash-banner.point-banner { background: #424F5D; border-color: #82939F; color: #E5DDCB; box-shadow: none; }
+:root[data-theme="dark"] .splash-banner.point-banner .point-num { background: #1F1D1B; border-color: #40535E; color: #E5DDCB; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .splash-banner.point-banner { background: #315365; border-color: #789EAD; color: #E8E2D6; box-shadow: none; }
-  :root:not([data-theme="light"]) .splash-banner.point-banner .point-num { background: #1B2932; border-color: #40535E; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .splash-banner.point-banner { background: #424F5D; border-color: #82939F; color: #E5DDCB; box-shadow: none; }
+  :root:not([data-theme="light"]) .splash-banner.point-banner .point-num { background: #1F1D1B; border-color: #40535E; color: #E5DDCB; }
 }
 
 .ai-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--azure); background: #B8BABC; /* reader-specified gray */ border-radius: 20px; padding: 4px 10px; margin-bottom: 12px; }
