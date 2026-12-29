@@ -3833,6 +3833,7 @@ def process(lang):
     liao3_char = "了"  # identical in both scripts, but only ever fires in zh-hant -- see liao3_substitution's own comment
     tuo2_char = TUO2_CHAR[lang]
     bo1_char = "剝" if lang == "zh-hant" else "剥"
+    ta1_char = "祂"  # identical in both scripts, always "tā" (same reading as 他) -- not a heteronym at all, but a reader reported it mispronounced on a real device. 祂 is a real, moderately common character (wordfreq zipf 3.66, nothing like 婻's effectively-zero 0.0), used throughout this corpus's own text as the divine pronoun in both scripts, so the risk isn't that it's unknown/obscure the way 婻 was -- but some device TTS voices evidently still don't have it in their own lexicon and fall back to reading its phonetic component 也 (yě) instead, the same failure mode 婻 had. Unconditionally substituted with 他 (same reading, same meaning in context, zero ambiguity) since there's no classification needed -- every occurrence should always read tā.
     subs = SUBS[lang]
     overrides = {}
     stats = {
@@ -3857,6 +3858,7 @@ def process(lang):
         "san4": 0,
         "pian4": 0,
         "ding4": 0,
+        "ta1": 0,
         "verses_changed": 0,
     }
     for book, chapters in load_book_chapters(lang).items():
@@ -3972,6 +3974,7 @@ def process(lang):
                     and san4_char not in t
                     and pian4_char not in t
                     and (lang != "zh-hant" or ding4_char not in t)
+                    and ta1_char not in t
                 ):
                     continue
                 new_chars = list(t)
@@ -4697,6 +4700,11 @@ def process(lang):
                             new_chars[i] = "定"
                             stats["ding4"] += 1
                             changed = True
+                for m in re.finditer(ta1_char, t):
+                    i = m.start()
+                    new_chars[i] = "他"
+                    stats["ta1"] += 1
+                    changed = True
                 if changed:
                     new_text = "".join(new_chars)
                     overrides.setdefault(book, {}).setdefault(str(ci + 1), {})[str(v["n"])] = new_text
