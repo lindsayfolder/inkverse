@@ -1649,19 +1649,26 @@ button { font-family: inherit; }
 .drawer-item.active .drawer-item-icon, .drawer-item.active .drawer-chevron { color: #fff; }
 /* Dark mode only, at a reader's request (matching a reference sample):
    a near-black sidebar with its own card/border/text/icon palette for
-   the menu items, a warm-orange fill for the selected (active) item, and
-   a muted divider line under the "Inkverse" wordmark. */
+   the menu items, and a muted divider line under the "Inkverse"
+   wordmark. The selected (active) item went through a warm-orange fill
+   first, then a muted slate-blue with its own dark-navy text/icon/
+   chevron (replacing the shared base rule's plain white) at a follow-up
+   reference sample. */
 :root[data-theme="dark"] .drawer { background: #101114; }
 :root[data-theme="dark"] .drawer-brand { border-bottom-color: #B9B1A0; }
 :root[data-theme="dark"] .drawer-item { background: #1B1E23; border-color: #39434F; color: #D8D1BF; }
 :root[data-theme="dark"] .drawer-item-icon { color: #EBAE52; }
-:root[data-theme="dark"] .drawer-item.active { background: #D99A3F; border-color: #F2B653; }
+:root[data-theme="dark"] .drawer-item.active { background: #7A8A9A; border-color: #93A1AF; color: #171B20; }
+:root[data-theme="dark"] .drawer-item.active .drawer-item-icon,
+:root[data-theme="dark"] .drawer-item.active .drawer-chevron { color: #171B20; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .drawer { background: #101114; }
   :root:not([data-theme="light"]) .drawer-brand { border-bottom-color: #B9B1A0; }
   :root:not([data-theme="light"]) .drawer-item { background: #1B1E23; border-color: #39434F; color: #D8D1BF; }
   :root:not([data-theme="light"]) .drawer-item-icon { color: #EBAE52; }
-  :root:not([data-theme="light"]) .drawer-item.active { background: #D99A3F; border-color: #F2B653; }
+  :root:not([data-theme="light"]) .drawer-item.active { background: #7A8A9A; border-color: #93A1AF; color: #171B20; }
+  :root:not([data-theme="light"]) .drawer-item.active .drawer-item-icon,
+  :root:not([data-theme="light"]) .drawer-item.active .drawer-chevron { color: #171B20; }
 }
 /* Dark mode only, at a reader's request (matching reference samples): the
    Contents screen (book grid, then a book's own chapter grid) gets its
