@@ -1507,6 +1507,22 @@ button { font-family: inherit; }
 .devotional-flourish .line { height: 1.5px; width: 46px; background: linear-gradient(90deg, transparent, var(--hairline)); }
 .devotional-flourish .line.right { background: linear-gradient(90deg, var(--hairline), transparent); }
 .devotional-flourish svg { width: 20px; height: 20px; color: var(--gold-strong); flex: none; transform: rotate(50deg); }
+/* Dark mode only, at a reader's request (exact hex values given): the
+   chapter-title area's divider, decorative leaf ornament, title text
+   (book name and the small "Chapter"/suffix labels), and chapter-number
+   accent each get their own literal color. */
+:root[data-theme="dark"] .devotional-title-divider { background: linear-gradient(180deg, transparent, #527D96 30%, #527D96 70%, transparent); }
+:root[data-theme="dark"] .devotional-flourish svg { color: #7AADD0; }
+:root[data-theme="dark"] .devotional-title-book,
+:root[data-theme="dark"] .devotional-title-chapter-label { color: #E5DDCB; }
+:root[data-theme="dark"] .devotional-title-num { color: #E9A23B; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .devotional-title-divider { background: linear-gradient(180deg, transparent, #527D96 30%, #527D96 70%, transparent); }
+  :root:not([data-theme="light"]) .devotional-flourish svg { color: #7AADD0; }
+  :root:not([data-theme="light"]) .devotional-title-book,
+  :root:not([data-theme="light"]) .devotional-title-chapter-label { color: #E5DDCB; }
+  :root:not([data-theme="light"]) .devotional-title-num { color: #E9A23B; }
+}
 .devotional-para {
   font-family: "Dancing Script", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Heiti SC", cursive;
   font-weight: 500; font-size: calc(17.55px * var(--font-scale, 1)); /* reduced 35% at a reader's request */ line-height: 1.65; letter-spacing: 0.2px; color: var(--ink); margin: 0 0 16px;
@@ -1561,11 +1577,13 @@ button { font-family: inherit; }
 /* Dark mode only: went through #2a2a2c, then #202022, then settled
    back on matching the version-picker row and tabbar exactly,
    #19191B, at a reader's request. The top border was also softened
-   from the plain --ink off-white to the same warm ivory,
-   #D8D0BE, used for the nav arrows below it. */
-:root[data-theme="dark"] .chapter-toolbar { background: #19191B; border-top-color: #D8D0BE; }
+   from the plain --ink off-white to the same warm ivory, #D8D0BE,
+   used for the nav arrows below it -- later swapped again to a
+   literal steel-blue, #7898AE, at a further reader request (an exact
+   hex value given). */
+:root[data-theme="dark"] .chapter-toolbar { background: #19191B; border-top-color: #7898AE; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .chapter-toolbar { background: #19191B; border-top-color: #D8D0BE; }
+  :root:not([data-theme="light"]) .chapter-toolbar { background: #19191B; border-top-color: #7898AE; }
 }
 .select-share-bar {
   /* Side padding matches .chapter-bar/.appbar's 18px inset (not the nav
