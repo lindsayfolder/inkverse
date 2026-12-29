@@ -204,7 +204,13 @@ export default defineConfig({
               // non-drifted OpenCC source of zh-hans's 镕) is unchanged, a
               // reader having scoped this request to the Simplified
               // edition only.
-              cacheName: "bible-text-v24",
+              // Bumped again to v25: Ecclesiastes 7:1, both scripts -- a
+              // duplicated-character typo, "美好的的膏油" (one 的 too many),
+              // fixed to "美好的膏油". Same v22/v23 lesson as above: this
+              // file is CacheFirst and never revalidates on its own, so an
+              // already-installed reader would otherwise keep seeing (and
+              // hearing) the duplicate indefinitely.
+              cacheName: "bible-text-v25",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -345,7 +351,10 @@ export default defineConfig({
               // touched across those fixes).
               // Bumped again to v12 alongside bible-text-v24 (镕->熔,
               // zh-hans only). Regenerated from the current source files.
-              cacheName: "bible-search-index-v12",
+              // Bumped again to v13 alongside bible-text-v25 (Ecclesiastes
+              // 7:1's duplicate-的 typo). Regenerated from the current
+              // source files.
+              cacheName: "bible-search-index-v13",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -490,10 +499,29 @@ export default defineConfig({
             // rather than left as an unmarked default. See
             // scripts/generate-speech-overrides.py's own
             // LING_ZHANG_PRECEDING comment for the full reasoning.
+            // Bumped to v18: this CacheFirst strategy means an already-
+            // installed PWA never re-fetches this file on its own (1-year
+            // expiration, no revalidation) -- it only updates when the
+            // cache NAME itself changes, which is exactly this bump. A
+            // long string of polyphone fixes had shipped to the server
+            // since v17 without ever reaching already-installed readers,
+            // caught when one reported still hearing 祂 (a divine-pronoun
+            // character, not a heteronym itself, but apparently unknown to
+            // some real device voices, the same failure mode as 婻) read
+            // wrong even after the fix was confirmed live on the server.
+            // This single bump flushes everything accumulated since v17:
+            // 的確/的确, 供給/供给, 難/难 (要求/切成·切開/甚麼 one-offs),
+            // 流血, 削 (刀削), 落下/落了, 水分, X似, 乘/鑽, 幾乎/几乎,
+            // 一載/二載/半載, 模樣/模样, 耶和華/耶穌 (zh-hant, 7,432
+            // verses), 答應/測度/抹牆/背負/嘔吐, 舍, 卷/供/少/更/干, 好,
+            // 蒙著/蒙着, 乾, 藉 (both scripts, 565 verses), 窺伺, 彷, 沒/
+            // 没, 調/调, 彈/弹, 稱, 仔, 好惡/好恶, 肚, 把, 了結/了结,
+            // 過分/應分, 磨麵/磨面, 將帥/将帅, 鉈/铊, 剝/剥, 監/监, 散居,
+            // 片子, 釘住, and 祂 itself (3,800 occurrences each script).
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v17",
+              cacheName: "bible-speech-overrides-v18",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
