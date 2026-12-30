@@ -991,10 +991,20 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .plans-group-pill { background: #315365; border: 1.5px solid #64899A; box-shadow: none; }
 :root[data-theme="dark"] .plans-group-pill.more { background: #263C48; }
 :root[data-theme="dark"] .plans-group-head .plans-group-line { background: #46535C; }
+/* Section-heading text color (both pill variants, overriding the
+   .more variant's own reset-to-ink rule further down) and the book
+   icon inside the "In Progress" pill specifically, at a reader's
+   follow-up request with exact hex values. */
+:root[data-theme="dark"] .plans-group-pill,
+:root[data-theme="dark"] .plans-group-pill.more { color: #C6B9A3; }
+:root[data-theme="dark"] .plans-group-pill svg { color: #AEB5B0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .plans-group-pill { background: #315365; border: 1.5px solid #64899A; box-shadow: none; }
   :root:not([data-theme="light"]) .plans-group-pill.more { background: #263C48; }
   :root:not([data-theme="light"]) .plans-group-head .plans-group-line { background: #46535C; }
+  :root:not([data-theme="light"]) .plans-group-pill,
+  :root:not([data-theme="light"]) .plans-group-pill.more { color: #C6B9A3; }
+  :root:not([data-theme="light"]) .plans-group-pill svg { color: #AEB5B0; }
 }
 
 /* The list screen's own hero header, in place of the shared .modal-head
@@ -1034,10 +1044,14 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .plans-list-modal { background: #090A0C; }
 :root[data-theme="dark"] .plans-list-modal .plans-hero { background: linear-gradient(180deg, #704515, #0D1013); }
 :root[data-theme="dark"] .plans-list-modal .modal-close { background: #20232D; }
+/* Hero book icon, at a reader's follow-up request with an exact hex
+   value covering the whole Reading Plans screen. */
+:root[data-theme="dark"] .plans-hero-icon { color: #AEB5B0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .plans-list-modal { background: #090A0C; }
   :root:not([data-theme="light"]) .plans-list-modal .plans-hero { background: linear-gradient(180deg, #704515, #0D1013); }
   :root:not([data-theme="light"]) .plans-list-modal .modal-close { background: #20232D; }
+  :root:not([data-theme="light"]) .plans-hero-icon { color: #AEB5B0; }
 }
 
 .plan-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 3px 10px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
@@ -1092,10 +1106,14 @@ button { font-family: inherit; }
    quiet chip on the card rather than a bright call-to-action -- colors
    sampled directly from that reference image. */
 :root[data-theme="dark"] .plan-badge.book { background: #121C25; border-color: #39474F; }
-:root[data-theme="dark"] .plan-badge:not(.book):not(.done) { background: #80B9D2; }
+/* Flame badge background swapped again to a muted slate-teal, at a
+   later follow-up request with an exact hex value covering the whole
+   Reading Plans screen. The 🔥 emoji itself renders in its own fixed
+   color and isn't affected by this. */
+:root[data-theme="dark"] .plan-badge:not(.book):not(.done) { background: #536D78; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .plan-badge.book { background: #121C25; border-color: #39474F; }
-  :root:not([data-theme="light"]) .plan-badge:not(.book):not(.done) { background: #80B9D2; }
+  :root:not([data-theme="light"]) .plan-badge:not(.book):not(.done) { background: #536D78; }
 }
 /* In-progress rows only: title, meta row and progress bar stacked in their
    own column beside the badge, so the bar and meta line up under the
@@ -1114,10 +1132,15 @@ button { font-family: inherit; }
    literal warm-ivory for the plan title, overriding the shared
    dark-mode --ink reset several other elements (.settings-title etc.)
    also use elsewhere in this file -- scoped to .plans-list-modal so only
-   this screen's titles change. */
-:root[data-theme="dark"] .plans-list-modal .plan-title { color: #E8E2D6; }
+   this screen's titles change. Swapped again to a muted warm-tan, at a
+   later follow-up request with exact hex values covering the whole
+   Reading Plans screen; the per-plan detail page's own title
+   (.plan-modal-title) gets the same color, newly added here. */
+:root[data-theme="dark"] .plans-list-modal .plan-title,
+:root[data-theme="dark"] .plan-modal-title { color: #C6B9A3; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plans-list-modal .plan-title { color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plans-list-modal .plan-title,
+  :root:not([data-theme="light"]) .plan-modal-title { color: #C6B9A3; }
 }
 
 .plan-bar { height: 9px; border-radius: 999px; background: var(--paper); border: 1px solid var(--hairline); overflow: hidden; }
@@ -1142,23 +1165,36 @@ button { font-family: inherit; }
    shared warm gold (var(--gold-strong)) for both, now split into two
    literal colors at a later reference sample: the arrow stays warm
    amber, the calendar glyph goes a cool pale blue-gray. The "25/31 days"
-   text itself also switches to this section's own secondary-gray. */
-:root[data-theme="dark"] .plan-chevron { color: #F2B45D; }
-:root[data-theme="dark"] .plan-meta-days svg { color: #C5D0D4; }
-:root[data-theme="dark"] .plan-meta { color: #C5C5C0; }
+   text itself also switches to this section's own secondary-gray.
+   Swapped again at a further follow-up request covering the whole
+   Reading Plans screen with exact hex values: arrow icons to a muted
+   gold-amber, calendar icons to a cooler slate, and the secondary
+   text to a warm tan. */
+:root[data-theme="dark"] .plan-chevron { color: #D49A50; }
+:root[data-theme="dark"] .plan-meta-days svg { color: #9EAAA9; }
+:root[data-theme="dark"] .plan-meta { color: #BDB5A6; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-chevron { color: #F2B45D; }
-  :root:not([data-theme="light"]) .plan-meta-days svg { color: #C5D0D4; }
-  :root:not([data-theme="light"]) .plan-meta { color: #C5C5C0; }
+  :root:not([data-theme="light"]) .plan-chevron { color: #D49A50; }
+  :root:not([data-theme="light"]) .plan-meta-days svg { color: #9EAAA9; }
+  :root:not([data-theme="light"]) .plan-meta { color: #BDB5A6; }
 }
 .plan-pct-pill { flex: none; background: var(--gold); color: #fff8ec; font-weight: 800; padding: 2px 10px; border-radius: 999px; font-size: calc(10.56px * var(--font-scale, 1)); }
-/* Dark mode only, at a reader's request (matching a reference sample). */
-:root[data-theme="dark"] .plan-pct-pill { background: #719DB3; }
+/* Dark mode only, at a reader's request (matching a reference sample).
+   Text color added at a later follow-up request with an exact hex
+   value. */
+:root[data-theme="dark"] .plan-pct-pill { background: #719DB3; color: #D0C4AF; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-pct-pill { background: #719DB3; }
+  :root:not([data-theme="light"]) .plan-pct-pill { background: #719DB3; color: #D0C4AF; }
 }
 .plan-streak-chip { display: flex; align-items: center; gap: 4px; flex: none; font-weight: 700; color: var(--ink-soft); }
 .plan-streak-chip svg { color: var(--gold-strong); }
+/* Flame icon color, at a reader's request with an exact hex value --
+   scoped to just the svg so the streak count's own text color above is
+   untouched. */
+:root[data-theme="dark"] .plan-streak-chip svg { color: #B97852; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plan-streak-chip svg { color: #B97852; }
+}
 .plan-done-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(13.5px * var(--font-scale, 1)); font-weight: 800; color: #2f9e44; }
 /* Small and off to the side on purpose -- the old full-width "Cancel"
    button sat right where a thumb naturally lands, so a reader who meant
@@ -1166,10 +1202,12 @@ button { font-family: inherit; }
 .plan-trash { flex: none; width: 21px; height: 21px; border-radius: 7px; border: 1.5px solid var(--hairline); background: var(--paper); color: var(--red-letter); display: flex; align-items: center; justify-content: center; font-size: 9.5px; cursor: pointer; opacity: 0.85; }
 /* Dark mode only, at a reader's request: a quiet muted gray (matching
    this screen's own secondary text) instead of the red "danger" tint
-   above, so it reads as a quiet utility icon rather than an alert. */
-:root[data-theme="dark"] .plan-trash { color: #C5C5C0; }
+   above, so it reads as a quiet utility icon rather than an alert.
+   Swapped again to a darker slate-gray at a later follow-up request
+   with an exact hex value. */
+:root[data-theme="dark"] .plan-trash { color: #777F83; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-trash { color: #C5C5C0; }
+  :root:not([data-theme="light"]) .plan-trash { color: #777F83; }
 }
 .plan-trash:active { transform: scale(0.92); }
 
@@ -1975,29 +2013,55 @@ button { font-family: inherit; }
    list screen's warm amber look above, which is untouched. */
 :root[data-theme="dark"] .plan-detail-modal { background: #090A0C; }
 :root[data-theme="dark"] .plan-detail-modal .modal-head { background: #15191D; }
+:root[data-theme="dark"] .plan-detail-modal .modal-head-icon { color: #AEB5B0; }
 :root[data-theme="dark"] .plan-detail-modal .plan-desc-card { background: #151B20; border-color: #46535C; box-shadow: none; }
-:root[data-theme="dark"] .plan-detail-modal .plan-desc-icon, :root[data-theme="dark"] .plan-detail-modal .plan-reading-icon, :root[data-theme="dark"] .plan-detail-modal .plan-jump-icon { background: transparent; border-color: #46535C; color: #E8E2D6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-desc-icon, :root[data-theme="dark"] .plan-detail-modal .plan-reading-icon, :root[data-theme="dark"] .plan-detail-modal .plan-jump-icon { background: transparent; border-color: #46535C; }
 :root[data-theme="dark"] .plan-detail-modal .plan-desc-text, :root[data-theme="dark"] .plan-detail-modal .plan-reading-ref, :root[data-theme="dark"] .plan-detail-modal .plan-jump-label { color: #E8E2D6; }
-:root[data-theme="dark"] .plan-detail-modal .plan-progress-row, :root[data-theme="dark"] .plan-detail-modal .plan-step, :root[data-theme="dark"] .plan-detail-modal .plan-reading-count { color: #C5C5C0; }
-:root[data-theme="dark"] .plan-detail-modal .plan-progress-row b { color: #E8E2D6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-step, :root[data-theme="dark"] .plan-detail-modal .plan-reading-count { color: #C5C5C0; }
 :root[data-theme="dark"] .plan-detail-modal .plan-progress-bar { background: #46535C; border-color: #46535C; }
 :root[data-theme="dark"] .plan-detail-modal .plan-progress-fill { background: #607989; }
 :root[data-theme="dark"] .plan-detail-modal .plan-step-num { background: #607989; color: #E8E2D6; }
 :root[data-theme="dark"] .plan-detail-modal .plan-reading-group, :root[data-theme="dark"] .plan-detail-modal .plan-jump-row { background: #1B2228; border-color: #46535C; box-shadow: none; }
 :root[data-theme="dark"] .plan-detail-modal .goto-chapter-btn { background: #607989; border-color: #788E9C; color: #E8E2D6; }
+/* Split out of the shared icon/text/secondary-text rules above at a
+   later follow-up request with exact hex values covering the whole
+   Reading Plans screen: book icons (desc/reading) one color, the
+   calendar icon (jump-to-day) another, the progress line and the
+   streak/day pills' own secondary text a warm tan, the bold percentage
+   its own tan, the flame/chevron icons their own colors. */
+:root[data-theme="dark"] .plan-detail-modal .plan-desc-icon,
+:root[data-theme="dark"] .plan-detail-modal .plan-reading-icon { color: #AEB5B0; }
+:root[data-theme="dark"] .plan-detail-modal .plan-jump-icon { color: #9EAAA9; }
+:root[data-theme="dark"] .plan-detail-modal .plan-progress-row { color: #BDB5A6; }
+:root[data-theme="dark"] .plan-detail-modal .plan-progress-row b { color: #D0C4AF; }
+:root[data-theme="dark"] .plan-day-pill { color: #BDB5A6; }
+:root[data-theme="dark"] .plan-day-pill svg { color: #9EAAA9; }
+:root[data-theme="dark"] .plan-streak-pill svg { color: #B97852; }
+:root[data-theme="dark"] .plan-reading-chev,
+:root[data-theme="dark"] .plan-jump-chevron { color: #D49A50; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .plan-detail-modal { background: #090A0C; }
   :root:not([data-theme="light"]) .plan-detail-modal .modal-head { background: #15191D; }
+  :root:not([data-theme="light"]) .plan-detail-modal .modal-head-icon { color: #AEB5B0; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-card { background: #151B20; border-color: #46535C; box-shadow: none; }
-  :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-icon, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-icon, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-icon { background: transparent; border-color: #46535C; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-icon, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-icon, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-icon { background: transparent; border-color: #46535C; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-text, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-ref, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-label { color: #E8E2D6; }
-  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row, :root:not([data-theme="light"]) .plan-detail-modal .plan-step, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-count { color: #C5C5C0; }
-  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row b { color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-step, :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-count { color: #C5C5C0; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-bar { background: #46535C; border-color: #46535C; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-fill { background: #607989; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-step-num { background: #607989; color: #E8E2D6; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-group, :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-row { background: #1B2228; border-color: #46535C; box-shadow: none; }
   :root:not([data-theme="light"]) .plan-detail-modal .goto-chapter-btn { background: #607989; border-color: #788E9C; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-icon,
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-reading-icon { color: #AEB5B0; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-icon { color: #9EAAA9; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row { color: #BDB5A6; }
+  :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row b { color: #D0C4AF; }
+  :root:not([data-theme="light"]) .plan-day-pill { color: #BDB5A6; }
+  :root:not([data-theme="light"]) .plan-day-pill svg { color: #9EAAA9; }
+  :root:not([data-theme="light"]) .plan-streak-pill svg { color: #B97852; }
+  :root:not([data-theme="light"]) .plan-reading-chev,
+  :root:not([data-theme="light"]) .plan-jump-chevron { color: #D49A50; }
 }
 
 /* Sits in .chapter-bar, next to the share/select-mode icon -- a reader
@@ -2379,16 +2443,18 @@ input[type="time"].retention-amount-input { width: 130px; }
 .voice-preview-btn { flex: none; border: 1px solid var(--hairline); background: var(--gold); border-radius: 10px; padding: 9px 14px; font-weight: 800; font-size: 15px; color: #1c1207; cursor: pointer; }
 /* Dark mode only: the literal espresso color above (.plan-title,
    .settings-title, .settings-secondary-btn, .seg-btn, .voice-select,
-   .plans-hero-title, .plans-group-pill.more) is a light-mode-only brown and
+   .plans-hero-title) is a light-mode-only brown and
    reads as near-invisible on these dark panels -- reverted to the
-   theme-aware --ink (light cream in dark mode) instead. */
+   theme-aware --ink (light cream in dark mode) instead.
+   .plans-group-pill.more used to be reset here too, but now has its
+   own literal color (see the Reading Plans section-heading rule
+   above), so it's been dropped from this list. */
 :root[data-theme="dark"] .plan-title,
 :root[data-theme="dark"] .settings-title,
 :root[data-theme="dark"] .settings-secondary-btn,
 :root[data-theme="dark"] .seg-btn,
 :root[data-theme="dark"] .voice-select,
-:root[data-theme="dark"] .plans-hero-title,
-:root[data-theme="dark"] .plans-group-pill.more {
+:root[data-theme="dark"] .plans-hero-title {
   color: var(--ink);
 }
 @media (prefers-color-scheme: dark) {
@@ -2397,8 +2463,7 @@ input[type="time"].retention-amount-input { width: 130px; }
   :root:not([data-theme="light"]) .settings-secondary-btn,
   :root:not([data-theme="light"]) .seg-btn,
   :root:not([data-theme="light"]) .voice-select,
-  :root:not([data-theme="light"]) .plans-hero-title,
-  :root:not([data-theme="light"]) .plans-group-pill.more {
+  :root:not([data-theme="light"]) .plans-hero-title {
     color: var(--ink);
   }
 }
