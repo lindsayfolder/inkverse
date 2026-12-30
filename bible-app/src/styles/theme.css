@@ -2034,9 +2034,15 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .plan-detail-modal .plan-jump-icon { color: #9EAAA9; }
 :root[data-theme="dark"] .plan-detail-modal .plan-progress-row { color: #BDB5A6; }
 :root[data-theme="dark"] .plan-detail-modal .plan-progress-row b { color: #D0C4AF; }
-:root[data-theme="dark"] .plan-day-pill { color: #BDB5A6; }
-:root[data-theme="dark"] .plan-day-pill svg { color: #9EAAA9; }
-:root[data-theme="dark"] .plan-streak-pill svg { color: #B97852; }
+/* Streak/day pill backgrounds and borders added, and their text+icon
+   colors updated (replacing the day pill's earlier secondary-tan/
+   calendar-slate split and the streak pill's flame-only accent), at a
+   reader's follow-up request with exact hex values for each pill as a
+   whole. */
+:root[data-theme="dark"] .plan-streak-pill { background: #302F31; border-color: #777064; color: #C6B9A3; }
+:root[data-theme="dark"] .plan-streak-pill svg { color: #C6B9A3; }
+:root[data-theme="dark"] .plan-day-pill { background: #303437; border-color: #55585D; color: #B5AD9F; }
+:root[data-theme="dark"] .plan-day-pill svg { color: #B5AD9F; }
 :root[data-theme="dark"] .plan-reading-chev,
 :root[data-theme="dark"] .plan-jump-chevron { color: #D49A50; }
 @media (prefers-color-scheme: dark) {
@@ -2057,9 +2063,10 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-jump-icon { color: #9EAAA9; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row { color: #BDB5A6; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-progress-row b { color: #D0C4AF; }
-  :root:not([data-theme="light"]) .plan-day-pill { color: #BDB5A6; }
-  :root:not([data-theme="light"]) .plan-day-pill svg { color: #9EAAA9; }
-  :root:not([data-theme="light"]) .plan-streak-pill svg { color: #B97852; }
+  :root:not([data-theme="light"]) .plan-streak-pill { background: #302F31; border-color: #777064; color: #C6B9A3; }
+  :root:not([data-theme="light"]) .plan-streak-pill svg { color: #C6B9A3; }
+  :root:not([data-theme="light"]) .plan-day-pill { background: #303437; border-color: #55585D; color: #B5AD9F; }
+  :root:not([data-theme="light"]) .plan-day-pill svg { color: #B5AD9F; }
   :root:not([data-theme="light"]) .plan-reading-chev,
   :root:not([data-theme="light"]) .plan-jump-chevron { color: #D49A50; }
 }
