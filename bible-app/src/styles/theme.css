@@ -1196,25 +1196,29 @@ button { font-family: inherit; }
    point-detail page's own .caption-box styling -- scoped to
    .explain-block so the two don't collide), a steel-blue section
    heading/bullet-marker color, and its own tag-pill/verse-button
-   treatments. The application card (.callout, the second card) is
-   explicitly excluded throughout -- a reader asked to keep it at its
-   original (un-scoped, gold-tinted) look rather than this section's new
-   palette. The page background behind all of this is left alone -- the
-   reference sample's dotted texture runs uninterrupted behind the
-   section, with no separate panel fill. */
-:root[data-theme="dark"] .explain-head { color: #80B9D2; }
-:root[data-theme="dark"] .explain-block .caption-box:not(.callout) { background: #14232B; border-color: #526D79; color: #E8E2D6; }
-:root[data-theme="dark"] .explain-block .theme-tag { background: #263C48; color: #E8E2D6; }
+   treatments. The application card (.callout, the second card) was
+   originally excluded throughout, kept at its un-scoped gold-tinted
+   look -- later given its own literal text color too, at a follow-up
+   reader request with exact hex values for every text role in this
+   section (bullet marker dots were left at their steel-blue above;
+   only the bullet sentence text itself was respecified). */
+:root[data-theme="dark"] .explain-head { color: #83AFC0; }
+:root[data-theme="dark"] .explain-block .caption-box:not(.callout) { background: #14232B; border-color: #526D79; color: #C0B39D; }
+:root[data-theme="dark"] .explain-block .theme-tag { background: #263C48; color: #C0B39D; }
 :root[data-theme="dark"] .explain-points li::marker { color: #80B9D2; }
-:root[data-theme="dark"] .explain-points li { color: #E8E2D6; }
-:root[data-theme="dark"] .verse-tag { background: #172630; border-color: #789EAD; color: #E8E2D6; }
+:root[data-theme="dark"] .explain-points li { color: #BDAE97; }
+:root[data-theme="dark"] .verse-tag { background: #172630; border-color: #789EAD; color: #AEBBC0; }
+:root[data-theme="dark"] .explain-block .caption-box.callout,
+:root[data-theme="dark"] .explain-block .caption-box.callout b { color: #BDAE97; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .explain-head { color: #80B9D2; }
-  :root:not([data-theme="light"]) .explain-block .caption-box:not(.callout) { background: #14232B; border-color: #526D79; color: #E8E2D6; }
-  :root:not([data-theme="light"]) .explain-block .theme-tag { background: #263C48; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .explain-head { color: #83AFC0; }
+  :root:not([data-theme="light"]) .explain-block .caption-box:not(.callout) { background: #14232B; border-color: #526D79; color: #C0B39D; }
+  :root:not([data-theme="light"]) .explain-block .theme-tag { background: #263C48; color: #C0B39D; }
   :root:not([data-theme="light"]) .explain-points li::marker { color: #80B9D2; }
-  :root:not([data-theme="light"]) .explain-points li { color: #E8E2D6; }
-  :root:not([data-theme="light"]) .verse-tag { background: #172630; border-color: #789EAD; color: #E8E2D6; }
+  :root:not([data-theme="light"]) .explain-points li { color: #BDAE97; }
+  :root:not([data-theme="light"]) .verse-tag { background: #172630; border-color: #789EAD; color: #AEBBC0; }
+  :root:not([data-theme="light"]) .explain-block .caption-box.callout,
+  :root:not([data-theme="light"]) .explain-block .caption-box.callout b { color: #BDAE97; }
 }
 
 .people-row { margin: 2px 0 16px; }
