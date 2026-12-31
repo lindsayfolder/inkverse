@@ -785,6 +785,16 @@ button { font-family: inherit; }
 .verse-card[data-mark="green"] { background: var(--mark-green); }
 .verse-card[data-mark="blue"] { background: var(--mark-blue); }
 .verse-card[data-mark="pink"] { background: var(--mark-pink); }
+/* Dark mode only, at a reader's request (an exact hex value given):
+   the brighter marker palette above made the verse text's usual
+   --ink-soft tan hard to read on top of it -- a literal warm-ivory
+   instead, for every mark color. Red-letter words keep their own
+   color, same exclusion used for the TTS "currently speaking"
+   highlight below. */
+:root[data-theme="dark"] .verse-card[data-mark] .verse-text:not([data-redletter="true"]) { color: #E5DFCF; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .verse-card[data-mark] .verse-text:not([data-redletter="true"]) { color: #E5DFCF; }
+}
 .verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 8px; }
 /* Highlighted/jump-target now tint the whole card (moved up from just
    .verse-row), so a verse's "See also" cross-reference chips and compare
