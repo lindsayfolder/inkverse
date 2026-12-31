@@ -118,10 +118,16 @@
   --page-bg: #100f14;
   --ot-panel: #2e2716;
   --nt-panel: #1b2830;
-  --mark-yellow: #5f4e1c;
-  --mark-green: #2c4830;
-  --mark-blue: #294157;
-  --mark-pink: #5a3245;
+  /* Swapped from a muted/dark set to brighter, named colors (Gold/
+     Green/Blue/Burgundy) at a reader's request with exact hex values,
+     given alongside the Highlight & Notes editor's own color changes
+     -- these drive every highlighted verse card/search snippet/
+     Settings badge/note-color-swatch/note-dot that uses them, not
+     just the swatches in that one editor. */
+  --mark-yellow: #C99B49;
+  --mark-green: #527B62;
+  --mark-blue: #648EAD;
+  --mark-pink: #89566D;
   --red-letter: #D97860; /* a reader's request, dark mode only */
   /* This went through several rounds: a full-strength filled "pill" (an
      earlier color-mix toward transparent at 40%) read as too striking/
@@ -160,10 +166,10 @@
     --page-bg: #100f14;
     --ot-panel: #2e2716;
     --nt-panel: #1b2830;
-    --mark-yellow: #5f4e1c;
-    --mark-green: #2c4830;
-    --mark-blue: #294157;
-    --mark-pink: #5a3245;
+    --mark-yellow: #C99B49;
+    --mark-green: #527B62;
+    --mark-blue: #648EAD;
+    --mark-pink: #89566D;
     --red-letter: #D97860; /* a reader's request, dark mode only */
     --speaking-highlight: #9a9a9a;
     --highlight-overlay: #20222D;
@@ -2608,6 +2614,34 @@ input[type="time"].retention-amount-input { width: 130px; }
 .note-dot.green { background: var(--mark-green); }
 .note-dot.blue { background: var(--mark-blue); }
 .note-dot.pink { background: var(--mark-pink); }
+/* Dark mode only, at a reader's request (exact hex values given): the
+   Highlight & Notes editor (opened by tapping a verse) gets its own
+   deep-charcoal background, a muted blue-slate card for the quoted
+   verse, its section labels (标记颜色/写下笔记...) a muted sky blue,
+   the note textarea its own dark-blue-charcoal card with its own
+   placeholder/border colors, the character counter a muted warm grey,
+   and the Save button a soft amber with deep-brown text. Scoped with
+   :has(.note-verse-snippet) rather than a dedicated wrapper class,
+   same convention used elsewhere in this file, so no other
+   .modal-screen is affected. */
+:root[data-theme="dark"] .modal-screen:has(.note-verse-snippet) { background: #101419; }
+:root[data-theme="dark"] .note-verse-snippet { background: #1B2835; border-color: #3D5368; color: #E5E0D7; }
+:root[data-theme="dark"] .modal-screen:has(.note-verse-snippet) .section-label span { color: #82B4D0; }
+:root[data-theme="dark"] .note-textarea { background: #151E27; border-color: #526B80; color: #E5E0D7; }
+:root[data-theme="dark"] .note-textarea::placeholder { color: #9A9BA0; }
+:root[data-theme="dark"] .note-char-count { color: #9A927E; }
+:root[data-theme="dark"] .note-save-btn { background: #D99A42; color: #211B14; }
+:root[data-theme="dark"] .note-color-swatch.active { outline-color: #82B9D8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .modal-screen:has(.note-verse-snippet) { background: #101419; }
+  :root:not([data-theme="light"]) .note-verse-snippet { background: #1B2835; border-color: #3D5368; color: #E5E0D7; }
+  :root:not([data-theme="light"]) .modal-screen:has(.note-verse-snippet) .section-label span { color: #82B4D0; }
+  :root:not([data-theme="light"]) .note-textarea { background: #151E27; border-color: #526B80; color: #E5E0D7; }
+  :root:not([data-theme="light"]) .note-textarea::placeholder { color: #9A9BA0; }
+  :root:not([data-theme="light"]) .note-char-count { color: #9A927E; }
+  :root:not([data-theme="light"]) .note-save-btn { background: #D99A42; color: #211B14; }
+  :root:not([data-theme="light"]) .note-color-swatch.active { outline-color: #82B9D8; }
+}
 .note-list-text { font-size: 15px; color: var(--ink-soft); margin-top: 6px; font-style: italic; }
 /* Bookmarks/Highlights & Notes only (.bookmark-row doesn't wrap Search's
    own .result-ref/.result-snippet, so this can't touch those) -- a
