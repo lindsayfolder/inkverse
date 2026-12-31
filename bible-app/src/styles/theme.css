@@ -794,13 +794,16 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .tabbar { background: #101317; border-color: #344258; }
 }
 /* Light mode only, at a reader's request (exact hex values given),
-   matching the version-picker panel's own treatment just above. */
-:root[data-theme="light"] .tabbar { background: #D8CBB3; border-color: #A99A80; }
+   matching the version-picker panel's own treatment just above --
+   except this row's own border, which a follow-up request asked to
+   leave at its original var(--hairline) rather than the bronze
+   #A99A80 the version-picker panel uses. */
+:root[data-theme="light"] .tabbar { background: #D8CBB3; }
 :root[data-theme="light"] .tab-btn { color: #55432E; }
 :root[data-theme="light"] .tab-btn.active { background: #54371D; color: #F0E5D0; }
 :root[data-theme="light"] .tab-btn:not(.active):not(:has(+ .active)):not(:last-child)::after { background: #B5A991; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .tabbar { background: #D8CBB3; border-color: #A99A80; }
+  :root:not([data-theme="dark"]) .tabbar { background: #D8CBB3; }
   :root:not([data-theme="dark"]) .tab-btn { color: #55432E; }
   :root:not([data-theme="dark"]) .tab-btn.active { background: #54371D; color: #F0E5D0; }
   :root:not([data-theme="dark"]) .tab-btn:not(.active):not(:has(+ .active)):not(:last-child)::after { background: #B5A991; }
