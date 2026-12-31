@@ -225,12 +225,13 @@ button { font-family: inherit; }
    first dark-mode-specific value, at a later reader request (a Settings
    page reference sample) giving an exact hex. Swapped again, at a
    further follow-up request trying out a cool slate-blue palette for
-   the whole top of the app (status bar, header, main background), to a
-   subtle top-to-bottom gradient between two exact hex values instead
-   of the flat warm amber/brown above. */
-:root[data-theme="dark"] .status-bar-fill { background: linear-gradient(180deg, #29313D, #303946); }
+   the whole top of the app (status bar, header, main background) --
+   briefly a top-to-bottom gradient, but a reader's follow-up found that
+   didn't read right over the actual clock/Wi-Fi/battery glyphs, so
+   back to a flat single hex like the rest of this rule's history. */
+:root[data-theme="dark"] .status-bar-fill { background: #29313D; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .status-bar-fill { background: linear-gradient(180deg, #29313D, #303946); }
+  :root:not([data-theme="light"]) .status-bar-fill { background: #29313D; }
 }
 
 .appbar {
