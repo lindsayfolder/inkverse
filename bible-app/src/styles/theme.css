@@ -726,10 +726,13 @@ button { font-family: inherit; }
 .chbar-icon-btn:active { transform: scale(0.9); background: var(--paper-panel); opacity: 1; }
 /* Dark mode only, at a reader's request (an exact hex value given):
    the chapter bar's icons (Intro/Map, Reading Plans, Select) get their
-   own literal slate-blue, replacing the shared --ink. */
-:root[data-theme="dark"] .chbar-icon-btn { color: #29313D; }
+   own literal slate-blue, replacing the shared --ink -- swapped again
+   at a follow-up request to the same warm ivory the appbar's own
+   bookmark/notes/search icons use, #D4CCBC, after the slate-blue
+   proved too low-contrast against this row's dark background. */
+:root[data-theme="dark"] .chbar-icon-btn { color: #D4CCBC; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .chbar-icon-btn { color: #29313D; }
+  :root:not([data-theme="light"]) .chbar-icon-btn { color: #D4CCBC; }
 }
 /* Hairline divider between every icon (Intro/Map/Reading Plans/Select),
    not just between the two groups -- matches the same per-item divider
