@@ -1223,15 +1223,18 @@ button { font-family: inherit; }
    amber-to-black header glow, distinct from the single-plan detail
    screen's own deep-charcoal/steel-blue palette (.plan-detail-modal)
    built earlier. PlansModal.tsx tags this screen's own modal-screen with
-   a plans-list-modal class so the two never collide. */
-:root[data-theme="dark"] .plans-list-modal { background: #090A0C; }
+   a plans-list-modal class so the two never collide. Main background
+   (below the hero, which keeps its own separate gradient) later
+   swapped to #101317, matching the rest of the app's own unified
+   background, at a follow-up request. */
+:root[data-theme="dark"] .plans-list-modal { background: #101317; }
 :root[data-theme="dark"] .plans-list-modal .plans-hero { background: linear-gradient(180deg, #704515, #0D1013); }
 :root[data-theme="dark"] .plans-list-modal .modal-close { background: #20232D; }
 /* Hero book icon, at a reader's follow-up request with an exact hex
    value covering the whole Reading Plans screen. */
 :root[data-theme="dark"] .plans-hero-icon { color: #AEB5B0; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plans-list-modal { background: #090A0C; }
+  :root:not([data-theme="light"]) .plans-list-modal { background: #101317; }
   :root:not([data-theme="light"]) .plans-list-modal .plans-hero { background: linear-gradient(180deg, #704515, #0D1013); }
   :root:not([data-theme="light"]) .plans-list-modal .modal-close { background: #20232D; }
   :root:not([data-theme="light"]) .plans-hero-icon { color: #AEB5B0; }
@@ -2208,8 +2211,10 @@ button { font-family: inherit; }
 /* Dark mode only, at a reader's request (matching a reference sample): a
    single plan's detail screen (progress, today's reading, mark-complete)
    gets its own deep-charcoal palette, distinct from the Reading Plans
-   list screen's warm amber look above, which is untouched. */
-:root[data-theme="dark"] .plan-detail-modal { background: #090A0C; }
+   list screen's warm amber look above, which is untouched. Main
+   background later swapped to #101317, matching the rest of the app's
+   own unified background, at a follow-up request. */
+:root[data-theme="dark"] .plan-detail-modal { background: #101317; }
 :root[data-theme="dark"] .plan-detail-modal .modal-head { background: #15191D; }
 :root[data-theme="dark"] .plan-detail-modal .modal-head-icon { color: #AEB5B0; }
 :root[data-theme="dark"] .plan-detail-modal .plan-desc-card { background: #151B20; border-color: #46535C; box-shadow: none; }
@@ -2244,7 +2249,7 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .plan-reading-chev,
 :root[data-theme="dark"] .plan-jump-chevron { color: #D49A50; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .plan-detail-modal { background: #090A0C; }
+  :root:not([data-theme="light"]) .plan-detail-modal { background: #101317; }
   :root:not([data-theme="light"]) .plan-detail-modal .modal-head { background: #15191D; }
   :root:not([data-theme="light"]) .plan-detail-modal .modal-head-icon { color: #AEB5B0; }
   :root:not([data-theme="light"]) .plan-detail-modal .plan-desc-card { background: #151B20; border-color: #46535C; box-shadow: none; }
