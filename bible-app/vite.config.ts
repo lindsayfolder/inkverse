@@ -518,10 +518,23 @@ export default defineConfig({
             // 没, 調/调, 彈/弹, 稱, 仔, 好惡/好恶, 肚, 把, 了結/了结,
             // 過分/應分, 磨麵/磨面, 將帥/将帅, 鉈/铊, 剝/剥, 監/监, 散居,
             // 片子, 釘住, and 祂 itself (3,800 occurrences each script).
+            // Bumped to v19: a reader reported 干/得/长 still sounding wrong
+            // in places. 干/干 (zh-hans only) had never actually been
+            // classified at all -- the whole substitution loop, and even
+            // the verse-level skip check, were accidentally zh-hant-only,
+            // so zh-hans silently fell back to pypinyin's raw per-word
+            // default for every occurrence. Fixed (299 of 341 occurrences
+            // substituted to 甘, 42 left correctly alone -- genuine gàn
+            // words and proper-name transliterations). 得 got 25 more
+            // V得C-shape complement verbs/adjectives (追/救/解/造/銲/磨/
+            // 砸/打/高/穿) plus a small "Adj得多" comparative-phrase list,
+            // on top of the existing rule. 长/長 got 9 more one-off cháng
+            // readings (太長/至長/過長/其長/翎毛長/比地長/生命不長, plus a
+            // 長、寬 enumeration-comma variant of the existing 長寬 fix).
             urlPattern: /\/speech-text\/.*\.json$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "bible-speech-overrides-v18",
+              cacheName: "bible-speech-overrides-v19",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },

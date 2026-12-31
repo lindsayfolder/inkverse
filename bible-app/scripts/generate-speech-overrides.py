@@ -474,7 +474,47 @@ DE_POTENTIAL_ZHU_RESULTS = ["住", "起", "穩", "稳", "正直"]
 # exceptions -- so, unlike DE_POTENTIAL_ZHU_PRECEDING above, these are
 # gated on the preceding verb alone, whatever complement follows. 吃得飽足
 # alone is 13 of the 37.
-DE_COMPLEMENT_OPEN_VERBS = set("吃看聽听說说走跑睡行容")
+#
+# A reader reported 得 "still doesn't sound right" in places even after
+# this V得C rule and the potential-complement rule above shipped. A full
+# re-sweep of every real occurrence in both scripts (3,204 each -- grouped
+# by immediate preceding/following context, not sampled) found this same
+# shape missed ten more verbs entirely, all exhaustively checked the same
+# way as the original ten -- every occurrence of 得 right after one of
+# them in this corpus is this complement construction, zero exceptions:
+# 追得上/追得上追不上 ("catch up to"/"catch up or not", 1 Samuel 30:8) and
+# 追得火急 ("hotly pursue", Psalm 10:2); 救得回來/救得回来 ("can rescue and
+# bring back", 1 Samuel 30:8, the same verse as 追得上); 夢解得好/梦解得好
+# ("interpreted the dream well", Genesis 41:16); (修)造得與從前一樣/(修)
+# 造得与从前一样 ("rebuilt to be just like before", 2 Chr 24:13), 造得像
+# 閃電/造得像闪电 ("made [sharp] like lightning", Ezekiel 21:15), and 蓋
+# 造得好/盖造得好 ("built well", Luke 6:48); 銲得好
+# ("soldered well", Isaiah 41:7); 磨得很細/磨得很细 ("ground very fine",
+# Deut 9:21), 磨得粉碎 ("ground to powder", Exodus 32:20), and 磨得尖利
+# ("sharpened", Ezekiel 21:15, the same verse as 造得像閃電); 砸得粉碎
+# (Daniel 2:35) and 砸得稀爛/砸得稀烂 (Matt 21:44, Luke 20:18); 打得粉碎
+# (Isaiah 30:14, Rev 2:27); and the degree-complement shape (adjective,
+# not verb, +得+result -- 高得頂天/高得顶天 "so tall it reaches the sky",
+# Deut 1:28/9:1, Dan 4:11/4:20, and 高得使我們不能攻取的/高得使我们不能攻
+# 取的 "so tall we couldn't capture it", Deut 2:36). 穿得暖 ("dressed
+# warmly", James 2:16) rounds out the batch, parallel to the already-
+# covered 吃得飽足/吃得饱足 in the very same verse ("穿得暖，吃得飽」/"穿得
+# 暖，吃得饱」).
+DE_COMPLEMENT_OPEN_VERBS = set("吃看聽听說说走跑睡行容追救解造銲磨砸打高穿")
+
+# "Adj得多" comparative degree complement ("much more Adj than..."), found
+# in the same re-sweep as the ten verbs above -- distinct from 得 as the
+# ordinary verb "obtain" followed by a quantity noun (得多少 "obtain how
+# much", 1 Samuel 30:22; 得多國為業/得多国为业 "obtain many nations as a
+# possession", Isaiah 54:3), which stay at the default "dé" and are NOT
+# included here. Only two genuine occurrences in this corpus, both
+# one-offs: 強盛得多/强盛得多 ("much stronger", of Isaac and Abimelech,
+# Genesis 26:16) and 貴重得多/贵重得多 ("much more valuable [than birds]",
+# Matthew 6:26).
+DE_DEGREE_FIXED_PHRASES = {
+    "zh-hant": ["強盛得多", "貴重得多"],
+    "zh-hans": ["强盛得多", "贵重得多"],
+}
 
 
 def classify_de(text, i, lang):
@@ -484,6 +524,11 @@ def classify_de(text, i, lang):
     if before in NAME_GUARD_DE[lang]:
         return False
     for compound in DE_FIXED_COMPOUNDS[lang]:
+        pos = compound.index("得")
+        start = i - pos
+        if start >= 0 and text[start : start + len(compound)] == compound:
+            return True
+    for compound in DE_DEGREE_FIXED_PHRASES[lang]:
         pos = compound.index("得")
         start = i - pos
         if start >= 0 and text[start : start + len(compound)] == compound:
@@ -643,13 +688,32 @@ def classify_er(text, i, lang):
 # develop leprosy" -- zhǎng, correctly left at the default); and 樹大條長/
 # 树大条长 ("the tree was tall, its branches/boughs long", Ezekiel 31:7).
 CHANG_LEADING = {
-    "zh-hant": ["長存", "長久", "長壽", "長遠", "長闊", "長寬", "長短", "長頭髮", "長處", "長衣"],
-    "zh-hans": ["长存", "长久", "长寿", "长远", "长阔", "长宽", "长短", "长头发", "长处", "长衣"],
+    "zh-hant": ["長存", "長久", "長壽", "長遠", "長闊", "長寬", "長短", "長頭髮", "長處", "長衣", "長、寬"],
+    "zh-hans": ["长存", "长久", "长寿", "长远", "长阔", "长宽", "长短", "长头发", "长处", "长衣", "长、宽"],
 }
 CHANG_TRAILING_PRECEDING = {"zh-hant": set("延甚很拖"), "zh-hans": set("延甚很拖")}
+# A further reader report that 長/长 was "still" wrong in places, even
+# after the two rounds of fixes above (see this file's own CHANGELOG-style
+# comments in vite.config.ts for v12/v17), led to a third full re-sweep --
+# every real occurrence in both scripts (1,472 each), not sampled, grouped
+# by context. Found seven more genuine one-off "cháng" occurrences the
+# rules above don't and can't generalize safely (each checked for
+# uniqueness across the whole corpus before adding): 太長/太长 ("too
+# long[a way]", Deut 14:24), 至長/至长 ("[plagues] of long continuance",
+# part of "至大至長"/"至大至长", Deut 28:59), 過長/过长 ("[a period]
+# lasting too long", Lev 15:25), 其長/其长 ("the length thereof", a noun
+# use, Ezek 48:21), 翎毛長/翎毛长 ("[its] pinions long", describing an
+# eagle, Ezek 17:3), 比地長/比地长 ("longer than the earth" -- a
+# comparative, "比地長，比海寬"/"比地长，比海宽", Job 11:9), and 生命不長/
+# 生命不长 ("my life is not long", Psalm 39:4 -- NOT the already-covered
+# 不長久/不长久 "not long-lasting" shape, which has no 久 here). Also
+# 長、寬/长、宽 (added to CHANG_LEADING above): the SAME noun enumeration
+# "長寬一樣"/"长宽一样" earlier in Rev 21:16 already matches CHANG_LEADING's
+# own 長寬/长宽 entry, but the verse repeats it as "長、寬、高"/"长、宽、
+# 高" with an enumerating comma breaking up the adjacent-character match.
 CHANG_ONEOFF = {
-    "zh-hant": ["多寬多長", "樹大條長"],
-    "zh-hans": ["多宽多长", "树大条长"],
+    "zh-hant": ["多寬多長", "樹大條長", "太長", "至長", "過長", "其長", "翎毛長", "比地長", "生命不長", "所餘長"],
+    "zh-hans": ["多宽多长", "树大条长", "太长", "至长", "过长", "其长", "翎毛长", "比地长", "生命不长", "所余长"],
 }
 CHANG_NUMBERS = set("一二三四五六七八九十百千萬万兩两")
 CHANG_TITLE_GUARD = {"zh-hant": set("族夫官司軍伶省衛"), "zh-hans": set("族夫官司军伶省卫")}
@@ -3190,6 +3254,72 @@ def gan1_substitution(text: str, i: int) -> bool:
     return i > 0 and text[i - 1 : i + 1] == WUGAN_WORD
 
 
+# 干 again, but SIMPLIFIED only this time -- a reader reported 干 "still
+# doesn't sound right" in places even after the 乾/gan1c fix below shipped,
+# and it turns out zh-hans's own 干 had never been classified at all: the
+# gan1_substitution fix just above, and gan_char's own setup further down,
+# only ever fire for zh-hant (see gan_char's own comment). The traditional
+# text spells three genuinely different characters/readings with 干/幹/
+# 榦/乾, and all three collapse onto this one simplified glyph: 乾 (gān,
+# "dry", already handled separately for zh-hant by gan1c_substitution
+# below), 干 itself (gān, "shield"/"to concern" -- 相干/無干/干犯/干戈,
+# already handled above), and 幹/榦 (gàn, "trunk/stem/talent/to do" --
+# 才幹 "talent", 枝幹 "bough", 榦 "the shaft of the lampstand"). A full
+# sweep of every zh-hans occurrence (341, same load_book_chapters
+# concatenation as every other sweep in this file) found the overwhelming
+# majority, 299, are genuinely gān and were defaulting wrong to gàn: every
+# "dry" compound 乾 covers in zh-hant (枯干/干地/干旱/干渴/干净/干瘪/干涸/干
+# 燥/干热/干草/干粮/干焦/干裂, 水/河/海/地...干了, 擦干/烧干/喝干/踏干/流干,
+# etc.) plus two archaic idioms that turned out, on checking zh-hant's own
+# identically-spelled-with-干 text, to be the same "concern" sense as 干
+# 犯/相干/無干 rather than any "trunk" sense: 不肯干休 (甘休's own archaic
+# variant, Proverbs 6:35) and 致干忿怒 ("incur wrath", parallel to 干犯,
+# Proverbs 11:23).
+#
+# Only 42 occurrences are genuinely gàn or an ambiguous transliteration,
+# and are already read correctly (gàn) by pypinyin's own default -- left
+# untouched below, NOT substituted: 才干 ("talent", Matthew 25:15, 1),
+# 枝干 ("bough/trunk", Ezekiel 17:6 x2 and 31:3 x2, 5), the lampstand's
+# "座、干、杯、球、花" parts listing (幹's own TRADITIONAL-only variant
+# 榦, "shaft" -- Exodus 25:31, 37:17, 2), and one bare standalone
+# occurrence meaning "stock/stump" (Job 14:8, "其根...在地里，干也死在土
+# 中", parallel to 根 "root" -- 幹's own spelling there too, 1). Also left
+# untouched, same reasoning as gan1_substitution's own 亞干/隱干寧 comment
+# above: every transliteration/proper-name occurrence (亚干 "Achan" x17,
+# 隐干宁 "En-gannim" x3, 米母干 "Memucan" x3, 约干 x1, 雅干 x1, 玛拉干 x1,
+# 亚斯利干 x3, 弗勒干 x1, 干大基 "Candace" x1, 干尼人 "Cuneans" x1,
+# 哈撒哈提干 "Hazar-hatticon" x1 -- 34 total) -- these are ambiguous
+# transliterations with no clear correct convention either way, and
+# zh-hant already leaves them exactly this same way (defaulting to
+# whatever pypinyin gives, via this same "never classified" mechanism --
+# this fix doesn't change that for either script). Substituted with 甘
+# (gān, unambiguous, single-reading), the same character gan1_substitution
+# already uses above for 無干/无干's own gān fix, identical in both
+# scripts.
+GAN1_HANS_EXCLUDE = [
+    # genuinely gàn, already correct by pypinyin's own default -- do NOT substitute
+    ("才干", 1), ("枝干", 1), ("座和干", 2), ("干也死在土中", 0),
+    # transliterations/proper names -- left ambiguous, same as zh-hant's own 亞干 etc.
+    ("亚干", 1), ("隐干宁", 1), ("米母干", 2), ("约干", 1), ("雅干", 1),
+    ("玛拉干", 2), ("亚斯利干", 3), ("弗勒干", 2), ("干大基", 0),
+    ("干尼人", 0), ("哈撒哈提干", 4),
+]
+
+
+def gan1_hans_substitution(text: str, i: int) -> bool:
+    """i is the index of a 干 in SIMPLIFIED text. Returns False (leave as
+    the default, already-correct gàn) for the enumerated genuinely-gàn
+    words and proper-name transliterations above; True (substitute 甘,
+    gān) otherwise -- overwhelmingly the dominant reading here, the same
+    "dry" and "shield/to concern" senses zh-hant already gets right via
+    乾 and gan1_substitution's own 無干 fix."""
+    for word, offset in GAN1_HANS_EXCLUDE:
+        start = i - offset
+        if start >= 0 and text[start : start + len(word)] == word:
+            return False
+    return True
+
+
 # 乾 (gān, "dry/dried up/clean" -- the only reading attested anywhere in
 # this corpus, 221 occurrences: 乾淨, 枯乾, 乾旱, 乾渴, 乾地, 乾草, 乾糧,
 # 乾瘦, 乾涸, 乾燥, etc.) vs 乾 (qián, the Qian trigram/"heaven", as in
@@ -3816,7 +3946,7 @@ def process(lang):
     gong_char = "供"  # identical in both scripts, but only ever fires in zh-hant -- see gong4_substitution's own comment
     shao_char = "少"  # identical in both scripts, but only ever fires in zh-hant -- see shao4_substitution's own comment
     geng_char = "更"  # identical in both scripts, but only ever fires in zh-hant -- see geng1_substitution's own comment
-    gan_char = "干"  # identical in both scripts, but only ever fires in zh-hant -- see gan1_substitution's own comment
+    gan_char = "干"  # identical in both scripts -- fires in zh-hant via gan1_substitution's own 無干 fix, and in zh-hans via gan1_hans_substitution's own, much broader, comment above
     gan1c_char = "乾"  # TRADITIONAL only -- see gan1c_substitution's own comment
     jie4b_char = "藉"  # identical in both scripts -- see jie4b_substitution's own comment
     si4b_char = "伺"  # identical in both scripts, but only ever fires in zh-hant -- see si4b_substitution's own comment
@@ -3851,7 +3981,7 @@ def process(lang):
         "yao1": 0, "qie1": 0, "shen2b": 0, "xue4": 0, "xue1": 0, "luo4": 0, "fen1": 0, "fen4": 0, "si4": 0,
         "sheng4": 0, "zuan4": 0, "ji1": 0, "zai3": 0, "mu2": 0, "ye1": 0,
         "da1": 0, "duo2": 0, "mo4b": 0, "bei1": 0, "tu4": 0, "she4": 0,
-        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
+        "juan4b": 0, "gong4": 0, "shao4": 0, "geng1": 0, "gan1b": 0, "gan1_hans": 0, "gan1c": 0, "jie4b": 0, "si4b": 0, "hao4": 0, "meng2": 0,
         "fang3": 0, "mo4c": 0, "tiao2": 0, "tan2": 0, "chen4": 0, "zi3": 0,
         "du4": 0, "ba3": 0, "e_force": 0, "liao3": 0, "tuo2": 0, "bo1": 0,
         "jian4": 0,
@@ -3953,7 +4083,7 @@ def process(lang):
                     and (lang != "zh-hant" or gong_char not in t)
                     and (lang != "zh-hant" or shao_char not in t)
                     and (lang != "zh-hant" or geng_char not in t)
-                    and (lang != "zh-hant" or gan_char not in t)
+                    and gan_char not in t
                     and (lang != "zh-hant" or gan1c_char not in t)
                     and jie4b_char not in t
                     and (lang != "zh-hant" or si4b_char not in t)
@@ -4575,6 +4705,13 @@ def process(lang):
                         if si4b_substitution(t, i):
                             new_chars[i] = "祀"
                             stats["si4b"] += 1
+                            changed = True
+                if lang == "zh-hans":
+                    for m in re.finditer(gan_char, t):
+                        i = m.start()
+                        if gan1_hans_substitution(t, i):
+                            new_chars[i] = "甘"
+                            stats["gan1_hans"] += 1
                             changed = True
                 for m in re.finditer(jie4b_char, t):
                     i = m.start()
