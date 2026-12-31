@@ -226,12 +226,12 @@ button { font-family: inherit; }
    page reference sample) giving an exact hex. Swapped again, at a
    further follow-up request trying out a cool slate-blue palette for
    the whole top of the app (status bar, header, main background), to a
-   subtle top-to-bottom gradient between two exact hex values -- briefly
-   flattened to a single color on a follow-up, then asked back to the
-   gradient again right after. */
-:root[data-theme="dark"] .status-bar-fill { background: linear-gradient(180deg, #29313D, #303946); }
+   subtle top-to-bottom gradient between two exact hex values -- went
+   flat, then back to the gradient, then flat again to just the
+   gradient's own top color, #29313D, as a trial. */
+:root[data-theme="dark"] .status-bar-fill { background: #29313D; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .status-bar-fill { background: linear-gradient(180deg, #29313D, #303946); }
+  :root:not([data-theme="light"]) .status-bar-fill { background: #29313D; }
 }
 
 .appbar {
