@@ -340,11 +340,13 @@ button { font-family: inherit; }
    reader's request -- the first background tried (#222431) still read
    as navy rather than charcoal, so it moved to a neutral grey
    (#2a2a2c), then darker still to #19191B, with the slate-blue border
-   kept as is throughout. No existing token matches either, so they're
-   literals. */
-:root[data-theme="dark"] .lang-row:not(.compare-row) { background: #19191B; border-color: #344258; }
+   kept as is throughout. Background swapped again to match the rest of
+   the header block's own #101317, at a later follow-up request asking
+   for the whole header-to-chapter-bar area to read as one continuous
+   background; the border wasn't respecified, so it keeps #344258. */
+:root[data-theme="dark"] .lang-row:not(.compare-row) { background: #101317; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { background: #19191B; border-color: #344258; }
+  :root:not([data-theme="light"]) .lang-row:not(.compare-row) { background: #101317; border-color: #344258; }
 }
 .lang-row:not(.compare-row) .lang-pill,
 .lang-row:not(.compare-row) .compare-toggle-btn {
