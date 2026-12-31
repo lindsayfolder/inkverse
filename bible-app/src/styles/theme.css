@@ -469,6 +469,20 @@ button { font-family: inherit; }
    to stretch to match it again, the same issue the old 42px comment
    below describes, just with a new tall sibling. */
 .compare-row { justify-content: flex-start; align-items: center; padding-top: 0; padding-bottom: 8px; gap: 10px; }
+/* Light mode only, at a reader's follow-up request: the "Compare
+   with" row's own pills (separately outlined, not part of the
+   segmented panel above) get the same inactive-button background/
+   text/border and divider as the rest of the home-page header --
+   its active pill keeps the existing gold/orange background
+   (var(--gold), already the base .lang-pill.active look), which the
+   reader explicitly asked to keep rather than switch to the deep
+   espresso used elsewhere. */
+:root[data-theme="light"] .compare-row .lang-pill:not(.active) { background: #D8CBB3; color: #55432E; border-color: #A99A80; }
+:root[data-theme="light"] .compare-row-label { border-right-color: #B5A991; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .compare-row .lang-pill:not(.active) { background: #D8CBB3; color: #55432E; border-color: #A99A80; }
+  :root:not([data-theme="dark"]) .compare-row-label { border-right-color: #B5A991; }
+}
 .compare-row .lang-pill:first-of-type { margin-left: auto; }
 /* .lang-row's own pills used to stretch to 42px because the 42px-tall
    compare-toggle-btn sat in that same row (align-items: stretch fills to
