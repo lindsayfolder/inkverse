@@ -1963,11 +1963,13 @@ button { font-family: inherit; }
    the Settings screen gets its own near-black page background, separate
    from its header bar -- .modal-screen and .modal-head are shared with
    every other modal, so scoped to a dedicated .settings-modal class the
-   same way .contents-modal/.plans-list-modal/.plan-detail-modal are. */
-:root[data-theme="dark"] .settings-modal { background: #090C0F; }
+   same way .contents-modal/.plans-list-modal/.plan-detail-modal are.
+   Main background later swapped to #101317, matching the rest of the
+   app's own unified background, at a follow-up request. */
+:root[data-theme="dark"] .settings-modal { background: #101317; }
 :root[data-theme="dark"] .settings-modal .modal-head { background: #101519; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .settings-modal { background: #090C0F; }
+  :root:not([data-theme="light"]) .settings-modal { background: #101317; }
   :root:not([data-theme="light"]) .settings-modal .modal-head { background: #101519; }
 }
 
