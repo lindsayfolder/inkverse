@@ -1192,6 +1192,7 @@ export default function App() {
           shows whatever's behind it. Paints that one strip the app's own orange,
           to roughly match what Android Chrome already does with theme-color. */}
       <div className="status-bar-fill" aria-hidden="true" />
+      <div className="header-block">
       <div className="appbar">
         <button className="menu-btn" type="button" aria-label="Open menu" onClick={() => setDrawerOpen(true)}>
           <span />
@@ -1329,6 +1330,7 @@ export default function App() {
             </button>
           )}
         </div>
+      </div>
       </div>
 
       <div className="panels">

@@ -265,7 +265,19 @@ button { font-family: inherit; }
    the hamburger and bookmark/notes/search icons get their own warm
    ivory, and the chapter bar's bottom divider its own slate-gray --
    exact hex values given for each. The "Contents" pill and version
-   pills keep their own separately-established looks, untouched. */
+   pills keep their own separately-established looks, untouched.
+   The background is set on the new .header-block wrapper (App.tsx),
+   not each row individually -- those rows have margins between them
+   (e.g. the version-picker panel's own margin-bottom) that left a
+   strip of the page's own background showing through, which a reader
+   spotted as a stray darker gap between the panel and the chapter bar.
+   One shared background behind all of them removes that gap
+   entirely, however much margin sits between the rows -- the rows
+   themselves keep their own matching background too (not left
+   transparent), since each one still paints over the wrapper within
+   its own bounds and would otherwise fall back to the main page's
+   --paper right where it's rendered, not just in the gaps. */
+:root[data-theme="dark"] .header-block,
 :root[data-theme="dark"] .appbar,
 :root[data-theme="dark"] .lang-row,
 :root[data-theme="dark"] .chapter-bar { background: #101317; }
@@ -275,6 +287,7 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .appbar-icon-btn { color: #D4CCBC; }
 :root[data-theme="dark"] .chapter-bar { border-bottom-color: #39434F; }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .header-block,
   :root:not([data-theme="light"]) .appbar,
   :root:not([data-theme="light"]) .lang-row,
   :root:not([data-theme="light"]) .chapter-bar { background: #101317; }
