@@ -1592,10 +1592,12 @@ button { font-family: inherit; }
 /* Dark mode only, at a reader's request (matching a reference sample):
    the AI point-detail page (back button, highlighted title banner, AI
    badge, and the explanation cards below) gets its own deep-charcoal/
-   steel-blue palette. */
-:root[data-theme="dark"] .point-back-tab { background: #263A45; color: #D4CCBC; }
+   steel-blue palette. Back button later swapped to the exact same
+   background/border/text combination the bio page's own back button
+   uses (#1F272F/#40515D/#E5DDCB), at a follow-up request. */
+:root[data-theme="dark"] .point-back-tab { background: #1F272F; border-color: #40515D; color: #E5DDCB; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .point-back-tab { background: #263A45; color: #D4CCBC; }
+  :root:not([data-theme="light"]) .point-back-tab { background: #1F272F; border-color: #40515D; color: #E5DDCB; }
 }
 /* Light mode only, at a reader's request: character-bio, reading-plan
    detail, and Contents' chapter-list back buttons switched from
