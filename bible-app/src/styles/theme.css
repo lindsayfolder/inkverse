@@ -99,8 +99,9 @@
   /* Darkened from #1b1a22 toward near-black at a reader's request --
      was a visibly lighter purple-grey than --page-bg (#100f14, the
      outer letterbox color outside .app-shell on a wide screen), so the
-     two didn't read as the same dark. */
-  --paper: #0a0a0c;
+     two didn't read as the same dark. Nudged again to #0B0C0E at a
+     later follow-up request with an exact hex value. */
+  --paper: #0B0C0E;
   --paper-panel: #232230;
   --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
   --ink-soft: #c9c2ab;
@@ -142,7 +143,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0a0a0c;
+    --paper: #0B0C0E;
     --paper-panel: #232230;
     --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
     --ink-soft: #c9c2ab;
@@ -222,10 +223,14 @@ button { font-family: inherit; }
    regardless of theme (see the note above about iOS's translucent
    blending making further tuning not worth chasing) -- this adds the
    first dark-mode-specific value, at a later reader request (a Settings
-   page reference sample) giving an exact hex. */
-:root[data-theme="dark"] .status-bar-fill { background: #704515; }
+   page reference sample) giving an exact hex. Swapped again, at a
+   further follow-up request trying out a cool slate-blue palette for
+   the whole top of the app (status bar, header, main background), to a
+   subtle top-to-bottom gradient between two exact hex values instead
+   of the flat warm amber/brown above. */
+:root[data-theme="dark"] .status-bar-fill { background: linear-gradient(180deg, #29313D, #303946); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .status-bar-fill { background: #704515; }
+  :root:not([data-theme="light"]) .status-bar-fill { background: linear-gradient(180deg, #29313D, #303946); }
 }
 
 .appbar {
@@ -252,6 +257,32 @@ button { font-family: inherit; }
 .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; }
 .menu-btn span::before { top: -6px; }
 .menu-btn span::after { top: 6px; }
+/* Dark mode only, at a reader's request trying out a cool slate-blue
+   palette for the whole top of the app: the header block (appbar,
+   version-picker row, and chapter bar below) gets its own "soft black"
+   background, distinct from the main page background just below it;
+   the hamburger and bookmark/notes/search icons get their own warm
+   ivory, and the chapter bar's bottom divider its own slate-gray --
+   exact hex values given for each. The "Contents" pill and version
+   pills keep their own separately-established looks, untouched. */
+:root[data-theme="dark"] .appbar,
+:root[data-theme="dark"] .lang-row,
+:root[data-theme="dark"] .chapter-bar { background: #101317; }
+:root[data-theme="dark"] .menu-btn span,
+:root[data-theme="dark"] .menu-btn span::before,
+:root[data-theme="dark"] .menu-btn span::after { background: #D4CCBC; }
+:root[data-theme="dark"] .appbar-icon-btn { color: #D4CCBC; }
+:root[data-theme="dark"] .chapter-bar { border-bottom-color: #39434F; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .appbar,
+  :root:not([data-theme="light"]) .lang-row,
+  :root:not([data-theme="light"]) .chapter-bar { background: #101317; }
+  :root:not([data-theme="light"]) .menu-btn span,
+  :root:not([data-theme="light"]) .menu-btn span::before,
+  :root:not([data-theme="light"]) .menu-btn span::after { background: #D4CCBC; }
+  :root:not([data-theme="light"]) .appbar-icon-btn { color: #D4CCBC; }
+  :root:not([data-theme="light"]) .chapter-bar { border-bottom-color: #39434F; }
+}
 
 .mark { width: 34px; height: 34px; flex: none; }
 /* Thinner strokes on the logo itself, matching the lighter border weight
