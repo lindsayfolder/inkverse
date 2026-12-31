@@ -124,13 +124,16 @@
      -- these drive every highlighted verse card/search snippet/
      Settings badge/note-color-swatch/note-dot that uses them, not
      just the swatches in that one editor. Gold swapped again to a
-     deeper amber at a follow-up request scoped to gold only (green/
-     blue/burgundy untouched) -- its own verse-card border color (see
-     .verse-card[data-mark="yellow"] below) was given alongside it. */
+     deeper amber at a follow-up request scoped to gold only -- its own
+     verse-card border color (see .verse-card[data-mark="yellow"]
+     below) was given alongside it. Green/blue/burgundy swapped the
+     same way at a further follow-up request "for better visibility",
+     each with its own lighter verse-card border color too (see
+     .verse-card[data-mark] below). */
   --mark-yellow: #B47D20;
-  --mark-green: #527B62;
-  --mark-blue: #648EAD;
-  --mark-pink: #89566D;
+  --mark-green: #365F4B;
+  --mark-blue: #355B78;
+  --mark-pink: #704357;
   --red-letter: #D97860; /* a reader's request, dark mode only */
   /* This went through several rounds: a full-strength filled "pill" (an
      earlier color-mix toward transparent at 40%) read as too striking/
@@ -170,9 +173,9 @@
     --ot-panel: #2e2716;
     --nt-panel: #1b2830;
     --mark-yellow: #B47D20;
-    --mark-green: #527B62;
-    --mark-blue: #648EAD;
-    --mark-pink: #89566D;
+    --mark-green: #365F4B;
+    --mark-blue: #355B78;
+    --mark-pink: #704357;
     --red-letter: #D97860; /* a reader's request, dark mode only */
     --speaking-highlight: #9a9a9a;
     --highlight-overlay: #20222D;
@@ -798,11 +801,19 @@ button { font-family: inherit; }
 /* Gold mark only, at a further follow-up request: its own lighter-gold
    border, replacing the plain hairline every other mark color still
    uses, so the card reads as a two-tone gold card instead of a flat
-   amber fill with a barely-visible edge. */
+   amber fill with a barely-visible edge. Green/blue/burgundy given the
+   same lighter-tone-of-itself border treatment at a later follow-up
+   request "for better visibility". */
 :root[data-theme="dark"] .verse-card[data-mark="yellow"] { border-color: #E5B44F; }
+:root[data-theme="dark"] .verse-card[data-mark="green"] { border-color: #648C73; }
+:root[data-theme="dark"] .verse-card[data-mark="blue"] { border-color: #6D98B5; }
+:root[data-theme="dark"] .verse-card[data-mark="pink"] { border-color: #A16D83; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-card[data-mark] .verse-text:not([data-redletter="true"]) { color: #E5DFCF; }
   :root:not([data-theme="light"]) .verse-card[data-mark="yellow"] { border-color: #E5B44F; }
+  :root:not([data-theme="light"]) .verse-card[data-mark="green"] { border-color: #648C73; }
+  :root:not([data-theme="light"]) .verse-card[data-mark="blue"] { border-color: #6D98B5; }
+  :root:not([data-theme="light"]) .verse-card[data-mark="pink"] { border-color: #A16D83; }
 }
 .verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 8px; }
 /* Highlighted/jump-target now tint the whole card (moved up from just
