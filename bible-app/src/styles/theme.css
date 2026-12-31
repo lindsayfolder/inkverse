@@ -1074,6 +1074,13 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .section-label-left span { color: #D4CCBC; }
 }
 .section-bar { width: 4px; height: 16px; border-radius: 3px; background: var(--gold); flex: none; }
+/* Dark mode only, at a reader's follow-up request: the small ornament
+   bar next to "3 MAIN POINTS" switched to the same warm ivory as the
+   heading text beside it, replacing the gold accent. */
+:root[data-theme="dark"] .section-bar { background: #D4CCBC; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .section-bar { background: #D4CCBC; }
+}
 .ai-tag { display: flex; align-items: center; gap: 4px; }
 .ai-tag svg { flex: none; }
 
@@ -1663,9 +1670,9 @@ button { font-family: inherit; }
    the --ink-soft text color, at a reader's request. Later refined to
    this literal #1B2932 navy, matching the rest of this page's own
    reference sample. */
-:root[data-theme="dark"] .ai-tag { background: #1B2932; color: var(--ink-soft); }
+:root[data-theme="dark"] .ai-tag { background: #1B2932; color: #D4CCBC; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ai-tag { background: #1B2932; color: var(--ink-soft); }
+  :root:not([data-theme="light"]) .ai-tag { background: #1B2932; color: #D4CCBC; }
 }
 
 .caption-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
