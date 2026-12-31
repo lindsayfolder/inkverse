@@ -714,11 +714,16 @@ button { font-family: inherit; }
    same recipe as the version-picker row above, so the two segmented
    controls read as one family. */
 .tabbar { display: flex; gap: 2px; margin: 2px 2px 16px; background: var(--paper-panel); border: 1px solid var(--hairline); border-radius: 16px; padding: 4px; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.16); }
-/* Dark mode only: same neutral-charcoal background with a slate-blue
-   border as the version-picker row above, at a reader's request. */
-:root[data-theme="dark"] .tabbar { background: #19191B; border-color: #344258; }
+/* Dark mode only: same neutral-charcoal background as the
+   version-picker row above, at a reader's request. The border was
+   also the same slate-blue as that row at first, but a later
+   follow-up asked for this row specifically to go back to the plain
+   hairline instead -- just dropping the border-color override here
+   (the base rule above already uses var(--hairline), which has its
+   own dark-mode value) rather than respecifying one. */
+:root[data-theme="dark"] .tabbar { background: #19191B; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tabbar { background: #19191B; border-color: #344258; }
+  :root:not([data-theme="light"]) .tabbar { background: #19191B; }
 }
 .tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 12px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
 /* Warmed from a flat ink fill to the version-picker's dark-brown
