@@ -720,10 +720,12 @@ button { font-family: inherit; }
    follow-up asked for this row specifically to go back to the plain
    hairline instead -- just dropping the border-color override here
    (the base rule above already uses var(--hairline), which has its
-   own dark-mode value) rather than respecifying one. */
-:root[data-theme="dark"] .tabbar { background: #19191B; }
+   own dark-mode value) rather than respecifying one. Background
+   swapped again to #101317, matching the version-picker row's own
+   later update, at a further follow-up request. */
+:root[data-theme="dark"] .tabbar { background: #101317; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tabbar { background: #19191B; }
+  :root:not([data-theme="light"]) .tabbar { background: #101317; }
 }
 .tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 12px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
 /* Warmed from a flat ink fill to the version-picker's dark-brown
