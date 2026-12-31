@@ -312,6 +312,21 @@ button { font-family: inherit; }
   :root:not([data-theme="light"]) .appbar-icon-btn { color: #D4CCBC; }
   :root:not([data-theme="light"]) .chapter-bar { border-bottom-color: #39434F; }
 }
+/* Light mode only, at a reader's request (an exact hex value given)
+   for the home page's main header: the hamburger and bookmark/notes/
+   search icons get their own dark charcoal, replacing the shared
+   --ink. Scoped to just these icons, not the --ink variable itself,
+   so unrelated text elsewhere is unaffected. */
+:root[data-theme="light"] .menu-btn span,
+:root[data-theme="light"] .menu-btn span::before,
+:root[data-theme="light"] .menu-btn span::after { background: #29241E; }
+:root[data-theme="light"] .appbar-icon-btn { color: #29241E; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .menu-btn span,
+  :root:not([data-theme="dark"]) .menu-btn span::before,
+  :root:not([data-theme="dark"]) .menu-btn span::after { background: #29241E; }
+  :root:not([data-theme="dark"]) .appbar-icon-btn { color: #29241E; }
+}
 
 .mark { width: 34px; height: 34px; flex: none; }
 /* Thinner strokes on the logo itself, matching the lighter border weight
@@ -375,6 +390,23 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .lang-row:not(.compare-row) { background: #101317; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lang-row:not(.compare-row) { background: #101317; border-color: #344258; }
+}
+/* Light mode only, at a reader's request (exact hex values given) for
+   the whole home-page header: the version-picker panel's own
+   background/border, its inactive pills' text, the active pill's
+   background/text, and the pill dividers -- the tabbar below gets the
+   matching treatment, and the appbar icons their own dark charcoal. */
+:root[data-theme="light"] .lang-row:not(.compare-row) { background: #D8CBB3; border-color: #A99A80; }
+:root[data-theme="light"] .lang-row:not(.compare-row) .lang-pill { color: #55432E; }
+:root[data-theme="light"] .lang-row:not(.compare-row) .lang-pill.active { background: #54371D; color: #F0E5D0; }
+:root[data-theme="light"] .lang-row:not(.compare-row) .lang-pill:not(.active):not(:has(+ .active))::after,
+:root[data-theme="light"] .lang-row:not(.compare-row) .compare-toggle-btn::before { background: #B5A991; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .lang-row:not(.compare-row) { background: #D8CBB3; border-color: #A99A80; }
+  :root:not([data-theme="dark"]) .lang-row:not(.compare-row) .lang-pill { color: #55432E; }
+  :root:not([data-theme="dark"]) .lang-row:not(.compare-row) .lang-pill.active { background: #54371D; color: #F0E5D0; }
+  :root:not([data-theme="dark"]) .lang-row:not(.compare-row) .lang-pill:not(.active):not(:has(+ .active))::after,
+  :root:not([data-theme="dark"]) .lang-row:not(.compare-row) .compare-toggle-btn::before { background: #B5A991; }
 }
 .lang-row:not(.compare-row) .lang-pill,
 .lang-row:not(.compare-row) .compare-toggle-btn {
@@ -746,6 +778,18 @@ button { font-family: inherit; }
 :root[data-theme="dark"] .tabbar { background: #101317; border-color: #344258; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .tabbar { background: #101317; border-color: #344258; }
+}
+/* Light mode only, at a reader's request (exact hex values given),
+   matching the version-picker panel's own treatment just above. */
+:root[data-theme="light"] .tabbar { background: #D8CBB3; border-color: #A99A80; }
+:root[data-theme="light"] .tab-btn { color: #55432E; }
+:root[data-theme="light"] .tab-btn.active { background: #54371D; color: #F0E5D0; }
+:root[data-theme="light"] .tab-btn:not(.active):not(:has(+ .active)):not(:last-child)::after { background: #B5A991; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .tabbar { background: #D8CBB3; border-color: #A99A80; }
+  :root:not([data-theme="dark"]) .tab-btn { color: #55432E; }
+  :root:not([data-theme="dark"]) .tab-btn.active { background: #54371D; color: #F0E5D0; }
+  :root:not([data-theme="dark"]) .tab-btn:not(.active):not(:has(+ .active)):not(:last-child)::after { background: #B5A991; }
 }
 .tab-btn { flex: 1; position: relative; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; border: none; border-radius: 12px; padding: 8px 4px; background: transparent; color: var(--ink-soft); cursor: pointer; }
 /* Warmed from a flat ink fill to the version-picker's dark-brown
