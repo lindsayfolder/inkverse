@@ -100,8 +100,11 @@
      was a visibly lighter purple-grey than --page-bg (#100f14, the
      outer letterbox color outside .app-shell on a wide screen), so the
      two didn't read as the same dark. Nudged again to #0B0C0E at a
-     later follow-up request with an exact hex value. */
-  --paper: #0B0C0E;
+     later follow-up request with an exact hex value, then swapped
+     again to #101317 -- matching the header block's own background --
+     at a further follow-up request to unify the Scripture/Insights/
+     Devotional tabs' general background with it. */
+  --paper: #101317;
   --paper-panel: #232230;
   --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
   --ink-soft: #c9c2ab;
@@ -143,7 +146,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0B0C0E;
+    --paper: #101317;
     --paper-panel: #232230;
     --ink: #E6E1D9; /* warmer/muted off-white, easier on the eyes than the brighter #f3ede0 */
     --ink-soft: #c9c2ab;
