@@ -1339,15 +1339,17 @@ button { font-family: inherit; }
 /* Dark mode only: the muted-brown text above is a literal light-mode
    color and reads as muddy/low-contrast on a near-black pill -- switched
    to a literal warm/muted off-white at a reader's request (replaces the
-   earlier gold-on-dark look, then a brighter #F4F0E9, then this
-   #E4DDCC warm ivory, matching a later reference sample). The pill
-   itself picked up its own slate-blue gradient card/border/highlight at
-   the same time, replacing the plain color-mix background above. */
-:root[data-theme="dark"] .person-tag { background: linear-gradient(180deg, #202A30, #171E23); border-color: #3D4B54; color: #E4DDCC; box-shadow: inset 0 1px 0 color-mix(in srgb, #52636D 55%, transparent); }
-:root[data-theme="dark"] .person-tag:active { background: #52636D; color: #E4DDCC; }
+   earlier gold-on-dark look, then a brighter #F4F0E9, then #E4DDCC warm
+   ivory, matching a later reference sample, then this #c9c2ab -- the
+   same tan already used for regular (non-highlighted) scripture verse
+   text, --ink-soft -- at a further follow-up request). The pill itself
+   picked up its own slate-blue gradient card/border/highlight at the
+   same time, replacing the plain color-mix background above. */
+:root[data-theme="dark"] .person-tag { background: linear-gradient(180deg, #202A30, #171E23); border-color: #3D4B54; color: #c9c2ab; box-shadow: inset 0 1px 0 color-mix(in srgb, #52636D 55%, transparent); }
+:root[data-theme="dark"] .person-tag:active { background: #52636D; color: #c9c2ab; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .person-tag { background: linear-gradient(180deg, #202A30, #171E23); border-color: #3D4B54; color: #E4DDCC; box-shadow: inset 0 1px 0 color-mix(in srgb, #52636D 55%, transparent); }
-  :root:not([data-theme="light"]) .person-tag:active { background: #52636D; color: #E4DDCC; }
+  :root:not([data-theme="light"]) .person-tag { background: linear-gradient(180deg, #202A30, #171E23); border-color: #3D4B54; color: #c9c2ab; box-shadow: inset 0 1px 0 color-mix(in srgb, #52636D 55%, transparent); }
+  :root:not([data-theme="light"]) .person-tag:active { background: #52636D; color: #c9c2ab; }
 }
 /* Dark mode only: the version-picker's active pill and the Scripture/
    Insights/Devotional active tab both blend --ink with --gold-strong,
