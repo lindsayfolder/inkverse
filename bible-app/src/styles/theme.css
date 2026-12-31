@@ -1669,10 +1669,14 @@ button { font-family: inherit; }
    dark pill look as .person-tag (the Scripture page's name pills) and
    the --ink-soft text color, at a reader's request. Later refined to
    this literal #1B2932 navy, matching the rest of this page's own
-   reference sample. */
-:root[data-theme="dark"] .ai-tag { background: #1B2932; color: #D4CCBC; }
+   reference sample. Text swapped to the same warm ivory as the
+   heading beside it, then asked to go quieter still -- no exact hex
+   given, just "slightly invisible" against this navy background, so
+   blended 50/50 toward the badge's own background color instead of a
+   literal value. */
+:root[data-theme="dark"] .ai-tag { background: #1B2932; color: color-mix(in srgb, #D4CCBC 50%, #1B2932); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ai-tag { background: #1B2932; color: #D4CCBC; }
+  :root:not([data-theme="light"]) .ai-tag { background: #1B2932; color: color-mix(in srgb, #D4CCBC 50%, #1B2932); }
 }
 
 .caption-box { background: var(--paper-panel); border: 2px solid var(--hairline); border-radius: 14px; padding: 13px 15px; font-size: calc(13.5px * var(--font-scale, 1)); line-height: 1.65; color: var(--ink-soft); margin-bottom: 12px; }
