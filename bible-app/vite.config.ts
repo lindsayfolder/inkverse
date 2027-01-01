@@ -210,7 +210,18 @@ export default defineConfig({
               // file is CacheFirst and never revalidates on its own, so an
               // already-installed reader would otherwise keep seeing (and
               // hearing) the duplicate indefinitely.
-              cacheName: "bible-text-v25",
+              // Bumped again to v26: 那/哪 confusion ("there" typo'd for
+              // "where"), both scripts -- a reader flagged Genesis 3:9
+              // ("你在那裡？" should ask "你在哪裡？"); a full scan for the
+              // same "X在那裡？"/interrogative pattern (cross-checked
+              // against the standard CUV text) turned up 45 more genuine
+              // instances across both testaments, all fixed the same way.
+              // 20 other "那裡？" matches were checked and left alone --
+              // genuine "there" references inside a sentence that happens
+              // to end in a question mark for an unrelated reason (e.g.
+              // Genesis 18:29's "假若在那裡見有四十個怎麼樣呢？", about
+              // Sodom, not asking "where").
+              cacheName: "bible-text-v26",
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -354,7 +365,9 @@ export default defineConfig({
               // Bumped again to v13 alongside bible-text-v25 (Ecclesiastes
               // 7:1's duplicate-的 typo). Regenerated from the current
               // source files.
-              cacheName: "bible-search-index-v13",
+              // Bumped again to v14 alongside bible-text-v26 (那/哪 fixes).
+              // Regenerated from the current source files.
+              cacheName: "bible-search-index-v14",
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
