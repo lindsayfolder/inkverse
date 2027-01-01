@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { LocalNotifications } from "@capacitor/local-notifications";
 
 // Daily local reminder for reading plans -- native builds only. A real
 // push notification needs a server to send it from; this is the
@@ -8,17 +9,16 @@ import { Capacitor } from "@capacitor/core";
 // so the Settings control for this stays hidden there entirely rather than
 // offering a toggle that silently does nothing.
 //
-// @capacitor/local-notifications is imported dynamically, not at module
-// scope, specifically so its code is never fetched by the PWA at all --
-// Capacitor.isNativePlatform() is false there, so this branch never runs,
-// and a dynamic import() lets the bundler split the plugin into its own
-// chunk instead of folding it into the main bundle every platform pays for.
+// @capacitor/local-notifications used to be imported dynamically here, to
+// keep its code out of the PWA bundle (every other native plugin in this
+// app -- Share, Filesystem, Media -- is a static import instead, and is
+// folded into the main bundle regardless of platform). That dynamic
+// import() never resolved or rejected inside Capacitor's iOS WKWebView --
+// confirmed on-device: "loading plugin..." logged, then nothing, forever,
+// silently eating the permission request and leaving the reminder toggle
+// looking like it does nothing. Reverted to a static import, matching
+// every other plugin here, to actually work.
 const REMINDER_ID = 1001;
-
-async function loadPlugin() {
-  const { LocalNotifications } = await import("@capacitor/local-notifications");
-  return LocalNotifications;
-}
 
 // "granted" actually scheduled it; "denied" means the OS-level notification
 // permission isn't there (the toggle itself gives no sign of this, since it's
@@ -30,7 +30,6 @@ export type ScheduleResult = "granted" | "denied" | "unavailable";
 export async function scheduleReminder(time: string, title: string, body: string): Promise<ScheduleResult> {
   if (!Capacitor.isNativePlatform()) return "unavailable";
   try {
-    const LocalNotifications = await loadPlugin();
     const perm = await LocalNotifications.requestPermissions();
     if (perm.display !== "granted") return "denied";
     const [hour, minute] = time.split(":").map(Number);
@@ -59,7 +58,6 @@ export async function scheduleReminder(time: string, title: string, body: string
 export async function cancelReminder(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   try {
-    const LocalNotifications = await loadPlugin();
     await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
   } catch {
     // Nothing to cancel, or the plugin isn't available -- either is fine.
