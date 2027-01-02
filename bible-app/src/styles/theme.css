@@ -92,9 +92,10 @@
      border half is on .verse-card[data-mark] below, the same way dark
      mode already gives each mark color its own lighter-tone border.
      Yellow swapped again at a further follow-up request to Muted
-     Champagne Beige, then again to Soft Antique Gold. */
+     Champagne Beige, then again to Soft Antique Gold. Green swapped
+     again at a further follow-up request to Muted Olive Sage. */
   --mark-yellow: #DCCBA4;
-  --mark-green: #D5D9C5;
+  --mark-green: #C4C7B1;
   --mark-blue: #D5D2C8;
   --mark-pink: #E5D1C2;
   --red-letter: #a8391a;
@@ -887,7 +888,7 @@ button { font-family: inherit; }
    compare row read as part of the same marked block instead of sitting
    on the plain card background outside it. */
 .verse-card[data-mark="yellow"] { background: var(--mark-yellow); border-color: #C8B789; }
-.verse-card[data-mark="green"] { background: var(--mark-green); border-color: #BEC5AF; }
+.verse-card[data-mark="green"] { background: var(--mark-green); border-color: #ADB198; }
 .verse-card[data-mark="blue"] { background: var(--mark-blue); border-color: #C3C0B6; }
 .verse-card[data-mark="pink"] { background: var(--mark-pink); border-color: #D2BBAA; }
 /* Dark mode only, at a reader's request (an exact hex value given):
