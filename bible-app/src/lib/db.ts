@@ -209,6 +209,12 @@ export interface AppSettings {
   planReminderEnabled: boolean;
   // 24-hour "HH:MM" local time string, e.g. "08:00".
   planReminderTime: string;
+  // Empty string means "use the translated default" (t.planReminderNotificationBody)
+  // -- this keeps existing readers' notifications localized and unchanged
+  // until they actually type something of their own, and means clearing
+  // the field back out restores that default instead of sending a blank
+  // notification.
+  planReminderMessage: string;
 }
 
 const STORAGE_KEY = "inkverse-settings";
@@ -235,6 +241,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   xrefScale: 1,
   planReminderEnabled: false,
   planReminderTime: "08:00",
+  planReminderMessage: "",
 };
 
 // localStorage, not IndexedDB: writes are synchronous and commit

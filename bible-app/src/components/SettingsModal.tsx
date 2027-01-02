@@ -450,15 +450,28 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
                 </div>
               </div>
               {settings.planReminderEnabled && (
-                <div className="retention-detail-row">
-                  <span>{t.planReminderTimeLabel}</span>
-                  <input
-                    type="time"
-                    className="retention-amount-input"
-                    value={settings.planReminderTime}
-                    onChange={(e) => updateSettings({ planReminderTime: e.target.value })}
-                  />
-                </div>
+                <>
+                  <div className="retention-detail-row">
+                    <span>{t.planReminderTimeLabel}</span>
+                    <input
+                      type="time"
+                      className="retention-amount-input"
+                      value={settings.planReminderTime}
+                      onChange={(e) => updateSettings({ planReminderTime: e.target.value })}
+                    />
+                  </div>
+                  <div className="retention-detail-row">
+                    <span>{t.planReminderMessageLabel}</span>
+                    <input
+                      type="text"
+                      className="voice-select"
+                      maxLength={120}
+                      placeholder={t.planReminderNotificationBody}
+                      value={settings.planReminderMessage}
+                      onChange={(e) => updateSettings({ planReminderMessage: e.target.value })}
+                    />
+                  </div>
+                </>
               )}
             </div>
           </div>

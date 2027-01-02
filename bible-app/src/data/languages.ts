@@ -107,6 +107,7 @@ export interface UiStrings {
   planReminderSectionLabel: string;
   planReminderToggleLabel: string;
   planReminderTimeLabel: string;
+  planReminderMessageLabel: string;
   planReminderNotificationBody: string;
   planReminderPermissionDeniedToast: string;
   planRetentionSectionLabel: string;
@@ -300,6 +301,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planReminderSectionLabel: "Daily Reading Reminder",
     planReminderToggleLabel: "Enable daily reminder",
     planReminderTimeLabel: "Reminder time",
+    planReminderMessageLabel: "Reminder message",
     planReminderNotificationBody: "Don't forget today's reading plan.",
     planReminderPermissionDeniedToast: "Reminder couldn't be scheduled — notifications are off for this app in your device settings.",
     planRetentionSectionLabel: "Reading Plan History",
@@ -491,6 +493,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planReminderSectionLabel: "Daily Reading Reminder",
     planReminderToggleLabel: "Enable daily reminder",
     planReminderTimeLabel: "Reminder time",
+    planReminderMessageLabel: "Reminder message",
     planReminderNotificationBody: "Don't forget today's reading plan.",
     planReminderPermissionDeniedToast: "Reminder couldn't be scheduled — notifications are off for this app in your device settings.",
     planRetentionSectionLabel: "Reading Plan History",
@@ -682,6 +685,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planReminderSectionLabel: "每日讀經提醒",
     planReminderToggleLabel: "開啟每日提醒",
     planReminderTimeLabel: "提醒時間",
+    planReminderMessageLabel: "提醒訊息",
     planReminderNotificationBody: "別忘了今天的讀經計畫。",
     planReminderPermissionDeniedToast: "無法設定提醒──此應用程式的通知權限在裝置設定中已被關閉。",
     planRetentionSectionLabel: "讀經計畫紀錄",
@@ -873,6 +877,7 @@ export const UI: Record<LangKey, UiStrings> = {
     planReminderSectionLabel: "每日读经提醒",
     planReminderToggleLabel: "开启每日提醒",
     planReminderTimeLabel: "提醒时间",
+    planReminderMessageLabel: "提醒信息",
     planReminderNotificationBody: "别忘了今天的读经计划。",
     planReminderPermissionDeniedToast: "无法设置提醒——此应用程序的通知权限在设备设置中已被关闭。",
     planRetentionSectionLabel: "读经计划记录",

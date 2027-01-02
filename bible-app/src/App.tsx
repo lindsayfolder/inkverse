@@ -366,7 +366,8 @@ export default function App() {
   // doesn't try to diff against what's currently scheduled.
   useEffect(() => {
     if (settings.planReminderEnabled) {
-      scheduleReminder(settings.planReminderTime, t.plansTitle, t.planReminderNotificationBody).then((result) => {
+      const body = settings.planReminderMessage.trim() || t.planReminderNotificationBody;
+      scheduleReminder(settings.planReminderTime, t.plansTitle, body).then((result) => {
         // The toggle is just a stored preference, so a denied OS permission
         // would otherwise leave it switched on while never actually firing --
         // surfaced here rather than left silent (see lib/planReminder.ts).
@@ -376,7 +377,7 @@ export default function App() {
       cancelReminder();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.planReminderEnabled, settings.planReminderTime, lang]);
+  }, [settings.planReminderEnabled, settings.planReminderTime, settings.planReminderMessage, lang]);
 
   // Native system media controls (see lib/readingService.ts) -- start once
   // either player (chapter or page) becomes active, update the Now
