@@ -605,10 +605,18 @@ button { font-family: inherit; }
    steps here, confirmed by measuring actual rendered box dimensions,
    not just the computed-style string. 2px is the smallest value that
    actually renders thicker, so used that instead of the originally
-   requested 5%. Dark mode keeps the original 1px hairline. */
-:root[data-theme="light"] .return-to-chip { border-width: 2px; }
+   requested 5%. Dark mode keeps the original 1px hairline.
+   Background/border/text-and-arrow/shadow colors below are a later,
+   separate reader request -- literals, not existing tokens. */
+:root[data-theme="light"] .return-to-chip {
+  border-width: 2px; background: #D8CDBB; border-color: #B5A693; color: #70583F;
+  box-shadow: 0 2px 6px color-mix(in srgb, #A99D8B 60%, transparent);
+}
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .return-to-chip { border-width: 2px; }
+  :root:not([data-theme="dark"]) .return-to-chip {
+    border-width: 2px; background: #D8CDBB; border-color: #B5A693; color: #70583F;
+    box-shadow: 0 2px 6px color-mix(in srgb, #A99D8B 60%, transparent);
+  }
 }
 /* Dark mode only: the literal light-mode tan background/brown text above
    reads as an out-of-place bright patch on a near-black page -- switched
