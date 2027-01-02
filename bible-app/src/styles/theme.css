@@ -146,10 +146,12 @@
      Yellow and pink swapped again at a further follow-up request, this
      time away from their own hue entirely -- Smoky Graphite Gray and
      Smoky Purple -- so "yellow"/"pink" below are just which color-picker
-     slot each now lives in, not a hue they still resemble. */
+     slot each now lives in, not a hue they still resemble. Green and
+     blue swapped again at a further follow-up request to Deep Muted
+     Sage and Smoky Slate Blue. */
   --mark-yellow: #414347;
-  --mark-green: #345747;
-  --mark-blue: #354C5C;
+  --mark-green: #303F37;
+  --mark-blue: #2E3C47;
   --mark-pink: #443944;
   --red-letter: #D97860; /* a reader's request, dark mode only */
   /* This went through several rounds: a full-strength filled "pill" (an
@@ -190,8 +192,8 @@
     --ot-panel: #2e2716;
     --nt-panel: #1b2830;
     --mark-yellow: #414347;
-    --mark-green: #345747;
-    --mark-blue: #354C5C;
+    --mark-green: #303F37;
+    --mark-blue: #2E3C47;
     --mark-pink: #443944;
     --red-letter: #D97860; /* a reader's request, dark mode only */
     --speaking-highlight: #9a9a9a;
@@ -908,14 +910,14 @@ button { font-family: inherit; }
    again for yellow/pink only at a further follow-up, see --mark-yellow/
    --mark-pink above for that one). */
 :root[data-theme="dark"] .verse-card[data-mark="yellow"] { border-color: #62666B; }
-:root[data-theme="dark"] .verse-card[data-mark="green"] { border-color: #668A73; }
-:root[data-theme="dark"] .verse-card[data-mark="blue"] { border-color: #60798A; }
+:root[data-theme="dark"] .verse-card[data-mark="green"] { border-color: #485B50; }
+:root[data-theme="dark"] .verse-card[data-mark="blue"] { border-color: #465967; }
 :root[data-theme="dark"] .verse-card[data-mark="pink"] { border-color: #66566A; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .verse-card[data-mark] .verse-text:not([data-redletter="true"]) { color: #E5DFCF; }
   :root:not([data-theme="light"]) .verse-card[data-mark="yellow"] { border-color: #62666B; }
-  :root:not([data-theme="light"]) .verse-card[data-mark="green"] { border-color: #668A73; }
-  :root:not([data-theme="light"]) .verse-card[data-mark="blue"] { border-color: #60798A; }
+  :root:not([data-theme="light"]) .verse-card[data-mark="green"] { border-color: #485B50; }
+  :root:not([data-theme="light"]) .verse-card[data-mark="blue"] { border-color: #465967; }
   :root:not([data-theme="light"]) .verse-card[data-mark="pink"] { border-color: #66566A; }
 }
 .verse-row { display: flex; gap: 6px; align-items: flex-start; border-radius: 8px; }
