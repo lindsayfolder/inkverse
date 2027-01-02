@@ -4,6 +4,7 @@ import { useApp } from "../context/AppContext";
 import { UI, LANGUAGES, fmt } from "../data/languages";
 import { GENESIS_1 } from "../data/genesis1";
 import { tts, type VoiceInfo } from "../lib/tts";
+import { isReminderPermissionDenied, openNotificationSettings } from "../lib/planReminder";
 import type { RetentionUnit } from "../lib/db";
 
 const isNative = Capacitor.isNativePlatform();
@@ -153,6 +154,7 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
     setVoices(tts.listVoices(langPrefix));
     return tts.subscribeVoicesChanged(() => setVoices(tts.listVoices(langPrefix)));
   }, [langPrefix]);
+
   // On native, the device's voice catalog is otherwise only read once at
   // app startup, so a voice downloaded afterward in the phone's own voice
   // settings wouldn't appear here until the app fully relaunched. Opening
@@ -186,6 +188,15 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
   useEffect(() => {
     setNoteRetentionAmountText(String(settings.noteRetention.amount));
   }, [settings.noteRetention.amount]);
+
+  // Re-checked each time Settings opens (not just once) since the reader may
+  // have just come back from changing it by hand in system Settings -- see
+  // lib/planReminder.ts for why this app can't prompt for it again itself.
+  const [reminderPermDenied, setReminderPermDenied] = useState(false);
+  useEffect(() => {
+    if (!open || !settings.planReminderEnabled) return;
+    isReminderPermissionDenied().then(setReminderPermDenied);
+  }, [open, settings.planReminderEnabled]);
 
   return (
     <div className={`modal-screen settings-modal${open ? " open" : ""}`}>
@@ -471,6 +482,14 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
                       onChange={(e) => updateSettings({ planReminderMessage: e.target.value })}
                     />
                   </div>
+                  {reminderPermDenied && (
+                    <div className="retention-detail-row reminder-perm-row">
+                      <span>{t.planReminderPermissionDeniedToast}</span>
+                      <button type="button" className="settings-secondary-btn" onClick={() => openNotificationSettings()}>
+                        {t.planReminderOpenSettingsButton}
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
             </div>

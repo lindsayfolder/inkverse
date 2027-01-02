@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
+import { NativeSettings, AndroidSettings, IOSSettings } from "capacitor-native-settings";
 
 // Daily local reminder for reading plans -- native builds only. A real
 // push notification needs a server to send it from; this is the
@@ -61,5 +62,33 @@ export async function cancelReminder(): Promise<void> {
     await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
   } catch {
     // Nothing to cancel, or the plugin isn't available -- either is fine.
+  }
+}
+
+// Once the OS has recorded an answer to the notification-permission prompt
+// (granted or denied), no app can make it ask again -- that's an iOS/Android
+// platform restriction, not something this code can work around. The one way
+// back is the reader changing it by hand in system Settings, so this checks
+// the current answer without prompting (unlike scheduleReminder's call to
+// requestPermissions, this never shows a dialog) so Settings can offer a
+// direct link there instead of leaving a denied toggle looking broken.
+export async function isReminderPermissionDenied(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    const perm = await LocalNotifications.checkPermissions();
+    return perm.display === "denied";
+  } catch {
+    return false;
+  }
+}
+
+export async function openNotificationSettings(): Promise<void> {
+  try {
+    await NativeSettings.open({
+      optionAndroid: AndroidSettings.AppNotification,
+      optionIOS: IOSSettings.AppNotification,
+    });
+  } catch {
+    // Nothing to do if the native settings screen can't be opened.
   }
 }
