@@ -90,8 +90,10 @@
      given (Creamy Gold for yellow, Muted Sage Green for green, Muted
      Blush Beige for pink, Soft Slate Gray for blue) -- each combo's own
      border half is on .verse-card[data-mark] below, the same way dark
-     mode already gives each mark color its own lighter-tone border. */
-  --mark-yellow: #E8D9AD;
+     mode already gives each mark color its own lighter-tone border.
+     Yellow swapped again at a further follow-up request to Muted
+     Champagne Beige. */
+  --mark-yellow: #E5D7B2;
   --mark-green: #D5D9C5;
   --mark-blue: #D5D2C8;
   --mark-pink: #E5D1C2;
@@ -884,7 +886,7 @@ button { font-family: inherit; }
    card, moved up from just .verse-text -- its "See also" chips and
    compare row read as part of the same marked block instead of sitting
    on the plain card background outside it. */
-.verse-card[data-mark="yellow"] { background: var(--mark-yellow); border-color: #D6C38D; }
+.verse-card[data-mark="yellow"] { background: var(--mark-yellow); border-color: #D0BF91; }
 .verse-card[data-mark="green"] { background: var(--mark-green); border-color: #BEC5AF; }
 .verse-card[data-mark="blue"] { background: var(--mark-blue); border-color: #C3C0B6; }
 .verse-card[data-mark="pink"] { background: var(--mark-pink); border-color: #D2BBAA; }
