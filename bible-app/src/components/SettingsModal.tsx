@@ -460,12 +460,12 @@ export function SettingsModal({ open, onClose, onOpenCredits }: { open: boolean;
                       onChange={(e) => updateSettings({ planReminderTime: e.target.value })}
                     />
                   </div>
-                  <div className="retention-detail-row">
+                  <div className="retention-detail-row reminder-message-row">
                     <span>{t.planReminderMessageLabel}</span>
-                    <input
-                      type="text"
-                      className="voice-select"
+                    <textarea
+                      className="reminder-message-textarea"
                       maxLength={120}
+                      rows={2}
                       placeholder={t.planReminderNotificationBody}
                       value={settings.planReminderMessage}
                       onChange={(e) => updateSettings({ planReminderMessage: e.target.value })}
