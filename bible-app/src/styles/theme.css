@@ -85,10 +85,16 @@
   --page-bg: #a69b82;
   --ot-panel: #eedfc1;
   --nt-panel: #dae2e7;
-  --mark-yellow: #f3e08f;
-  --mark-green: #b9e0ba;
-  --mark-blue: #b7d6ec;
-  --mark-pink: #f0c3d8;
+  /* Replaced wholesale at a reader's request with 4 exact hex
+     combinations, matched to these by hue rather than by the order
+     given (Creamy Gold for yellow, Muted Sage Green for green, Muted
+     Blush Beige for pink, Soft Slate Gray for blue) -- each combo's own
+     border half is on .verse-card[data-mark] below, the same way dark
+     mode already gives each mark color its own lighter-tone border. */
+  --mark-yellow: #E8D9AD;
+  --mark-green: #D5D9C5;
+  --mark-blue: #D5D2C8;
+  --mark-pink: #E5D1C2;
   --red-letter: #a8391a;
   --highlight-overlay: #CDBBAA; /* same tan as the cross-reference jump-target card, at a reader's request */
   --highlight-text: var(--ink);
@@ -870,10 +876,10 @@ button { font-family: inherit; }
    card, moved up from just .verse-text -- its "See also" chips and
    compare row read as part of the same marked block instead of sitting
    on the plain card background outside it. */
-.verse-card[data-mark="yellow"] { background: var(--mark-yellow); }
-.verse-card[data-mark="green"] { background: var(--mark-green); }
-.verse-card[data-mark="blue"] { background: var(--mark-blue); }
-.verse-card[data-mark="pink"] { background: var(--mark-pink); }
+.verse-card[data-mark="yellow"] { background: var(--mark-yellow); border-color: #D6C38D; }
+.verse-card[data-mark="green"] { background: var(--mark-green); border-color: #BEC5AF; }
+.verse-card[data-mark="blue"] { background: var(--mark-blue); border-color: #C3C0B6; }
+.verse-card[data-mark="pink"] { background: var(--mark-pink); border-color: #D2BBAA; }
 /* Dark mode only, at a reader's request (an exact hex value given):
    the brighter marker palette above made the verse text's usual
    --ink-soft tan hard to read on top of it -- a literal warm-ivory
