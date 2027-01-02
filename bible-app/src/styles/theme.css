@@ -558,11 +558,15 @@ button { font-family: inherit; }
   text-underline-offset: 2px;
 }
 .xref-tag:active { color: var(--azure); }
-/* Light mode only: the cross-reference link text above reads a little
-   too faint at a reader's request -- darkened 10% by mixing in black. */
-:root[data-theme="light"] .xref-tag { color: color-mix(in srgb, black 10%, var(--ink-faint)); }
+/* Light mode only: a reader's own colors for the "See Also" badge (brown
+   background, cream text/border) and its reference links (dark-brown
+   text, warm-tan underline) -- literals, not existing tokens, since the
+   reader picked these directly rather than asking for a token's value. */
+:root[data-theme="light"] .xref-label { color: #F1E7D5; background: #896744; border-color: #725333; }
+:root[data-theme="light"] .xref-tag { color: #70583F; text-decoration-color: #927B5D; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .xref-tag { color: color-mix(in srgb, black 10%, var(--ink-faint)); }
+  :root:not([data-theme="dark"]) .xref-label { color: #F1E7D5; background: #896744; border-color: #725333; }
+  :root:not([data-theme="dark"]) .xref-tag { color: #70583F; text-decoration-color: #927B5D; }
 }
 /* Dark mode only: the "参见" badge and its reference links above read as
    a muted brown-grey (--ink-faint) -- too dim against the near-black
